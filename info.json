@@ -1,7 +1,7 @@
 {
     "name": "microsoft-365-defender",
     "label": "Microsoft 365 Defender",
-    "version": "1.2.1",
+    "version": "1.3.0",
     "description": "Microsoft 365 Defender For Endpoints is a unified platform for preventative protection, post-breach detection, automated investigation, and response. This connector facilitates the automated operations related to files, machines, IP, Domain, actor etc.",
     "publisher": "Fortinet",
     "cs_approved": true,
@@ -612,6 +612,284 @@
                     }
                 ]
             },
+            "enabled": true
+        },
+        {
+            "title": "Get Machines List",
+            "description": "Lists the devices onboarded to Microsoft Defender for Endpoint, optionally narrowed with an OData filter. Requires the Machine.Read.All application role.",
+            "operation": "list_machines",
+            "category": "investigation",
+            "annotation": "list_machines",
+            "parameters": [
+                {
+                    "title": "OData Filter",
+                    "required": false,
+                    "editable": true,
+                    "visible": true,
+                    "type": "text",
+                    "name": "filter",
+                    "tooltip": "OData $filter applied to the machines list, for example computerDnsName eq 'HOST01'.",
+                    "description": "OData $filter applied to the machines list, for example computerDnsName eq 'HOST01'."
+                },
+                {
+                    "title": "Top",
+                    "required": false,
+                    "editable": true,
+                    "visible": true,
+                    "type": "integer",
+                    "name": "top",
+                    "tooltip": "Maximum number of machines to return.",
+                    "description": "Maximum number of machines to return."
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "title": "Get Machine Details",
+            "description": "Returns one device's record: onboarding and health status, risk score, last seen time and IP addresses. Requires the Machine.Read.All application role.",
+            "operation": "get_machine",
+            "category": "investigation",
+            "annotation": "get_machine",
+            "parameters": [
+                {
+                    "title": "Machine ID",
+                    "required": true,
+                    "editable": true,
+                    "visible": true,
+                    "type": "text",
+                    "name": "id",
+                    "tooltip": "The 40-character hexadecimal Defender machine id (the device's id on the machines API, not its hostname). Get it from Get Machines List or from an incident alert's devices[].mdatpDeviceId.",
+                    "description": "The 40-character hexadecimal Defender machine id (the device's id on the machines API, not its hostname). Get it from Get Machines List or from an incident alert's devices[].mdatpDeviceId."
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "title": "Isolate Machine",
+            "description": "Network-isolates a device through Defender for Endpoint. Full isolation cuts all traffic except the Defender cloud channel; Selective keeps Outlook, Teams and the Microsoft sign-in endpoints reachable. Returns the machine action, which runs asynchronously: poll Get Machine Action. Requires the Machine.Isolate application role.",
+            "operation": "isolate_machine",
+            "category": "containment",
+            "annotation": "isolate_machine",
+            "parameters": [
+                {
+                    "title": "Machine ID",
+                    "required": true,
+                    "editable": true,
+                    "visible": true,
+                    "type": "text",
+                    "name": "id",
+                    "tooltip": "The 40-character hexadecimal Defender machine id (the device's id on the machines API, not its hostname). Get it from Get Machines List or from an incident alert's devices[].mdatpDeviceId.",
+                    "description": "The 40-character hexadecimal Defender machine id (the device's id on the machines API, not its hostname). Get it from Get Machines List or from an incident alert's devices[].mdatpDeviceId."
+                },
+                {
+                    "title": "Isolation Type",
+                    "required": false,
+                    "editable": true,
+                    "visible": true,
+                    "type": "select",
+                    "name": "isolation_type",
+                    "tooltip": "Full cuts all network traffic except the Defender channel; Selective keeps Microsoft productivity and sign-in endpoints reachable.",
+                    "description": "Full cuts all network traffic except the Defender channel; Selective keeps Microsoft productivity and sign-in endpoints reachable.",
+                    "options": [
+                        "Full",
+                        "Selective"
+                    ]
+                },
+                {
+                    "title": "Comment",
+                    "required": false,
+                    "editable": true,
+                    "visible": true,
+                    "type": "text",
+                    "name": "comment",
+                    "tooltip": "Free-text note recorded on the machine action in Defender. Defaults to a FortiSOAR note naming the action when left empty.",
+                    "description": "Free-text note recorded on the machine action in Defender. Defaults to a FortiSOAR note naming the action when left empty."
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "title": "Release Machine From Isolation",
+            "description": "Lifts a device's network isolation. Returns the machine action; poll Get Machine Action. Requires the Machine.Isolate application role.",
+            "operation": "unisolate_machine",
+            "category": "containment",
+            "annotation": "unisolate_machine",
+            "parameters": [
+                {
+                    "title": "Machine ID",
+                    "required": true,
+                    "editable": true,
+                    "visible": true,
+                    "type": "text",
+                    "name": "id",
+                    "tooltip": "The 40-character hexadecimal Defender machine id (the device's id on the machines API, not its hostname). Get it from Get Machines List or from an incident alert's devices[].mdatpDeviceId.",
+                    "description": "The 40-character hexadecimal Defender machine id (the device's id on the machines API, not its hostname). Get it from Get Machines List or from an incident alert's devices[].mdatpDeviceId."
+                },
+                {
+                    "title": "Comment",
+                    "required": false,
+                    "editable": true,
+                    "visible": true,
+                    "type": "text",
+                    "name": "comment",
+                    "tooltip": "Free-text note recorded on the machine action in Defender. Defaults to a FortiSOAR note naming the action when left empty.",
+                    "description": "Free-text note recorded on the machine action in Defender. Defaults to a FortiSOAR note naming the action when left empty."
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "title": "Run Antivirus Scan",
+            "description": "Starts a Microsoft Defender Antivirus scan on a device. Returns the machine action; poll Get Machine Action. Requires the Machine.Scan application role.",
+            "operation": "run_av_scan",
+            "category": "remediation",
+            "annotation": "run_av_scan",
+            "parameters": [
+                {
+                    "title": "Machine ID",
+                    "required": true,
+                    "editable": true,
+                    "visible": true,
+                    "type": "text",
+                    "name": "id",
+                    "tooltip": "The 40-character hexadecimal Defender machine id (the device's id on the machines API, not its hostname). Get it from Get Machines List or from an incident alert's devices[].mdatpDeviceId.",
+                    "description": "The 40-character hexadecimal Defender machine id (the device's id on the machines API, not its hostname). Get it from Get Machines List or from an incident alert's devices[].mdatpDeviceId."
+                },
+                {
+                    "title": "Scan Type",
+                    "required": false,
+                    "editable": true,
+                    "visible": true,
+                    "type": "select",
+                    "name": "scan_type",
+                    "tooltip": "Quick scans the usual malware locations; Full scans every file and takes much longer.",
+                    "description": "Quick scans the usual malware locations; Full scans every file and takes much longer.",
+                    "options": [
+                        "Quick",
+                        "Full"
+                    ]
+                },
+                {
+                    "title": "Comment",
+                    "required": false,
+                    "editable": true,
+                    "visible": true,
+                    "type": "text",
+                    "name": "comment",
+                    "tooltip": "Free-text note recorded on the machine action in Defender. Defaults to a FortiSOAR note naming the action when left empty.",
+                    "description": "Free-text note recorded on the machine action in Defender. Defaults to a FortiSOAR note naming the action when left empty."
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "title": "Collect Investigation Package",
+            "description": "Asks a device to collect its investigation package (triage data) for download from Defender. Returns the machine action; poll Get Machine Action. Requires the Machine.CollectForensics application role.",
+            "operation": "collect_investigation_package",
+            "category": "investigation",
+            "annotation": "collect_investigation_package",
+            "parameters": [
+                {
+                    "title": "Machine ID",
+                    "required": true,
+                    "editable": true,
+                    "visible": true,
+                    "type": "text",
+                    "name": "id",
+                    "tooltip": "The 40-character hexadecimal Defender machine id (the device's id on the machines API, not its hostname). Get it from Get Machines List or from an incident alert's devices[].mdatpDeviceId.",
+                    "description": "The 40-character hexadecimal Defender machine id (the device's id on the machines API, not its hostname). Get it from Get Machines List or from an incident alert's devices[].mdatpDeviceId."
+                },
+                {
+                    "title": "Comment",
+                    "required": false,
+                    "editable": true,
+                    "visible": true,
+                    "type": "text",
+                    "name": "comment",
+                    "tooltip": "Free-text note recorded on the machine action in Defender. Defaults to a FortiSOAR note naming the action when left empty.",
+                    "description": "Free-text note recorded on the machine action in Defender. Defaults to a FortiSOAR note naming the action when left empty."
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "title": "Restrict App Execution",
+            "description": "Restricts a device to Microsoft-signed applications, blocking other code execution. Needs a Defender for Endpoint P2 license (Microsoft 365 E5). Returns the machine action; poll Get Machine Action. Requires the Machine.RestrictExecution application role.",
+            "operation": "restrict_app_execution",
+            "category": "containment",
+            "annotation": "restrict_app_execution",
+            "parameters": [
+                {
+                    "title": "Machine ID",
+                    "required": true,
+                    "editable": true,
+                    "visible": true,
+                    "type": "text",
+                    "name": "id",
+                    "tooltip": "The 40-character hexadecimal Defender machine id (the device's id on the machines API, not its hostname). Get it from Get Machines List or from an incident alert's devices[].mdatpDeviceId.",
+                    "description": "The 40-character hexadecimal Defender machine id (the device's id on the machines API, not its hostname). Get it from Get Machines List or from an incident alert's devices[].mdatpDeviceId."
+                },
+                {
+                    "title": "Comment",
+                    "required": false,
+                    "editable": true,
+                    "visible": true,
+                    "type": "text",
+                    "name": "comment",
+                    "tooltip": "Free-text note recorded on the machine action in Defender. Defaults to a FortiSOAR note naming the action when left empty.",
+                    "description": "Free-text note recorded on the machine action in Defender. Defaults to a FortiSOAR note naming the action when left empty."
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "title": "Remove App Execution Restriction",
+            "description": "Lifts the app execution restriction on a device. Returns the machine action; poll Get Machine Action. Requires the Machine.RestrictExecution application role.",
+            "operation": "unrestrict_app_execution",
+            "category": "containment",
+            "annotation": "unrestrict_app_execution",
+            "parameters": [
+                {
+                    "title": "Machine ID",
+                    "required": true,
+                    "editable": true,
+                    "visible": true,
+                    "type": "text",
+                    "name": "id",
+                    "tooltip": "The 40-character hexadecimal Defender machine id (the device's id on the machines API, not its hostname). Get it from Get Machines List or from an incident alert's devices[].mdatpDeviceId.",
+                    "description": "The 40-character hexadecimal Defender machine id (the device's id on the machines API, not its hostname). Get it from Get Machines List or from an incident alert's devices[].mdatpDeviceId."
+                },
+                {
+                    "title": "Comment",
+                    "required": false,
+                    "editable": true,
+                    "visible": true,
+                    "type": "text",
+                    "name": "comment",
+                    "tooltip": "Free-text note recorded on the machine action in Defender. Defaults to a FortiSOAR note naming the action when left empty.",
+                    "description": "Free-text note recorded on the machine action in Defender. Defaults to a FortiSOAR note naming the action when left empty."
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "title": "Get Machine Action",
+            "description": "Returns one machine action's status (Pending, InProgress, Succeeded, Failed, Cancelled, TimeOut) and its error code. Use it to poll an isolation, scan or package action to completion. Requires the Machine.Read.All application role.",
+            "operation": "get_machine_action",
+            "category": "investigation",
+            "annotation": "get_machine_action",
+            "parameters": [
+                {
+                    "title": "Machine Action ID",
+                    "required": true,
+                    "editable": true,
+                    "visible": true,
+                    "type": "text",
+                    "name": "id",
+                    "tooltip": "The GUID of the machine action, as returned by the action operations in the id field.",
+                    "description": "The GUID of the machine action, as returned by the action operations in the id field."
+                }
+            ],
             "enabled": true
         }
     ]

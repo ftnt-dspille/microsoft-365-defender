@@ -9,6 +9,7 @@ from requests import exceptions as req_exceptions
 from time import sleep
 from .microsoft_api_auth import *
 from .constant import *
+from .machine_ops import MACHINE_OPERATIONS
 import json
 
 logger = get_logger('microsoft-365-defender')
@@ -200,5 +201,6 @@ operations = {
     'list_incidents': list_incidents,
     'get_incident': get_incident,
     'update_incident': update_incident,
-    'advanced_hunting': advanced_hunting
+    'advanced_hunting': advanced_hunting,
+    **MACHINE_OPERATIONS
 }
