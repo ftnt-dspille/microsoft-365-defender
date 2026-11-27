@@ -1,0 +1,23 @@
+{
+  "id": "00000000-0000-0000-0000-0000000000a2",
+  "type": "RunAntiVirusScan",
+  "scope": null,
+  "title": null,
+  "status": "Pending",
+  "commands": [],
+  "machineId": "00000000000000000000000000000000000000d1",
+  "requestor": "soar-connector-app",
+  "externalId": null,
+  "errorHResult": 0,
+  "requestSource": "PublicApi",
+  "@odata.context": "https://api.security.microsoft.com/api/$metadata#MachineActions/$entity",
+  "computerDnsName": "EXAMPLE-HOST",
+  "relatedFileInfo": null,
+  "requestorComment": "FortiSOAR scenario D: quick antivirus scan for Defender incident 1 (analyst decision)",
+  "troubleshootInfo": null,
+  "cancellationComment": null,
+  "creationDateTimeUtc": "2025-06-26T23:04:10.8536859Z",
+  "cancellationRequestor": null,
+  "lastUpdateDateTimeUtc": "2025-06-26T23:04:10.8536865Z",
+  "cancellationDateTimeUtc": null
+}

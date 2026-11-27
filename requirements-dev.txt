@@ -1,0 +1,8 @@
+# Build- and test-time dependencies. The framework supplies the playbook
+# compiler (fsrpb), the connector models contract and the offline stepper.
+# Pinned to a commit so a rebuild of playbooks/playbooks.json is reproducible.
+fsrpb @ git+https://github.com/ftnt-dspille/fsr-playbook-framework.git@8c9b1990d3a388979a31519c2cf5edafa27aa159
+pydantic>=2
+pytest
+pyyaml
+requests

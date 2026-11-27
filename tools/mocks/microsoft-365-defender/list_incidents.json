@@ -1,0 +1,89 @@
+{
+  "@odata.context": "https://api.security.microsoft.com/api/$metadata#Incidents",
+  "value": [
+    {
+      "incidentId": "9",
+      "incidentUri": "https://api.security.microsoft.com/api/incidents/9",
+      "redirectIncidentId": null,
+      "incidentName": "Ransomware activity on one endpoint",
+      "createdTime": "2025-06-02T09:45:51.3616613Z",
+      "lastUpdateTime": "2025-06-03T11:12:05.2134802Z",
+      "assignedTo": "alice@contoso.example",
+      "classification": "TruePositive",
+      "determination": "MultiStagedAttack",
+      "status": "Active",
+      "severity": "High",
+      "tags": [
+        "ransomware"
+      ],
+      "comments": [
+        {
+          "comment": "Containment started, isolating the endpoint.",
+          "createdBy": "alice@contoso.example",
+          "createdTime": "2025-06-02T10:02:11.08Z"
+        }
+      ],
+      "alerts": [
+        {
+          "alertId": "alert-0001",
+          "providerAlertId": "00000000-0000-0000-0000-000000000001",
+          "incidentId": "9",
+          "serviceSource": "Microsoft Defender for Endpoint",
+          "creationTime": "2025-06-02T09:44:02.1170834Z",
+          "lastUpdatedTime": "2025-06-03T10:55:00.5510421Z",
+          "resolvedTime": null,
+          "firstActivity": "2025-06-02T09:40:00.0000000Z",
+          "lastActivity": "2025-06-02T09:43:58.0000000Z",
+          "title": "Suspicious PowerShell command line",
+          "description": "A PowerShell process issued a command line associated with ransomware staging.",
+          "category": "DefenseEvasion",
+          "status": "New",
+          "severity": "High",
+          "investigationId": "12",
+          "investigationState": "Terminated",
+          "classification": "TruePositive",
+          "determination": "MultiStagedAttack",
+          "detectionSource": "WindowsDefenderAtp",
+          "detectorId": "00000000-0000-0000-0000-000000000002",
+          "assignedTo": "alice@contoso.example",
+          "actorName": null,
+          "threatFamilyName": null,
+          "mitreTechniques": [
+            "T1059",
+            "T1486"
+          ],
+          "devices": [
+            {
+              "mdatpDeviceId": "device-0001",
+              "deviceDnsName": "EXAMPLE-HOST",
+              "osPlatform": "WindowsServer2022",
+              "healthStatus": "Active",
+              "onboardingStatus": "Onboarded",
+              "loggedOnUsers": []
+            }
+          ],
+          "entities": [
+            {
+              "entityType": "User",
+              "evidenceCreationTime": "2025-06-02T09:45:51.3616613Z",
+              "verdict": "Suspicious",
+              "remediationStatus": "None",
+              "accountName": "alice",
+              "userSid": "S-1-5-21-0000000000-0000000000-0000000000-1001",
+              "aadUserId": "00000000-0000-0000-0000-000000000000",
+              "userPrincipalName": "alice@contoso.example"
+            },
+            {
+              "entityType": "Device",
+              "evidenceCreationTime": "2025-06-02T09:45:51.3616613Z",
+              "verdict": "Compromised",
+              "remediationStatus": "None",
+              "deviceId": "device-0001",
+              "deviceName": "win11-workstation-01"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

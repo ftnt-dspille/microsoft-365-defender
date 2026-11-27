@@ -1,0 +1,1473 @@
+# Sample playbooks for the microsoft-365-defender connector (v1.3.0): the
+# flagship triage playbook and the endpoint response playbook. The YAML is the
+# source of truth, compiled by build.py, with a mock_result on every step that
+# would otherwise need the connector configured.
+#
+# Why mock_result on every connector step: a playbook whose steps all carry a
+# mock_result runs end-to-end on an appliance WITHOUT any of the connectors
+# configured (`fsrpb run-playbook <name> --mock`), and offline in the framework
+# repo's step-through simulator. Every mock payload is the op's raw return
+# shape copied from the fixtures under tools/mocks/, wrapped in the production
+# {data, status, message, operation} envelope so the playbook's
+# vars.steps.<step>.data.<field> references render the same way live and under
+# --mock. Payloads are sanitized synthetic shapes (all-zero tenant ids,
+# @contoso.example users, RFC 5737 TEST-NET addresses); when the real tenant
+# capture lands (EICAR on an onboarded endpoint), promote it into the mock
+# block unchanged.
+#
+# Requires alongside this connector on the appliance:
+#   - microsoft-graph_dev in its default config - the response actions
+#     (block_new_ips, revoke_user_sessions) and the reject-branch comment run
+#     through it, because Conditional Access named locations and
+#     revokeSignInSessions live on Graph, not on api.security.microsoft.com.
+#   - for the mock run: neither connector needs to be configured.
+
+collection: Sample - Microsoft 365 Defender - 1.3.0
+description: >-
+  Sample playbooks for the "Microsoft 365 Defender" connector. If you are
+  planning to use the sample playbooks in your environment, ensure that you
+  clone those playbooks and move them to a different collection, since the
+  sample playbook collection gets deleted during connector upgrade and delete.
+visible: true
+tags:
+  - microsoft-365-defender
+  - Microsoft
+  - security
+
+playbooks:
+
+  # - Scenario B (flagship) - Defender incident triage to response: the oldest
+  #   Active incident is pulled with its device evidence, a SOAR alert records
+  #   the triage, a human approves the response through Microsoft Teams, and
+  #   the approved branch closes the loop on BOTH surfaces - Defender (incident
+  #   status/classification) and Graph (IP blocked, sessions revoked). --------
+
+  - name: Triage Defender Incident to Response
+    description: >-
+      The flagship loop: fetch Active Microsoft 365 Defender
+      incidents oldest-first, pull the oldest one in full, hunt its devices in
+      Advanced Hunting for last-24h network activity, create a FortiSOAR alert
+      that records the triage, then ask a human through a Microsoft Teams
+      approval card. Approve and the playbook updates the Defender incident
+      (status In Progress, classification TruePositive) and runs the Graph-side
+      containment - the reported source IP is appended to a Conditional Access
+      IP named location and the compromised user's sessions are revoked.
+      Reject and the incident is left open with an explanatory comment on the
+      matching Graph security alert; nothing is changed on either surface.
+
+      Why oldest-first: Defender's incident list answers newest-first, and a
+      backlog demo wants the STALEST unhandled incident, so the playbook sorts
+      the fetched list by createdTime itself instead of relying on API order.
+
+      Why a SOAR alert mid-playbook: the Defender incident is the detection,
+      the FortiSOAR alert is the case - the approval card links to it, and the
+      update comment names it, so the response trail starts and ends on
+      records a SOC actually works.
+
+      Inputs: approver (Teams recipient for the approval card - default
+      soc-oncall@contoso.example), reported_ip (the source IP to block - default
+      198.51.100.7), named_location_id (the existing IP named location the IP is
+      appended to; the op appends, it does not create - default is the sample
+      location id), graph_alert_id (the Graph security alerts_v2 id the
+      reject-branch comment goes on; Graph alert ids are a different surface
+      from Defender alertIds, so the caller supplies the Graph-side id -
+      default is the sample alert id). Outputs: outcome (responded, held or
+      nothing_to_triage), incident_id, soar_alert, compromised_user,
+      revoked, named_location.
+
+      Live prerequisites: the Defender connector configured against a tenant
+      with the M365 Defender plane licensed, the microsoft-graph_dev connector
+      configured (User.RevokeSessions.All, Policy.Read.All, SecurityAlert.Read.
+      .. for the comment), and an existing IP named location for the block.
+      The advanced_hunting query is read-only KQL over DeviceNetworkEvents.
+    is_active: true
+    debug: true
+    parameters: [approver, reported_ip, named_location_id, graph_alert_id]
+    steps:
+
+      - name: Start
+        type: start
+        next: Resolve Inputs
+
+      # Scheduled runs bind no playbook parameters, so every input resolves
+      # through a default chain: manual/API-run parameter -> top-level trigger
+      # variable -> the sanitized default.
+      - name: Resolve Inputs
+        type: set_variable
+        next: List Incidents
+        vars:
+          approver: "{{ vars.input.params.approver | default(vars.approver, true) | default('soc-oncall@contoso.example', true) }}"
+          reported_ip: "{{ vars.input.params.reported_ip | default(vars.reported_ip, true) | default('198.51.100.7', true) }}"
+          named_location_id: "{{ vars.input.params.named_location_id | default(vars.named_location_id, true) | default('00000000-0000-0000-0000-000000000f01', true) }}"
+          graph_alert_id: "{{ vars.input.params.graph_alert_id | default(vars.graph_alert_id, true) | default('00000000-0000-0000-0000-000000000b01', true) }}"
+
+      - name: List Incidents
+        type: connector
+        next: Oldest First
+        comment: >-
+          Active and In Progress incidents, all pages (get_all_records). The datetime
+          params are left off on purpose: they must carry fractional seconds or
+          the connector refuses the run before any HTTP call, and a triage
+          sweep wants every open incident, not a time slice.
+        connector: microsoft-365-defender
+        operation: list_incidents
+        config: ''
+        params:
+          status: [Active, "In Progress"]
+          get_all_records: true
+        mock_result:
+          data:
+            "@odata.context": "https://api.security.microsoft.com/api/$metadata#Incidents"
+            value:
+              - incidentId: '9'
+                incidentUri: https://api.security.microsoft.com/api/incidents/9
+                redirectIncidentId: null
+                incidentName: Ransomware activity on one endpoint
+                createdTime: '2025-06-02T09:45:51.3616613Z'
+                lastUpdateTime: '2025-06-03T11:12:05.2134802Z'
+                assignedTo: alice@contoso.example
+                classification: TruePositive
+                determination: MultiStagedAttack
+                status: InProgress
+                severity: High
+                tags: [ransomware]
+                comments:
+                  - comment: Containment started, isolating the endpoint.
+                    createdBy: alice@contoso.example
+                    createdTime: '2025-06-02T10:02:11.08Z'
+                alerts:
+                  - alertId: alert-0001
+                    providerAlertId: 00000000-0000-0000-0000-000000000001
+                    incidentId: '9'
+                    serviceSource: Microsoft Defender for Endpoint
+                    creationTime: '2025-06-02T09:44:02.1170834Z'
+                    lastUpdatedTime: '2025-06-03T10:55:00.5510421Z'
+                    resolvedTime: null
+                    firstActivity: '2025-06-02T09:40:00.0000000Z'
+                    lastActivity: '2025-06-02T09:43:58.0000000Z'
+                    title: Suspicious PowerShell command line
+                    description: >-
+                      A PowerShell process issued a command line associated
+                      with ransomware staging.
+                    category: DefenseEvasion
+                    status: New
+                    severity: High
+                    investigationId: '12'
+                    investigationState: Terminated
+                    classification: TruePositive
+                    determination: MultiStagedAttack
+                    detectionSource: WindowsDefenderAtp
+                    detectorId: 00000000-0000-0000-0000-000000000002
+                    assignedTo: alice@contoso.example
+                    actorName: null
+                    threatFamilyName: null
+                    mitreTechniques: [T1059, T1486]
+                    devices:
+                      - mdatpDeviceId: device-0001
+                        deviceDnsName: win11-workstation-01
+                    entities:
+                      - entityType: User
+                        evidenceCreationTime: '2025-06-02T09:45:51.3616613Z'
+                        verdict: Suspicious
+                        remediationStatus: None
+                        accountName: alice
+                        userSid: S-1-5-21-0000000000-0000000000-0000000000-1001
+                        aadUserId: 00000000-0000-0000-0000-000000000000
+                        userPrincipalName: alice@contoso.example
+                      - entityType: Device
+                        evidenceCreationTime: '2025-06-02T09:45:51.3616613Z'
+                        verdict: Compromised
+                        remediationStatus: None
+                        deviceId: device-0001
+                        deviceName: win11-workstation-01
+              - incidentId: '10'
+                incidentUri: https://api.security.microsoft.com/api/incidents/10
+                redirectIncidentId: null
+                incidentName: Suspicious activity on two endpoints
+                createdTime: '2025-06-03T08:12:40.5521101Z'
+                lastUpdateTime: '2025-06-03T09:30:12.0045511Z'
+                assignedTo: bob@contoso.example
+                classification: TruePositive
+                determination: Malware
+                status: Active
+                severity: Medium
+                tags: []
+                comments:
+                  - comment: Ticket opened with the endpoint team.
+                    createdBy: bob@contoso.example
+                    createdTime: '2025-06-03T09:00:00.000Z'
+                alerts:
+                  - alertId: alert-0002
+                    providerAlertId: 00000000-0000-0000-0000-000000000003
+                    incidentId: '10'
+                    serviceSource: Microsoft Defender for Endpoint
+                    creationTime: '2025-06-03T08:10:00.2019430Z'
+                    lastUpdatedTime: '2025-06-03T09:30:12.0045511Z'
+                    resolvedTime: null
+                    firstActivity: '2025-06-03T08:05:00.0000000Z'
+                    lastActivity: '2025-06-03T08:09:58.0000000Z'
+                    title: Malware quarantined
+                    description: A malware sample was detected and quarantined by antivirus.
+                    category: Malware
+                    status: New
+                    severity: Medium
+                    investigationId: ''
+                    investigationState: N/A
+                    classification: TruePositive
+                    determination: Malware
+                    detectionSource: WindowsDefenderAtp
+                    detectorId: 00000000-0000-0000-0000-000000000004
+                    assignedTo: bob@contoso.example
+                    actorName: null
+                    threatFamilyName: SyntheticExample
+                    mitreTechniques: []
+                    devices:
+                      - mdatpDeviceId: device-0002
+                        deviceDnsName: win11-workstation-02
+                    entities:
+                      - entityType: File
+                        evidenceCreationTime: '2025-06-03T08:10:00.2019430Z'
+                        verdict: Malicious
+                        remediationStatus: Remediated
+                        fileName: payload.exe
+                        filePath: C:\Users\bob\Downloads\payload.exe
+                        sha256: 0000000000000000000000000000000000000000000000000000000000000000
+                      - entityType: Device
+                        evidenceCreationTime: '2025-06-03T08:10:00.2019430Z'
+                        verdict: Compromised
+                        remediationStatus: None
+                        deviceId: device-0002
+                        deviceName: win11-workstation-02
+          status: success
+          message: ''
+          operation: list_incidents
+
+      # The API answers newest-first; the demo (and the backlog reality) wants
+      # the staled incident first, so sort locally. createdTime strings sort
+      # chronologically as ISO 8601.
+      - name: Oldest First
+        type: set_variable
+        next: Incidents Found
+        vars:
+          active_count: "{{ (vars.steps.List_Incidents.data.value | default([], true)) | length }}"
+          oldest_incident_id: "{{ ((vars.steps.List_Incidents.data.value | default([], true)) | sort(attribute='createdTime') | first | default(none, true)).incidentId | default('', true) }}"
+
+      - name: Incidents Found
+        type: decision
+        conditions:
+          - display: Active incidents found
+            when: "{{ vars.oldest_incident_id | default('', true) | string | length > 0 }}"
+            next: Get Incident
+          - display: Nothing to triage
+            default: true
+            next: Nothing To Triage
+
+      - name: Get Incident
+        type: connector
+        next: Extract Context
+        connector: microsoft-365-defender
+        operation: get_incident
+        config: ''
+        params:
+          id: '{{ vars.oldest_incident_id }}'
+        mock_result:
+          data:
+            "@odata.context": "https://api.security.microsoft.com/api/$metadata#Incidents/$entity"
+            incidentId: '9'
+            incidentUri: https://api.security.microsoft.com/api/incidents/9
+            redirectIncidentId: null
+            incidentName: Ransomware activity on one endpoint
+            createdTime: '2025-06-02T09:45:51.3616613Z'
+            lastUpdateTime: '2025-06-03T11:12:05.2134802Z'
+            assignedTo: alice@contoso.example
+            classification: TruePositive
+            determination: MultiStagedAttack
+            status: InProgress
+            severity: High
+            tags: [ransomware]
+            comments:
+              - comment: Containment started, isolating the endpoint.
+                createdBy: alice@contoso.example
+                createdTime: '2025-06-02T10:02:11.08Z'
+            alerts:
+              - alertId: alert-0001
+                providerAlertId: 00000000-0000-0000-0000-000000000001
+                incidentId: '9'
+                serviceSource: Microsoft Defender for Endpoint
+                creationTime: '2025-06-02T09:44:02.1170834Z'
+                lastUpdatedTime: '2025-06-03T10:55:00.5510421Z'
+                resolvedTime: null
+                firstActivity: '2025-06-02T09:40:00.0000000Z'
+                lastActivity: '2025-06-02T09:43:58.0000000Z'
+                title: Suspicious PowerShell command line
+                description: >-
+                  A PowerShell process issued a command line associated
+                  with ransomware staging.
+                category: DefenseEvasion
+                status: New
+                severity: High
+                investigationId: '12'
+                investigationState: Terminated
+                classification: TruePositive
+                determination: MultiStagedAttack
+                detectionSource: WindowsDefenderAtp
+                detectorId: 00000000-0000-0000-0000-000000000002
+                assignedTo: alice@contoso.example
+                actorName: null
+                threatFamilyName: null
+                mitreTechniques: [T1059, T1486]
+                devices:
+                  - mdatpDeviceId: device-0001
+                    deviceDnsName: win11-workstation-01
+                entities:
+                  - entityType: User
+                    evidenceCreationTime: '2025-06-02T09:45:51.3616613Z'
+                    verdict: Suspicious
+                    remediationStatus: None
+                    accountName: alice
+                    userSid: S-1-5-21-0000000000-0000000000-0000000000-1001
+                    aadUserId: 00000000-0000-0000-0000-000000000000
+                    userPrincipalName: alice@contoso.example
+                  - entityType: Device
+                    evidenceCreationTime: '2025-06-02T09:45:51.3616613Z'
+                    verdict: Compromised
+                    remediationStatus: None
+                    deviceId: device-0001
+                    deviceName: win11-workstation-01
+          status: success
+          message: ''
+          operation: get_incident
+
+      - name: Extract Context
+        type: set_variable
+        next: Device Hunt
+        comment: >-
+          The incident's evidence carries the hunt targets: device names feed
+          the Advanced Hunting query, the user entities name the accounts whose
+          sessions get revoked on approval. Entities flatten across alerts;
+          a null entities list (fresh incidents) collapses to nothing through
+          the default filters instead of failing the render.
+        vars:
+          device_list_json: "{{ (vars.steps.Get_Incident.data.alerts | default([], true)) | map(attribute='entities') | map('default', [], true) | sum(start=[]) | selectattr('entityType', 'equalto', 'Device') | map(attribute='deviceName') | unique | list | tojson }}"
+          compromised_user: "{{ ((vars.steps.Get_Incident.data.alerts | default([], true)) | map(attribute='entities') | map('default', [], true) | sum(start=[]) | selectattr('entityType', 'equalto', 'User') | map(attribute='userPrincipalName') | unique | list | first) | default('unknown@contoso.example', true) }}"
+          device_count: "{{ ((vars.steps.Get_Incident.data.alerts | default([], true)) | map(attribute='entities') | map('default', [], true) | sum(start=[]) | selectattr('entityType', 'equalto', 'Device') | map(attribute='deviceName') | unique | list) | length }}"
+
+      - name: Device Hunt
+        type: connector
+        next: Create SOAR Alert
+        comment: >-
+          Read-only KQL over DeviceNetworkEvents for the incident's devices in
+          the last 24h - the "what did these machines actually do" slice a
+          responder wants before approving containment. The device list is
+          injected as a KQL dynamic() array built from the incident evidence.
+        connector: microsoft-365-defender
+        operation: advanced_hunting
+        config: ''
+        ignore_errors: true
+        params:
+          Query: >-
+            DeviceNetworkEvents
+            | where Timestamp > ago(24h) and DeviceName in (dynamic({{ vars.device_list_json }}))
+            | summarize EventCount=count(), BytesSent=sum(RemoteSize), IsExternal=any(IsExternal)
+              by DeviceName, InitiatingProcessFileName
+        mock_result:
+          # Fixture shape (Schema/Results/Stats) with one adaptation: the
+          # fixture's second result row (win11-workstation-02) is dropped -
+          # the query hunts only incident 9's devices, and its evidence lists
+          # only win11-workstation-01.
+          data:
+            Schema:
+              - Name: Timestamp
+                Type: DateTime
+              - Name: DeviceName
+                Type: string
+              - Name: InitiatingProcessFileName
+                Type: string
+              - Name: EventCount
+                Type: int
+              - Name: BytesSent
+                Type: real
+              - Name: IsExternal
+                Type: bool
+            Results:
+              - Timestamp: '2025-06-03T10:15:22.1234567Z'
+                DeviceName: win11-workstation-01
+                InitiatingProcessFileName: powershell.exe
+                EventCount: 3
+                BytesSent: 15360.0
+                IsExternal: false
+            Stats:
+              ExecutionTime: 0.117
+              resource_usage:
+                cache:
+                  memory:
+                    hits: 5
+                    misses: 1
+                    total: 6
+                  disk:
+                    hits: 0
+                    misses: 0
+                    total: 0
+                cpu:
+                  user: 0.0
+                  kernel: 0.0
+                  total cpu: 0.0
+                memory:
+                  peak_per_node: 12582912.0
+              dataset_statistics: []
+          status: success
+          message: ''
+          operation: advanced_hunting
+
+      # The SOAR alert is the case record: the approval card links to it and
+      # the incident update names it. Severity/type are the platform-seeded
+      # Alerts picklist IRIs (High / Ransomware) - the same UUIDs every
+      # solution pack ships.
+      - name: Create SOAR Alert
+        type: create_record
+        next: Approval
+        module: alerts
+        operation: Replace
+        step_variables: []
+        fields:
+          name: "M365 Defender incident {{ vars.steps.Get_Incident.data.incidentId }}"
+          description: >-
+            Triage of Microsoft 365 Defender incident
+            {{ vars.steps.Get_Incident.data.incidentId }}
+            "{{ vars.steps.Get_Incident.data.incidentName }}" (severity
+            {{ vars.steps.Get_Incident.data.severity | default('unknown', true) }}).
+            Compromised user: {{ vars.compromised_user }}. Devices in evidence:
+            {{ vars.device_count }}. {% if vars.steps.Device_Hunt.data is defined %}Advanced Hunting matched
+            {{ ((vars.steps.Device_Hunt.data | default({}, true)).Results | default([], true)) | length }}
+            network-activity row(s) in the last 24h.{% else %}Advanced Hunting did not return data for this run (the query failed; see the run log).{% endif %} Response pending approval.
+          severity: /api/3/picklists/40187287-89fc-4e9c-b717-e9443d57eedb
+          type: /api/3/picklists/8b6f20f0-08ba-47f7-bc7d-233592309940
+        mock_result:
+          data:
+            "@id": /api/3/alerts/00000000-0000-0000-0000-0000000000a1
+            id: 101
+            name: M365 Defender incident 9
+            severity: High
+            type: Ransomware
+            description: Triage of Microsoft 365 Defender incident 9 (High).
+          status: success
+          message: ''
+          operation: create
+
+      # The approval gate. The card is delivered through the "Microsoft Teams"
+      # external channel and the conversation is resolved from the approver
+      # parameter (the wiring the FortiSOAR-for-Microsoft-Teams solution pack
+      # uses). The channel picklist IRI is the platform-seeded UUID the Teams
+      # connector's own playbooks ship; the approve/reject decision itself
+      # travels as each button's step_iri routing, which is channel-agnostic.
+      # The prompt is linked to the SOAR alert so it shows on the record.
+      - name: Approval
+        type: manual_input
+        options:
+          - display: approve
+            primary: true
+            next: Update Incident
+          - display: reject
+            next: Reject Comment
+        title: "Approve response on Defender incident {{ vars.steps.Get_Incident.data.incidentId }}?"
+        description: >-
+          <b>{{ vars.steps.Get_Incident.data.incidentName }}</b>
+          (severity {{ vars.steps.Get_Incident.data.severity | default('unknown', true) }},
+          status {{ vars.steps.Get_Incident.data.status | default('unknown', true) }}).<br>
+          Compromised user: {{ vars.compromised_user }}.<br>
+          Devices: {{ vars.device_count }} in evidence; Advanced Hunting saw
+          {{ ((vars.steps.Device_Hunt.data | default({}, true)).Results | default([], true)) | length }}
+          network-activity row(s).<br><br>
+          On <b>approve</b>: incident set to In Progress / TruePositive,
+          {{ vars.reported_ip }} blocked in the Conditional Access named
+          location, sessions revoked for {{ vars.compromised_user }}. On
+          <b>reject</b>: the incident stays open and the Graph alert records
+          that the response was not approved.
+        isRecordLinked: true
+        record: "{{ vars.steps.Create_SOAR_Alert.data['@id'] }}"
+        owner_detail:
+          isAssigned: false
+          externalRecipients: "{{ vars.approver }}"
+        inputInternalUsers: true
+        inline_channel_list:
+          # External Channel picklist item "Microsoft Teams".
+          - /api/3/picklists/c7c35e25-9c26-4a43-a984-4f57d2027111
+        unauthenticated_input: true
+
+      # Approve branch - three actions in escalation order: record the decision
+      # on the Defender incident, then the Graph-side containment.
+      - name: Update Incident
+        type: connector
+        next: Block IPs
+        comment: >-
+          Status and classification carry the decision; the comment names the
+          SOAR alert so the Defender incident points back at the case record.
+          Values are the connector's own display keys ('In Progress' maps to
+          the API's InProgress on the wire).
+        connector: microsoft-365-defender
+        operation: update_incident
+        config: ''
+        params:
+          id: '{{ vars.steps.Get_Incident.data.incidentId }}'
+          status: In Progress
+          classification: TruePositive
+          comment: >-
+            Containment approved via FortiSOAR (SOAR alert
+            {{ vars.steps.Create_SOAR_Alert.data['@id'] }}): blocking
+            {{ vars.reported_ip }} and revoking sessions for
+            {{ vars.compromised_user }}.
+        mock_result:
+          data:
+            status: In Progress
+            assignedTo: alice@contoso.example
+            classification: TruePositive
+            determination: MultiStagedAttack
+            tags: [ransomware]
+            comments:
+              - comment: >-
+                  Containment approved via FortiSOAR (SOAR alert
+                  /api/3/alerts/00000000-0000-0000-0000-0000000000a1): blocking
+                  198.51.100.7 and revoking sessions for
+                  alice@contoso.example.
+                createdBy: FortiSOAR
+                createdTime: '2025-06-03T11:20:00.000Z'
+          status: success
+          message: ''
+          operation: update_incident
+
+      - name: Block IPs
+        type: connector
+        next: Revoke Sessions
+        comment: >-
+          The Conditional Access half of the containment, on Graph: the
+          reported IP is appended to an existing IP named location (existing
+          ranges are preserved). The named location must exist - create it once
+          per tenant and pass its id; block_new_ips refuses trusted locations
+          and non-IP locations by design.
+        connector: microsoft-graph_dev
+        operation: block_new_ips
+        config: ''
+        params:
+          namedLocationUuid: '{{ vars.named_location_id }}'
+          ipv4_ips: "{{ vars.reported_ip if '/' in vars.reported_ip else vars.reported_ip ~ '/32' }}"
+          ipv6_ips: ''
+        mock_result:
+          data:
+            "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#identity/conditionalAccess/namedLocations/$entity"
+            "@odata.type": "#microsoft.graph.ipNamedLocation"
+            id: 00000000-0000-0000-0000-000000000f01
+            displayName: Example blocked ranges
+            createdDateTime: '2025-06-10T07:00:00Z'
+            modifiedDateTime: '2025-06-15T10:00:00Z'
+            isTrusted: false
+            ipRanges:
+              - "@odata.type": "#microsoft.graph.iPv4CidrRange"
+                cidrAddress: 192.0.2.0/24
+              - "@odata.type": "#microsoft.graph.iPv4CidrRange"
+                cidrAddress: 198.51.100.0/24
+          status: success
+          message: ''
+          operation: block_new_ips
+
+      - name: Revoke Sessions
+        type: connector
+        next: Responded
+        comment: >-
+          revokeSignInSessions kills every token issued so far for the
+          compromised account - the user re-authenticates, an attacker holding
+          a stolen session cookie is out.
+        connector: microsoft-graph_dev
+        operation: revoke_user_sessions
+        config: ''
+        params:
+          user: '{{ vars.compromised_user }}'
+        mock_result:
+          data:
+            "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#Edm.Boolean"
+            value: true
+          status: success
+          message: ''
+          operation: revoke_user_sessions
+
+      # Reject branch - the incident stays open on purpose; the Graph security
+      # alert records why, and nothing is written to the Defender incident.
+      - name: Reject Comment
+        type: connector
+        next: Held
+        comment: >-
+          Graph security alerts_v2 ids are a different surface from Defender
+          alertIds, so the caller passes the Graph-side alert to annotate
+          (graph_alert_id); on a live tenant that id comes from the matching
+          alert in the Graph security API.
+        connector: microsoft-graph_dev
+        operation: add_comment_on_security_alert
+        config: ''
+        params:
+          alert_id: '{{ vars.graph_alert_id }}'
+          comment: >-
+            Defender incident {{ vars.steps.Get_Incident.data.incidentId }}
+            ({{ vars.steps.Get_Incident.data.incidentName }}): response
+            REJECTED at approval. The incident was left open; no IPs were
+            blocked and no sessions were revoked. See SOAR alert
+            {{ vars.steps.Create_SOAR_Alert.data['@id'] }}.
+        mock_result:
+          data:
+            "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#security#security/alerts_v2('00000000-0000-0000-0000-000000000b01')/comments"
+            value:
+              - comment: >-
+                  Defender incident 9 (Ransomware activity on one endpoint):
+                  response REJECTED at approval. The incident was left open; no
+                  IPs were blocked and no sessions were revoked. See SOAR alert
+                  /api/3/alerts/00000000-0000-0000-0000-0000000000a1.
+                createdByDisplayName: FortiSOAR
+                createdDateTime: '2025-06-15T09:42:00Z'
+          status: success
+          message: ''
+          operation: add_comment_on_security_alert
+
+      - name: Responded
+        type: set_variable
+        vars:
+          outcome: responded
+          incident_id: '{{ vars.steps.Get_Incident.data.incidentId }}'
+          soar_alert: "{{ vars.steps.Create_SOAR_Alert.data['@id'] }}"
+          compromised_user: '{{ vars.compromised_user }}'
+          revoked: '{{ vars.steps.Revoke_Sessions.data.value }}'
+          named_location: '{{ vars.steps.Block_IPs.data.displayName }}'
+
+      - name: Held
+        type: set_variable
+        vars:
+          outcome: held
+          incident_id: '{{ vars.steps.Get_Incident.data.incidentId }}'
+          soar_alert: "{{ vars.steps.Create_SOAR_Alert.data['@id'] }}"
+          compromised_user: '{{ vars.compromised_user }}'
+          revoked: false
+          named_location: ''
+
+      - name: Nothing To Triage
+        type: set_variable
+        comment: >-
+          A clean no-op: no Active incidents (or the fetch answered empty).
+          Scheduled runs land here most days, which is the point.
+        vars:
+          outcome: nothing_to_triage
+          incident_id: ''
+          soar_alert: ''
+          compromised_user: ''
+          revoked: false
+          named_location: ''
+
+  # - Scenario D (Windows endpoint response) - a Defender incident names the
+  #   device it fired on. The playbook pulls that device's machine record,
+  #   refuses to act unless Defender reports it onboarded, and then asks an
+  #   analyst which containment to apply. The chosen machine action runs, is
+  #   polled to a terminal status, and the outcome is written back to the
+  #   incident. --------------------------------------------------------------
+
+  - name: Respond to Defender Endpoint Incident
+    description: >-
+      Endpoint response for one Microsoft 365 Defender incident: pull the
+      incident, find the device in its alert evidence, confirm the device is
+      onboarded to Defender for Endpoint, then let an analyst choose the
+      containment. The choices are isolate the device (Full isolation: all
+      traffic except the Defender cloud channel is cut), run a Quick
+      antivirus scan, collect an investigation package, or no action. The
+      machine action is asynchronous, so the playbook waits and polls the
+      action until Defender reports a terminal status, then records the
+      outcome as a comment and tag on the incident.
+
+      Why the device comes from the incident and not from a parameter: the
+      analyst is answering a detection, and the device is the one Defender
+      already attached to it. Taking the device id from the alert evidence
+      keeps the response on the machine the detection names.
+
+      Why the onboarding gate: a device that is not onboarded has no sensor
+      to act through, and Defender answers the action with an error that
+      reads like a permissions problem. The gate reports the real state.
+
+      Why the poll: isolation finishes in seconds, a Quick scan in about a
+      minute, a package in a few minutes. The action record is the only place
+      Defender reports success or failure, so the outcome is read from it.
+
+      Inputs: incident_id (the Defender incident to respond to; default is a
+      sample id). Outputs: outcome (responded, action_failed, no_action,
+      not_onboarded or no_device), incident_id, device_name, action_name,
+      action_id, final_status.
+
+      Live prerequisites: the microsoft-365-defender connector (1.3.0 or
+      later) configured with Application permission auth, and the Machine.*
+      application roles granted (Read.All, Isolate, Scan, CollectForensics,
+      RestrictExecution). The Defender for Endpoint plane must be licensed and
+      the device onboarded.
+    is_active: true
+    debug: true
+    parameters: [incident_id]
+    steps:
+
+      - name: Start
+        type: start
+        next: Resolve Inputs
+
+      # Scheduled and API runs bind no parameters, so the incident resolves
+      # through the same default chain as scenario B: run parameter, then a
+      # top-level trigger variable, then the sanitized default.
+      - name: Resolve Inputs
+        type: set_variable
+        next: Get Incident
+        vars:
+          incident_id: "{{ vars.input.params.incident_id | default(vars.incident_id, true) | default('1', true) }}"
+
+      - name: Get Incident
+        type: connector
+        next: Pick Device
+        comment: >-
+          The full incident, alerts expanded, is what carries the device
+          evidence. get_incident is read-only.
+        connector: microsoft-365-defender
+        operation: get_incident
+        config: ''
+        params:
+          id: '{{ vars.incident_id }}'
+        mock_result:
+          data:
+            tags:
+            - contoso-demo
+            alerts:
+            - title: '''EICAR_Test_File'' malware was prevented'
+              status: New
+              alertId: 00000000-0000-0000-0000-0000000000e1_1
+              devices:
+              - tags: []
+                osBuild: 20348
+                version: 21H2
+                firstSeen: '2025-06-25T22:19:45.444097Z'
+                riskScore: Informational
+                osPlatform: WindowsServer2022
+                vmMetadata: null
+                aadDeviceId: null
+                osProcessor: x64
+                healthStatus: Active
+                deviceDnsName: EXAMPLE-HOST
+                loggedOnUsers: []
+                mdatpDeviceId: 00000000000000000000000000000000000000d1
+                rbacGroupName: null
+                onboardingStatus: Onboarded
+              category: Malware
+              entities:
+              - sha1: 00000000000000000000000000000000000000d2
+                sha256: 275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f
+                verdict: Suspicious
+                deviceId: 00000000000000000000000000000000000000d1
+                fileName: eicar_test.txt
+                filePath: C:\Users\administrator
+                entityType: File
+                detectionStatus: Prevented
+                remediationStatus: None
+                evidenceCreationTime: '2025-06-25T22:27:45.21Z'
+              - sha1: 00000000000000000000000000000000000000d2
+                sha256: 275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f
+                verdict: Suspicious
+                deviceId: 00000000000000000000000000000000000000d1
+                fileName: eicar_scd_example.txt
+                filePath: C:\Users\administrator
+                entityType: File
+                detectionStatus: Prevented
+                remediationStatus: None
+                evidenceCreationTime: '2025-06-26T22:44:57.6433333Z'
+              severity: Informational
+              actorName: null
+              assignedTo: null
+              detectorId: 00000000-0000-0000-0000-0000000000a1
+              incidentId: 1
+              description: 'Malware and unwanted software are undesirable applications that perform annoying, disruptive, or harmful actions on affected machines. Some of these undesirable applications can replicate and spread from one machine to another. Others are able to receive commands from remote attackers and perform activities associated with cyber attacks.
+
+
+                This detection might indicate that the malware was stopped from delivering its payload. However, it is prudent to check the machine for signs of infection.'
+              creationTime: '2025-06-25T22:27:45.08Z'
+              lastActivity: '2025-06-26T22:43:42.2021063Z'
+              resolvedTime: null
+              determination: null
+              firstActivity: '2025-06-25T22:26:36.4801299Z'
+              serviceSource: MicrosoftDefenderForEndpoint
+              classification: null
+              detectionSource: WindowsDefenderAv
+              investigationId: null
+              lastUpdatedTime: '2025-06-26T22:44:57.7Z'
+              mitreTechniques: []
+              providerAlertId: 00000000-0000-0000-0000-0000000000e1_1
+              threatFamilyName: EICAR_Test_File
+              investigationState: UnsupportedAlertType
+            status: Active
+            comments: []
+            severity: Informational
+            assignedTo: null
+            incidentId: 1
+            createdTime: '2025-06-25T22:27:46.0866667Z'
+            incidentUri: https://security.microsoft.com/incidents/1?tid=00000000-0000-0000-0000-0000000000a2
+            incidentName: '''EICAR_Test_File'' malware was prevented'
+            determination: NotAvailable
+            '@odata.context': https://api.security.microsoft.com/api/$metadata#Incidents/$entity
+            classification: Unknown
+            lastUpdateTime: '2025-06-26T22:44:57.69Z'
+            redirectIncidentId: null
+          status: success
+          message: ''
+          operation: get_incident
+
+      # Each alert carries a devices[] block; mdatpDeviceId is the id the
+      # machines API keys on. selectattr('devices') skips alerts with no device
+      # block, and select|first answers empty when no alert names a device, so
+      # the Device Found decision can route without a Jinja error.
+      - name: Pick Device
+        type: set_variable
+        next: Device Found
+        vars:
+          device_id: "{{ vars.steps.Get_Incident.data.alerts | default([], true) | selectattr('devices') | map(attribute='devices') | sum(start=[]) | map(attribute='mdatpDeviceId') | select | first | default('', true) }}"
+          device_name: "{{ vars.steps.Get_Incident.data.alerts | default([], true) | selectattr('devices') | map(attribute='devices') | sum(start=[]) | map(attribute='deviceDnsName') | select | first | default('', true) }}"
+
+      - name: Device Found
+        type: decision
+        conditions:
+          - display: Incident names a device
+            when: "{{ vars.device_id | length > 0 }}"
+            next: Get Machine
+          - display: No device in the evidence
+            default: true
+            next: Close No Device
+
+      - name: Get Machine
+        type: connector
+        next: Onboarded
+        comment: >-
+          Reads the machine record by its id. The onboarding state and the
+          health are shown to the analyst at the gate.
+        connector: microsoft-365-defender
+        operation: get_machine
+        config: ''
+        params:
+          id: '{{ vars.device_id }}'
+        mock_result:
+          data:
+            id: 00000000000000000000000000000000000000d1
+            osBuild: 20348
+            version: 21H2
+            lastSeen: '2025-06-26T12:37:24.9612259Z'
+            firstSeen: '2025-06-25T22:19:45.444097Z'
+            managedBy: Unknown
+            riskScore: Informational
+            isExcluded: false
+            osPlatform: WindowsServer2022
+            vmMetadata: null
+            aadDeviceId: null
+            deviceValue: Normal
+            ipAddresses:
+            - type: Ethernet
+              ipAddress: 192.0.2.10
+              macAddress: '020000000001'
+              operationalStatus: Down
+            - type: Ethernet
+              ipAddress: fe80::5d99:7a52:1963:bfe2
+              macAddress: '020000000001'
+              operationalStatus: Down
+            - type: Ethernet
+              ipAddress: 192.0.2.11
+              macAddress: '020000000002'
+              operationalStatus: Down
+            - type: Ethernet
+              ipAddress: fe80::b9d1:deac:3ee7:aed6
+              macAddress: '020000000002'
+              operationalStatus: Down
+            - type: Ethernet
+              ipAddress: 192.0.2.12
+              macAddress: '020000000003'
+              operationalStatus: Down
+            - type: Ethernet
+              ipAddress: fe80::f8a9:5675:db0a:32d7
+              macAddress: '020000000003'
+              operationalStatus: Down
+            - type: Ethernet
+              ipAddress: 192.0.2.13
+              macAddress: '020000000004'
+              operationalStatus: Down
+            - type: Ethernet
+              ipAddress: fe80::ccc4:e0bd:6325:ddaa
+              macAddress: '020000000004'
+              operationalStatus: Down
+            - type: Ethernet
+              ipAddress: 192.0.2.14
+              macAddress: '020000000005'
+              operationalStatus: Down
+            - type: Ethernet
+              ipAddress: fe80::f52b:b6fb:35c2:5002
+              macAddress: '020000000005'
+              operationalStatus: Down
+            - type: Ethernet
+              ipAddress: 192.0.2.15
+              macAddress: '020000000006'
+              operationalStatus: Down
+            - type: Ethernet
+              ipAddress: fe80::d5d1:1fa3:5fe3:3298
+              macAddress: '020000000006'
+              operationalStatus: Down
+            - type: Ethernet
+              ipAddress: 192.0.2.16
+              macAddress: '020000000007'
+              operationalStatus: Down
+            - type: Ethernet
+              ipAddress: fe80::70b8:28d8:3f57:2a99
+              macAddress: '020000000007'
+              operationalStatus: Down
+            - type: Ethernet
+              ipAddress: 192.0.2.17
+              macAddress: 020000000008
+              operationalStatus: Down
+            - type: Ethernet
+              ipAddress: fe80::c838:fcdd:e81:3854
+              macAddress: 020000000008
+              operationalStatus: Down
+            - type: Ethernet
+              ipAddress: 192.0.2.18
+              macAddress: 020000000009
+              operationalStatus: Down
+            - type: Ethernet
+              ipAddress: fe80::450a:ac47:4bad:b7fe
+              macAddress: 020000000009
+              operationalStatus: Down
+            - type: Ethernet
+              ipAddress: 192.0.2.19
+              macAddress: 02000000000a
+              operationalStatus: Up
+            - type: Ethernet
+              ipAddress: fe80::e98b:7208:efd0:d959
+              macAddress: 02000000000a
+              operationalStatus: Up
+            isAadJoined: false
+            machineTags: []
+            osProcessor: x64
+            rbacGroupId: 0
+            agentVersion: 10.8040.20348.587
+            healthStatus: Active
+            exposureLevel: High
+            lastIpAddress: 192.0.2.19
+            rbacGroupName: null
+            '@odata.context': https://api.security.microsoft.com/api/$metadata#Machines/$entity
+            osArchitecture: 64-bit
+            computerDnsName: EXAMPLE-HOST
+            exclusionReason: null
+            managedByStatus: Unknown
+            onboardingStatus: Onboarded
+            mergedIntoMachineId: null
+            lastExternalIpAddress: 192.0.2.20
+            isPotentialDuplication: false
+          status: success
+          message: ''
+          operation: get_machine
+
+      - name: Onboarded
+        type: decision
+        conditions:
+          - display: Device is onboarded to Defender
+            when: "{{ (vars.steps.Get_Machine.data | default({}, true)).onboardingStatus | default('', true) == 'Onboarded' }}"
+            next: Analyst Gate
+          - display: Not onboarded or record unreadable
+            default: true
+            next: Close Not Onboarded
+
+      # The analyst gate. A plain manual_input (answered in the FortiSOAR UI
+      # or through the API) keeps this scenario off any chat channel. Each
+      # option is one branch; the no-action option still reaches the terminal
+      # outcome through a recorded comment.
+      - name: Analyst Gate
+        type: manual_input
+        options:
+          - display: isolate
+            primary: true
+            next: Isolate Device
+          - display: av scan
+            next: Run AV Scan
+          - display: collect package
+            next: Collect Package
+          - display: no action
+            next: Record No Action
+        title: "Endpoint response for Defender incident {{ vars.incident_id }} on {{ vars.device_name }}"
+        description: >-
+          <b>{{ vars.steps.Get_Incident.data.incidentName | default('incident', true) }}</b>
+          (severity {{ vars.steps.Get_Incident.data.severity | default('unknown', true) }},
+          status {{ vars.steps.Get_Incident.data.status | default('unknown', true) }}).<br>
+          Device <b>{{ vars.device_name }}</b>: health
+          {{ vars.steps.Get_Machine.data.healthStatus | default('unknown', true) }}, risk
+          {{ vars.steps.Get_Machine.data.riskScore | default('unknown', true) }}, last seen
+          {{ vars.steps.Get_Machine.data.lastSeen | default('unknown', true) }}.<br><br>
+          <b>isolate</b> cuts all network traffic except the Defender channel.
+          <b>av scan</b> runs a Quick Microsoft Defender Antivirus scan.
+          <b>collect package</b> gathers an investigation package for download.
+          <b>no action</b> leaves the device alone and records that decision.
+
+      # Isolation, scan and package all share the same tail (settle, poll,
+      # record). Each branch only records which action it started and the
+      # machine action id, then joins the shared path.
+      - name: Isolate Device
+        type: connector
+        next: Note Isolation
+        comment: >-
+          Full isolation: Defender cuts the device off the network except its
+          own cloud channel, which is what lets the release action reach it.
+          Selective isolation would keep Microsoft productivity endpoints
+          reachable; the analyst gate uses Full.
+        connector: microsoft-365-defender
+        operation: isolate_machine
+        config: ''
+        params:
+          id: '{{ vars.device_id }}'
+          isolation_type: Full
+          comment: "FortiSOAR scenario D: isolate for Defender incident {{ vars.incident_id }} (analyst decision)"
+        mock_result:
+          data:
+            id: 00000000-0000-0000-0000-0000000000a3
+            type: Isolate
+            scope: null
+            title: null
+            status: Pending
+            commands: []
+            machineId: 00000000000000000000000000000000000000d1
+            requestor: soar-connector-app
+            externalId: null
+            errorHResult: 0
+            requestSource: PublicApi
+            '@odata.context': https://api.security.microsoft.com/api/$metadata#MachineActions/$entity
+            computerDnsName: EXAMPLE-HOST
+            relatedFileInfo: null
+            requestorComment: 'FortiSOAR scenario D: isolate for Defender incident 1 (analyst decision)'
+            troubleshootInfo: null
+            cancellationComment: null
+            creationDateTimeUtc: '2025-06-26T22:59:07.7246801Z'
+            cancellationRequestor: null
+            lastUpdateDateTimeUtc: '2025-06-26T22:59:07.7246804Z'
+            cancellationDateTimeUtc: null
+          status: success
+          message: ''
+          operation: isolate_machine
+
+      - name: Note Isolation
+        type: set_variable
+        next: Settle Action
+        vars:
+          action_name: isolate
+          action_id: "{{ vars.steps.Isolate_Device.data.id | default('', true) }}"
+
+      - name: Run AV Scan
+        type: connector
+        next: Note AV Scan
+        comment: >-
+          Quick scan: the usual malware locations, minutes rather than the
+          hours a Full scan takes. The analyst chose a scan, not isolation, so
+          the device stays on the network.
+        connector: microsoft-365-defender
+        operation: run_av_scan
+        config: ''
+        params:
+          id: '{{ vars.device_id }}'
+          scan_type: Quick
+          comment: "FortiSOAR scenario D: quick antivirus scan for Defender incident {{ vars.incident_id }} (analyst decision)"
+        mock_result:
+          data:
+            id: 00000000-0000-0000-0000-0000000000a4
+            type: RunAntiVirusScan
+            scope: null
+            title: null
+            status: Pending
+            commands: []
+            machineId: 00000000000000000000000000000000000000d1
+            requestor: soar-connector-app
+            externalId: null
+            errorHResult: 0
+            requestSource: PublicApi
+            '@odata.context': https://api.security.microsoft.com/api/$metadata#MachineActions/$entity
+            computerDnsName: EXAMPLE-HOST
+            relatedFileInfo: null
+            requestorComment: 'FortiSOAR scenario D: quick antivirus scan for Defender incident 1 (analyst decision)'
+            troubleshootInfo: null
+            cancellationComment: null
+            creationDateTimeUtc: '2025-06-26T23:04:10.8536859Z'
+            cancellationRequestor: null
+            lastUpdateDateTimeUtc: '2025-06-26T23:04:10.8536865Z'
+            cancellationDateTimeUtc: null
+          status: success
+          message: ''
+          operation: run_av_scan
+
+      - name: Note AV Scan
+        type: set_variable
+        next: Settle Action
+        vars:
+          action_name: av_scan
+          action_id: "{{ vars.steps.Run_AV_Scan.data.id | default('', true) }}"
+
+      - name: Collect Package
+        type: connector
+        next: Note Package
+        comment: >-
+          Asks the device for its investigation package. The package is
+          collected by the sensor and stored in Defender; the playbook records
+          that it was requested and that it completed, not the package itself.
+        connector: microsoft-365-defender
+        operation: collect_investigation_package
+        config: ''
+        params:
+          id: '{{ vars.device_id }}'
+          comment: "FortiSOAR scenario D: investigation package for Defender incident {{ vars.incident_id }} (analyst decision)"
+        mock_result:
+          data:
+            id: 00000000-0000-0000-0000-0000000000a5
+            type: CollectInvestigationPackage
+            scope: null
+            title: null
+            status: Pending
+            commands: []
+            machineId: 00000000000000000000000000000000000000d1
+            requestor: soar-connector-app
+            externalId: null
+            errorHResult: 0
+            requestSource: PublicApi
+            '@odata.context': https://api.security.microsoft.com/api/$metadata#MachineActions/$entity
+            computerDnsName: EXAMPLE-HOST
+            relatedFileInfo: null
+            requestorComment: 'FortiSOAR scenario D: investigation package for Defender incident 1 (analyst decision)'
+            troubleshootInfo: null
+            cancellationComment: null
+            creationDateTimeUtc: '2025-06-26T23:05:04.0586826Z'
+            cancellationRequestor: null
+            lastUpdateDateTimeUtc: '2025-06-26T23:05:04.0586833Z'
+            cancellationDateTimeUtc: null
+          status: success
+          message: ''
+          operation: collect_investigation_package
+
+      - name: Note Package
+        type: set_variable
+        next: Settle Action
+        vars:
+          action_name: collect_package
+          action_id: "{{ vars.steps.Collect_Package.data.id | default('', true) }}"
+
+      # The first poll right after a create can answer not-yet-visible for a
+      # few seconds, so the playbook waits before polling.
+      - name: Settle Action
+        type: delay
+        next: Poll Action
+        seconds: 20
+
+      # Poll the machine action until Defender reports a terminal status. The
+      # until reads this step's own data (a poll is a self-reference by
+      # construction). 40 x 15 s bounds the wait at about ten minutes, longer
+      # than the slowest action (package collection) took live.
+      - name: Poll Action
+        type: connector
+        next: Action Result
+        comment: >-
+          get_machine_action, retried until the status is terminal. Pending
+          and InProgress keep it looping.
+        connector: microsoft-365-defender
+        operation: get_machine_action
+        config: ''
+        params:
+          id: '{{ vars.action_id }}'
+        retry:
+          times: 40
+          delay: 15
+          until: "{{ (vars.steps.Poll_Action.data | default({}, true)).status | default('', true) in ['Succeeded', 'Failed', 'Cancelled', 'TimeOut'] }}"
+        mock_result:
+          data:
+            id: 00000000-0000-0000-0000-0000000000a3
+            type: Isolate
+            scope: Full
+            title: null
+            status: Succeeded
+            commands: []
+            machineId: 00000000000000000000000000000000000000d1
+            requestor: soar-connector-app
+            externalId: null
+            errorHResult: 0
+            requestSource: PublicApi
+            '@odata.context': https://api.security.microsoft.com/api/$metadata#MachineActions/$entity
+            computerDnsName: EXAMPLE-HOST
+            relatedFileInfo: null
+            requestorComment: 'FortiSOAR scenario D: isolate for Defender incident 1 (analyst decision)'
+            troubleshootInfo: null
+            cancellationComment: null
+            creationDateTimeUtc: '2025-06-26T22:59:07.6524775Z'
+            cancellationRequestor: null
+            lastUpdateDateTimeUtc: '2025-06-26T22:59:24.9055336Z'
+            cancellationDateTimeUtc: null
+          status: success
+          message: ''
+          operation: get_machine_action
+
+      - name: Action Result
+        type: set_variable
+        next: Record Response
+        vars:
+          final_status: "{{ (vars.steps.Poll_Action.data | default({}, true)).status | default('unknown', true) }}"
+
+      - name: Record Response
+        type: connector
+        next: Responded
+        comment: >-
+          The incident gets the result as a tag (searchable in the Defender
+          portal), an In Progress status and a comment naming the machine
+          action. The comment does not echo back on read in the tenant,
+          so the tag is the durable record.
+        connector: microsoft-365-defender
+        operation: update_incident
+        config: ''
+        params:
+          id: '{{ vars.incident_id }}'
+          status: In Progress
+          tags: fortisoar-endpoint-response
+          comment: >-
+            FortiSOAR endpoint response on {{ vars.device_name }}:
+            {{ vars.action_name }} finished {{ vars.final_status }}
+            (machine action {{ vars.action_id }}).
+        mock_result:
+          data:
+            tags:
+            - fortisoar-endpoint-response
+            alerts:
+            - title: '''EICAR_Test_File'' malware was prevented'
+              status: New
+              alertId: 00000000-0000-0000-0000-0000000000e1_1
+              devices:
+              - tags: []
+                osBuild: 20348
+                version: 21H2
+                firstSeen: '2025-06-25T22:19:45.444097Z'
+                riskScore: Informational
+                osPlatform: WindowsServer2022
+                vmMetadata: null
+                aadDeviceId: null
+                osProcessor: x64
+                healthStatus: Active
+                deviceDnsName: EXAMPLE-HOST
+                loggedOnUsers: []
+                mdatpDeviceId: 00000000000000000000000000000000000000d1
+                rbacGroupName: null
+                onboardingStatus: Onboarded
+              category: Malware
+              entities:
+              - sha1: 00000000000000000000000000000000000000d2
+                sha256: 275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f
+                verdict: Suspicious
+                deviceId: 00000000000000000000000000000000000000d1
+                fileName: eicar_test.txt
+                filePath: C:\Users\administrator
+                entityType: File
+                detectionStatus: Prevented
+                remediationStatus: None
+                evidenceCreationTime: '2025-06-25T22:27:45.21Z'
+              - sha1: 00000000000000000000000000000000000000d2
+                sha256: 275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f
+                verdict: Suspicious
+                deviceId: 00000000000000000000000000000000000000d1
+                fileName: eicar_scd_example.txt
+                filePath: C:\Users\administrator
+                entityType: File
+                detectionStatus: Prevented
+                remediationStatus: None
+                evidenceCreationTime: '2025-06-26T22:44:57.6433333Z'
+              severity: Informational
+              actorName: null
+              assignedTo: null
+              detectorId: 00000000-0000-0000-0000-0000000000a1
+              incidentId: 1
+              description: 'Malware and unwanted software are undesirable applications that perform annoying, disruptive, or harmful actions on affected machines. Some of these undesirable applications can replicate and spread from one machine to another. Others are able to receive commands from remote attackers and perform activities associated with cyber attacks.
+
+
+                This detection might indicate that the malware was stopped from delivering its payload. However, it is prudent to check the machine for signs of infection.'
+              creationTime: '2025-06-25T22:27:45.08Z'
+              lastActivity: '2025-06-26T22:43:42.2021063Z'
+              resolvedTime: null
+              determination: null
+              firstActivity: '2025-06-25T22:26:36.4801299Z'
+              serviceSource: MicrosoftDefenderForEndpoint
+              classification: null
+              detectionSource: WindowsDefenderAv
+              investigationId: null
+              lastUpdatedTime: '2025-06-26T22:44:57.7Z'
+              mitreTechniques: []
+              providerAlertId: 00000000-0000-0000-0000-0000000000e1_1
+              threatFamilyName: EICAR_Test_File
+              investigationState: UnsupportedAlertType
+            status: InProgress
+            comments:
+            - comment: 'FortiSOAR endpoint response on EXAMPLE-HOST: isolate finished Succeeded (machine action 00000000-0000-0000-0000-0000000000a3).'
+              createdBy: soar-connector-app
+              createdTime: '2025-06-26T22:59:29.4143363Z'
+            severity: Informational
+            assignedTo: null
+            incidentId: 1
+            createdTime: '2025-06-25T22:27:46.0866667Z'
+            incidentUri: https://security.microsoft.com/incidents/1?tid=00000000-0000-0000-0000-0000000000a2
+            incidentName: '''EICAR_Test_File'' malware was prevented'
+            determination: NotAvailable
+            '@odata.context': https://api.security.microsoft.com/api/$metadata#Incidents/$entity
+            classification: Unknown
+            lastUpdateTime: '2025-06-26T22:59:29.4143379Z'
+            redirectIncidentId: null
+          status: success
+          message: ''
+          operation: update_incident
+
+      - name: Record No Action
+        type: connector
+        next: Close No Action
+        comment: >-
+          No containment was chosen. The decision still goes on the incident,
+          so the record shows the device was looked at and left alone.
+        connector: microsoft-365-defender
+        operation: update_incident
+        config: ''
+        params:
+          id: '{{ vars.incident_id }}'
+          comment: "FortiSOAR endpoint response: analyst reviewed {{ vars.device_name }} and chose no action."
+        mock_result:
+          data:
+            tags:
+            - fortisoar-endpoint-response
+            alerts:
+            - title: '''EICAR_Test_File'' malware was prevented'
+              status: InProgress
+              alertId: 00000000-0000-0000-0000-0000000000e1_1
+              devices:
+              - tags: []
+                osBuild: 20348
+                version: 21H2
+                firstSeen: '2025-06-25T22:19:45.444097Z'
+                riskScore: Informational
+                osPlatform: WindowsServer2022
+                vmMetadata: null
+                aadDeviceId: null
+                osProcessor: x64
+                healthStatus: Active
+                deviceDnsName: EXAMPLE-HOST
+                loggedOnUsers: []
+                mdatpDeviceId: 00000000000000000000000000000000000000d1
+                rbacGroupName: null
+                onboardingStatus: Onboarded
+              category: Malware
+              entities:
+              - sha1: 00000000000000000000000000000000000000d2
+                sha256: 275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f
+                verdict: Suspicious
+                deviceId: 00000000000000000000000000000000000000d1
+                fileName: eicar_test.txt
+                filePath: C:\Users\administrator
+                entityType: File
+                detectionStatus: Prevented
+                remediationStatus: None
+                evidenceCreationTime: '2025-06-25T22:27:45.21Z'
+              - sha1: 00000000000000000000000000000000000000d2
+                sha256: 275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f
+                verdict: Suspicious
+                deviceId: 00000000000000000000000000000000000000d1
+                fileName: eicar_scd_example.txt
+                filePath: C:\Users\administrator
+                entityType: File
+                detectionStatus: Prevented
+                remediationStatus: None
+                evidenceCreationTime: '2025-06-26T22:44:57.6433333Z'
+              severity: Informational
+              actorName: null
+              assignedTo: null
+              detectorId: 00000000-0000-0000-0000-0000000000a1
+              incidentId: 1
+              description: 'Malware and unwanted software are undesirable applications that perform annoying, disruptive, or harmful actions on affected machines. Some of these undesirable applications can replicate and spread from one machine to another. Others are able to receive commands from remote attackers and perform activities associated with cyber attacks.
+
+
+                This detection might indicate that the malware was stopped from delivering its payload. However, it is prudent to check the machine for signs of infection.'
+              creationTime: '2025-06-25T22:27:45.08Z'
+              lastActivity: '2025-06-26T22:43:42.2021063Z'
+              resolvedTime: null
+              determination: null
+              firstActivity: '2025-06-25T22:26:36.4801299Z'
+              serviceSource: MicrosoftDefenderForEndpoint
+              classification: null
+              detectionSource: WindowsDefenderAv
+              investigationId: null
+              lastUpdatedTime: '2025-06-26T23:04:31.87Z'
+              mitreTechniques: []
+              providerAlertId: 00000000-0000-0000-0000-0000000000e1_1
+              threatFamilyName: EICAR_Test_File
+              investigationState: UnsupportedAlertType
+            status: InProgress
+            comments:
+            - comment: 'FortiSOAR endpoint response on EXAMPLE-HOST: isolate finished Succeeded (machine action 00000000-0000-0000-0000-0000000000a3).'
+              createdBy: API-App:soar-connector-app
+              createdTime: '2025-06-26T22:59:29.2133333Z'
+            - comment: 'FortiSOAR endpoint response on EXAMPLE-HOST: av_scan finished Succeeded (machine action 00000000-0000-0000-0000-0000000000a4).'
+              createdBy: API-App:soar-connector-app
+              createdTime: '2025-06-26T23:04:31.86Z'
+            - comment: 'FortiSOAR endpoint response: analyst reviewed EXAMPLE-HOST and chose no action.'
+              createdBy: soar-connector-app
+              createdTime: '2025-06-26T23:05:09.6671397Z'
+            severity: Informational
+            assignedTo: soar-connector-app
+            incidentId: 1
+            createdTime: '2025-06-25T22:27:46.0866667Z'
+            incidentUri: https://security.microsoft.com/incidents/1?tid=00000000-0000-0000-0000-0000000000a2
+            incidentName: '''EICAR_Test_File'' malware was prevented'
+            determination: NotAvailable
+            '@odata.context': https://api.security.microsoft.com/api/$metadata#Incidents/$entity
+            classification: Unknown
+            lastUpdateTime: '2025-06-26T23:05:09.6671406Z'
+            redirectIncidentId: null
+          status: success
+          message: ''
+          operation: update_incident
+
+      - name: Responded
+        type: set_variable
+        comment: >-
+          action_failed is the honest terminal when Defender finished the
+          machine action unsuccessfully: the incident still got the record, but
+          the outcome does not claim a containment that did not happen.
+        vars:
+          outcome: "{{ 'responded' if vars.final_status == 'Succeeded' else 'action_failed' }}"
+          incident_id: "{{ vars.incident_id }}"
+          device_name: "{{ vars.device_name }}"
+          action_name: "{{ vars.action_name }}"
+          action_id: "{{ vars.action_id }}"
+          final_status: "{{ vars.final_status }}"
+
+      - name: Close No Action
+        type: set_variable
+        vars:
+          outcome: no_action
+          incident_id: "{{ vars.incident_id }}"
+          device_name: "{{ vars.device_name }}"
+          action_name: ''
+          action_id: ''
+          final_status: ''
+
+      - name: Close Not Onboarded
+        type: set_variable
+        comment: >-
+          Nothing is sent to the device: Defender reports it is not onboarded,
+          so an action would fail on the sensor, not on the request.
+        vars:
+          outcome: not_onboarded
+          incident_id: "{{ vars.incident_id }}"
+          device_name: "{{ vars.device_name }}"
+          action_name: ''
+          action_id: ''
+          final_status: ''
+
+      - name: Close No Device
+        type: set_variable
+        vars:
+          outcome: no_device
+          incident_id: "{{ vars.incident_id }}"
+          device_name: ''
+          action_name: ''
+          action_id: ''
+          final_status: ''
