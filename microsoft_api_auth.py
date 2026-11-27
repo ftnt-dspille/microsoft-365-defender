@@ -10,6 +10,8 @@ from datetime import datetime
 from connectors.core.connector import get_logger, ConnectorError
 from connectors.core.utils import update_connnector_config
 
+from .constant import LOGIN_HOST
+
 logger = get_logger('microsoft-365-defender')
 
 CONFIG_SUPPORTS_TOKEN = True
@@ -43,9 +45,9 @@ class MicrosoftAuth:
         else:
             self.host = "https://{0}".format(self.host)
         tenant_id = config.get('tenant_id')
-        self.auth_url = 'https://login.microsoftonline.com/{0}'.format(tenant_id)
+        self.auth_url = '{0}/{1}'.format(LOGIN_HOST, tenant_id)
         self.auth_type = config.get("auth_type")
-        self.token_url = "https://login.microsoftonline.com/{0}/oauth2/v2.0/token".format(tenant_id)
+        self.token_url = "{0}/{1}/oauth2/v2.0/token".format(LOGIN_HOST, tenant_id)
         if self.auth_type == AUTH_BEHALF_OF_USER:
             self.refresh_token = ""
             self.code = config.get("code")
@@ -143,10 +145,10 @@ class MicrosoftAuth:
             }
 
             if not REFRESH_TOKEN_FLAG:
-                data["grant_type"] = AUTHORIZATION_CODE,
+                data["grant_type"] = AUTHORIZATION_CODE
                 data["code"] = self.code
             else:
-                data['grant_type'] = REFRESH_TOKEN,
+                data['grant_type'] = REFRESH_TOKEN
                 data['refresh_token'] = self.refresh_token
 
             response = request("POST", self.token_url, data=data, verify=self.verify_ssl)

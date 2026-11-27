@@ -1,0 +1,14 @@
+{
+  "id": "00000000-0000-0000-0000-000000000001",
+  "type": "Cancel",
+  "requestor": "soc-analyst",
+  "status": "Cancelled",
+  "machineId": "0123456789abcdef0123456789abcdef01234567",
+  "computerDnsName": "host01.contoso.example",
+  "creationDateTimeUtc": "2026-01-15T08:00:00Z",
+  "lastUpdateDateTimeUtc": "2026-01-15T08:01:00Z",
+  "cancellationRequestor": "soc-analyst",
+  "cancellationComment": "Cancelled by automation",
+  "cancellationDateTimeUtc": "2026-01-15T08:01:00Z",
+  "errorHResult": 0
+}

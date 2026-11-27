@@ -1,0 +1,172 @@
+{
+  "@odata.context": "https://api.security.microsoft.com/api/$metadata#Incidents",
+  "value": [
+    {
+      "incidentId": 2,
+      "incidentUri": "https://security.microsoft.com/incidents/2?tid=00000000-0000-0000-0000-000000000001",
+      "redirectIncidentId": null,
+      "incidentName": "Admin confirmed user compromised involving one user",
+      "createdTime": "2026-01-15T17:14:10.6833333Z",
+      "lastUpdateTime": "2026-01-15T17:14:10.6833333Z",
+      "assignedTo": null,
+      "classification": "Unknown",
+      "determination": "NotAvailable",
+      "status": "Resolved",
+      "severity": "High",
+      "tags": [],
+      "comments": [],
+      "alerts": [
+        {
+          "alertId": "adc48be98d2eebd0680a0886d4632c4fda9a046579",
+          "providerAlertId": "7c739bd4ba1cac32781911efbbf9947334a4d8d935c1bb15434bc5251d8ebbab",
+          "incidentId": 2,
+          "serviceSource": "AADIdentityProtection",
+          "creationTime": "2026-01-15T17:14:10.17Z",
+          "lastUpdatedTime": "2026-01-15T17:14:10.6866667Z",
+          "resolvedTime": "2026-01-15T17:14:10.17Z",
+          "firstActivity": "2026-01-15T17:13:45.6346635Z",
+          "lastActivity": "2026-01-15T17:13:45.6346635Z",
+          "title": "Admin confirmed user compromised",
+          "description": "An admin has selected 'Confirm user compromised' in the Risky users UI or using the riskyUsers API.",
+          "category": "Persistence",
+          "status": "Resolved",
+          "severity": "High",
+          "investigationId": null,
+          "investigationState": "UnsupportedAlertType",
+          "classification": null,
+          "determination": null,
+          "detectionSource": "AAD",
+          "detectorId": "adminConfirmedUserCompromised",
+          "assignedTo": "641793ab-c7c9-45a1-87d4-6ac76d97103c",
+          "actorName": null,
+          "threatFamilyName": null,
+          "mitreTechniques": [],
+          "devices": [],
+          "entities": [
+            {
+              "entityType": "User",
+              "evidenceCreationTime": "2026-01-15T17:14:10.28Z",
+              "verdict": "Suspicious",
+              "remediationStatus": "None",
+              "accountName": "bob",
+              "userSid": "S-1-12-1-2711851778-1317617967-3014632871-3801625094",
+              "aadUserId": "a1a39302-412f-4e89-a7a5-afb3063298e2",
+              "userPrincipalName": "user@contoso.example"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "incidentId": 1,
+      "incidentUri": "https://security.microsoft.com/incidents/1?tid=00000000-0000-0000-0000-000000000001",
+      "redirectIncidentId": null,
+      "incidentName": "'EICAR_Test_File' malware was prevented",
+      "createdTime": "2026-01-15T22:27:46.0866667Z",
+      "lastUpdateTime": "2026-01-15T17:10:39.5566667Z",
+      "assignedTo": "soc-analyst",
+      "classification": "Unknown",
+      "determination": "NotAvailable",
+      "status": "InProgress",
+      "severity": "Informational",
+      "tags": [
+        "fortisoar-endpoint-response"
+      ],
+      "comments": [
+        {
+          "comment": "Analyst comment (sanitised)",
+          "createdBy": "API-App:soc-analyst",
+          "createdTime": "2026-01-15T22:59:29.2133333Z"
+        },
+        {
+          "comment": "Analyst comment (sanitised)",
+          "createdBy": "API-App:soc-analyst",
+          "createdTime": "2026-01-15T23:04:31.86Z"
+        },
+        {
+          "comment": "Analyst comment (sanitised)",
+          "createdBy": "API-App:soc-analyst",
+          "createdTime": "2026-01-15T23:05:09.6295015Z"
+        },
+        {
+          "comment": "Analyst comment (sanitised)",
+          "createdBy": "API-App:soc-analyst",
+          "createdTime": "2026-01-15T23:08:16.3766667Z"
+        }
+      ],
+      "alerts": [
+        {
+          "alertId": "da7a77bec7-4bd5-474d-8f8d-62d38cf47edb_1",
+          "providerAlertId": "7a77bec7-4bd5-474d-8f8d-62d38cf47edb_1",
+          "incidentId": 1,
+          "serviceSource": "MicrosoftDefenderForEndpoint",
+          "creationTime": "2026-01-15T22:27:45.08Z",
+          "lastUpdatedTime": "2026-01-15T17:10:39.5566667Z",
+          "resolvedTime": null,
+          "firstActivity": "2026-01-15T22:26:36.4801299Z",
+          "lastActivity": "2026-01-15T22:43:42.2021063Z",
+          "title": "'EICAR_Test_File' malware was prevented",
+          "description": "Malware and unwanted software are undesirable applications that perform annoying, disruptive, or harmful actions on affected machines. Some of these undesirable applications can replicate and spread from one machine to another. Others are able to receive commands from remote attackers and perform activities associated with cyber attacks.\n\nThis detection might indicate that the malware was stopped from delivering its payload. However, it is prudent to check the machine for signs of infection.",
+          "category": "Malware",
+          "status": "InProgress",
+          "severity": "Informational",
+          "investigationId": null,
+          "investigationState": "UnsupportedAlertType",
+          "classification": null,
+          "determination": null,
+          "detectionSource": "WindowsDefenderAv",
+          "detectorId": "d60f5b90-ecd8-4d77-8186-a801597ec762",
+          "assignedTo": "soc-analyst",
+          "actorName": null,
+          "threatFamilyName": "EICAR_Test_File",
+          "mitreTechniques": [],
+          "devices": [
+            {
+              "mdatpDeviceId": "0123456789abcdef0123456789abcdef01234567",
+              "aadDeviceId": null,
+              "deviceDnsName": "host01.contoso.example",
+              "osPlatform": "WindowsServer2022",
+              "version": "21H2",
+              "osProcessor": "x64",
+              "osBuild": 20348,
+              "healthStatus": "Active",
+              "riskScore": "Informational",
+              "rbacGroupName": null,
+              "firstSeen": "2026-01-15T22:19:45.444097Z",
+              "tags": [],
+              "onboardingStatus": "Onboarded",
+              "vmMetadata": null,
+              "loggedOnUsers": []
+            }
+          ],
+          "entities": [
+            {
+              "entityType": "File",
+              "evidenceCreationTime": "2026-01-15T22:27:45.21Z",
+              "verdict": "Suspicious",
+              "remediationStatus": "None",
+              "sha1": "3395856ce81f2b7382dee72602f798b642f14140",
+              "sha256": "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f",
+              "fileName": "eicar_test.txt",
+              "filePath": "C:\\Users\\administrator",
+              "detectionStatus": "Prevented",
+              "deviceId": "0123456789abcdef0123456789abcdef01234567"
+            },
+            {
+              "entityType": "File",
+              "evidenceCreationTime": "2026-01-15T22:44:57.6433333Z",
+              "verdict": "Suspicious",
+              "remediationStatus": "None",
+              "sha1": "3395856ce81f2b7382dee72602f798b642f14140",
+              "sha256": "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f",
+              "fileName": "eicar_scd_20261126144304.txt",
+              "filePath": "C:\\Users\\administrator",
+              "detectionStatus": "Prevented",
+              "deviceId": "0123456789abcdef0123456789abcdef01234567"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

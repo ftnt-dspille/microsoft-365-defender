@@ -4,149 +4,209 @@
   FORTINET CONFIDENTIAL & FORTINET PROPRIETARY SOURCE CODE
   Copyright end """
 
-"""Machine (endpoint) operations on the Microsoft Defender machines API.
+"""Machines, machine actions, alerts, indicators and files on the WindowsDefenderATP surface.
 
-The machines API lives on the unified host ``api.security.microsoft.com``, the
-same host as the incident API, but it only accepts a token minted for the
-WindowsDefenderATP resource (``https://api.securitycenter.microsoft.com/.default``).
-The incident token scope (``https://api.security.microsoft.com/.default``) resolves
-to the Microsoft Threat Protection app, which does not carry the Machine.* roles,
-so these operations mint their own app-only token. Delegated (on behalf of a user)
-auth is refused for them: the machine roles are application roles.
+Every call here uses the WindowsDefenderATP token (app-only) against the
+configured Defender host. Inputs are validated by the models in
+typed/microsoft_365_defender.py before any request.
 """
-import re
-from time import sleep, time
+from connectors.core.connector import ConnectorError
 
-from connectors.core.connector import ConnectorError, get_logger
-from requests import exceptions as req_exceptions
-from requests import request
+from .constant import (
+    ALERT,
+    ALERT_CLASSIFICATION,
+    ALERT_STATUS,
+    DETERMINATION,
+    FILE,
+    INDICATOR,
+    MACHINE,
+    MACHINE_ACTION,
+    WDATP_SCOPE,
+)
+from .http_layer import call
 
-from .microsoft_api_auth import AUTH_BEHALF_OF_USER, MicrosoftAuth
-
-logger = get_logger('microsoft-365-defender')
-
-MACHINE_SCOPE = "https://api.securitycenter.microsoft.com/.default"
-MACHINE_ID_RE = re.compile(r'[0-9a-fA-F]{40}')
-ACTION_ID_RE = re.compile(r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}')
 ISOLATION_TYPES = ('Full', 'Selective')
 SCAN_TYPES = ('Quick', 'Full')
-MAX_RATE_LIMIT_RETRIES = 10
-RATE_LIMIT_DELAY = 10
-
-_MACHINE_TOKENS = {}
 
 
-def machine_token(config):
-    """App-only token for the machines API, cached in-process until near expiry."""
-    if config.get('auth_type') == AUTH_BEHALF_OF_USER:
-        raise ConnectorError('Machine operations need the "Without a User - Application Permission" auth type')
-    ms = MicrosoftAuth(config)
-    key = (ms.token_url, ms.client_id)
-    cached = _MACHINE_TOKENS.get(key)
-    if cached and cached[1] > time():
-        return cached[0]
-    ms.scope = MACHINE_SCOPE
-    resp = ms.acquire_token_with_client_credentials()
-    _MACHINE_TOKENS[key] = (resp['access_token'], time() + int(resp.get('expires_in', 3600)) - 60)
-    return resp['access_token']
+def parse(model, params):
+    from pydantic import ValidationError
+    try:
+        return model.model_validate(params or {})
+    except ValidationError as err:
+        problems = ['{0}: {1}'.format('.'.join(str(p) for p in e['loc']) or 'input', e['msg'])
+                    for e in err.errors()]
+        raise ConnectorError('Invalid input: ' + '; '.join(problems))
 
 
-def machine_request(method, path, config, params=None, body=None):
-    ms = MicrosoftAuth(config)
-    url = ms.host + path
-    headers = {'Authorization': 'Bearer {0}'.format(machine_token(config)),
-               'Content-Type': 'application/json'}
-    for _ in range(MAX_RATE_LIMIT_RETRIES):
-        try:
-            response = request(method, url, headers=headers, params=params, json=body, verify=ms.verify_ssl)
-        except req_exceptions.SSLError:
-            raise ConnectorError('An SSL error occurred')
-        except req_exceptions.RequestException as err:
-            raise ConnectorError('There was an error while handling the request: {0}'.format(err))
-        if response.status_code == 429:
-            logger.warn('Rate limited on {0}; retrying in {1} seconds'.format(path, RATE_LIMIT_DELAY))
-            sleep(RATE_LIMIT_DELAY)
-            continue
-        if response.status_code in (200, 201, 202, 204):
-            return response.json() if response.text else True
-        try:
-            message = response.json().get('error', {}).get('message', '')
-        except ValueError:
-            message = response.text
-        error_msg = 'Response [{0}:{1} Details: {2}]'.format(response.status_code, response.reason, message)
-        logger.error(error_msg)
-        raise ConnectorError(error_msg)
-    raise ConnectorError('Rate limit persisted after {0} attempts on {1}'.format(MAX_RATE_LIMIT_RETRIES, path))
+def _wd(method, path, config, connector_info, params=None, body=None):
+    return call(method, 'defender', path, config, connector_info, scope=WDATP_SCOPE, params=params, body=body)
 
 
-def _machine_id(params):
-    machine_id = (params.get('id') or '').strip()
-    if not MACHINE_ID_RE.fullmatch(machine_id):
-        raise ConnectorError('Machine ID must be the 40-character hexadecimal id of the device')
-    return machine_id
+def _clean(payload):
+    return {k: v for k, v in payload.items() if v not in (None, '', [])}
 
 
-def _comment(params, default):
-    # The machines API rejects an action without a comment.
-    return (params.get('comment') or '').strip() or default
-
-
-def _machine_action(config, params, action, default_comment, extra=None):
-    body = {'Comment': _comment(params, default_comment)}
+def _machine_action(config, connector_info, machine_id, action, comment, default_comment, extra=None):
+    body = {'Comment': comment or default_comment}
     body.update(extra or {})
-    return machine_request('POST', '/api/machines/{0}/{1}'.format(_machine_id(params), action), config, body=body)
+    return _wd('POST', '{0}/{1}/{2}'.format(MACHINE, machine_id, action), config, connector_info, body=body)
 
 
 def list_machines(config, params, connector_info):
-    query = {}
-    if (params.get('filter') or '').strip():
-        query['$filter'] = params['filter'].strip()
-    if params.get('top'):
-        query['$top'] = str(int(params['top']))
-    return machine_request('GET', '/api/machines', config, params=query or None)
+    from .typed.microsoft_365_defender import ListMachinesIn
+    inp = parse(ListMachinesIn, params)
+    query = _clean({'$filter': inp.filter, '$top': inp.top})
+    return _wd('GET', MACHINE, config, connector_info, params=query or None)
 
 
 def get_machine(config, params, connector_info):
-    return machine_request('GET', '/api/machines/{0}'.format(_machine_id(params)), config)
+    from .typed.microsoft_365_defender import MachineIn
+    inp = parse(MachineIn, params)
+    return _wd('GET', '{0}/{1}'.format(MACHINE, inp.id), config, connector_info)
 
 
 def isolate_machine(config, params, connector_info):
-    isolation_type = params.get('isolation_type') or 'Full'
-    if isolation_type not in ISOLATION_TYPES:
-        raise ConnectorError('Isolation type must be one of: {0}'.format(', '.join(ISOLATION_TYPES)))
-    return _machine_action(config, params, 'isolate', 'FortiSOAR isolate machine',
-                           {'IsolationType': isolation_type})
+    from .typed.microsoft_365_defender import IsolateMachineIn
+    inp = parse(IsolateMachineIn, params)
+    return _machine_action(config, connector_info, inp.id, 'isolate', inp.comment,
+                           'FortiSOAR isolate machine', {'IsolationType': inp.isolation_type or 'Full'})
 
 
 def unisolate_machine(config, params, connector_info):
-    return _machine_action(config, params, 'unisolate', 'FortiSOAR release machine from isolation')
+    from .typed.microsoft_365_defender import MachineActionIn
+    inp = parse(MachineActionIn, params)
+    return _machine_action(config, connector_info, inp.id, 'unisolate', inp.comment,
+                           'FortiSOAR release machine from isolation')
 
 
 def run_av_scan(config, params, connector_info):
-    scan_type = params.get('scan_type') or 'Quick'
-    if scan_type not in SCAN_TYPES:
-        raise ConnectorError('Scan type must be one of: {0}'.format(', '.join(SCAN_TYPES)))
-    return _machine_action(config, params, 'runAntiVirusScan', 'FortiSOAR antivirus scan',
-                           {'ScanType': scan_type})
+    from .typed.microsoft_365_defender import RunAVScanIn
+    inp = parse(RunAVScanIn, params)
+    return _machine_action(config, connector_info, inp.id, 'runAntiVirusScan', inp.comment,
+                           'FortiSOAR antivirus scan', {'ScanType': inp.scan_type or 'Quick'})
 
 
 def collect_investigation_package(config, params, connector_info):
-    return _machine_action(config, params, 'collectInvestigationPackage', 'FortiSOAR investigation package')
+    from .typed.microsoft_365_defender import MachineActionIn
+    inp = parse(MachineActionIn, params)
+    return _machine_action(config, connector_info, inp.id, 'collectInvestigationPackage', inp.comment,
+                           'FortiSOAR investigation package')
 
 
 def restrict_app_execution(config, params, connector_info):
-    return _machine_action(config, params, 'restrictCodeExecution', 'FortiSOAR restrict app execution')
+    from .typed.microsoft_365_defender import MachineActionIn
+    inp = parse(MachineActionIn, params)
+    return _machine_action(config, connector_info, inp.id, 'restrictCodeExecution', inp.comment,
+                           'FortiSOAR restrict app execution')
 
 
 def unrestrict_app_execution(config, params, connector_info):
-    return _machine_action(config, params, 'unrestrictCodeExecution', 'FortiSOAR unrestrict app execution')
+    from .typed.microsoft_365_defender import MachineActionIn
+    inp = parse(MachineActionIn, params)
+    return _machine_action(config, connector_info, inp.id, 'unrestrictCodeExecution', inp.comment,
+                           'FortiSOAR unrestrict app execution')
+
+
+def stop_and_quarantine_file(config, params, connector_info):
+    from .typed.microsoft_365_defender import StopAndQuarantineIn
+    inp = parse(StopAndQuarantineIn, params)
+    return _machine_action(config, connector_info, inp.id, 'StopAndQuarantineFile', inp.comment,
+                           'FortiSOAR stop and quarantine file', {'Sha1': inp.sha1})
 
 
 def get_machine_action(config, params, connector_info):
-    action_id = (params.get('id') or '').strip()
-    if not ACTION_ID_RE.fullmatch(action_id):
-        raise ConnectorError('Machine action ID must be a GUID')
-    return machine_request('GET', '/api/machineactions/{0}'.format(action_id), config)
+    from .typed.microsoft_365_defender import GetMachineActionIn
+    inp = parse(GetMachineActionIn, params)
+    return _wd('GET', '{0}/{1}'.format(MACHINE_ACTION, inp.id), config, connector_info)
+
+
+def cancel_machine_action(config, params, connector_info):
+    from .typed.microsoft_365_defender import CancelMachineActionIn
+    inp = parse(CancelMachineActionIn, params)
+    return _wd('POST', '{0}/{1}/cancel'.format(MACHINE_ACTION, inp.id), config, connector_info,
+               body={'Comment': inp.comment or 'FortiSOAR cancel machine action'})
+
+
+def get_investigation_package_sas_uri(config, params, connector_info):
+    from .typed.microsoft_365_defender import GetPackageSasUriIn
+    inp = parse(GetPackageSasUriIn, params)
+    return _wd('GET', '{0}/{1}/getPackageUri'.format(MACHINE_ACTION, inp.id), config, connector_info)
+
+
+def list_alerts(config, params, connector_info):
+    from .typed.microsoft_365_defender import ListAlertsIn
+    inp = parse(ListAlertsIn, params)
+    query = _clean({'$filter': inp.filter, '$top': inp.top,
+                    '$expand': 'evidence' if inp.expand_evidence else None})
+    return _wd('GET', ALERT, config, connector_info, params=query or None)
+
+
+def get_alert(config, params, connector_info):
+    from .typed.microsoft_365_defender import GetAlertIn
+    inp = parse(GetAlertIn, params)
+    return _wd('GET', '{0}/{1}'.format(ALERT, inp.id), config, connector_info)
+
+
+def update_alert(config, params, connector_info):
+    from .typed.microsoft_365_defender import UpdateAlertIn
+    inp = parse(UpdateAlertIn, params)
+    body = _clean({
+        'status': ALERT_STATUS.get(inp.status) if inp.status else None,
+        'assignedTo': inp.assignedTo,
+        'classification': ALERT_CLASSIFICATION.get(inp.classification) if inp.classification else None,
+        'determination': DETERMINATION.get(inp.determination) if inp.determination else None,
+        'comment': inp.comment,
+    })
+    if not body:
+        raise ConnectorError('Nothing to update: set at least one field besides the alert ID')
+    return _wd('PATCH', '{0}/{1}'.format(ALERT, inp.id), config, connector_info, body=body)
+
+
+def submit_indicator(config, params, connector_info):
+    from .typed.microsoft_365_defender import SubmitIndicatorIn
+    inp = parse(SubmitIndicatorIn, params)
+    body = _clean({
+        'indicatorValue': inp.indicatorValue,
+        'indicatorType': inp.indicatorType,
+        'action': inp.action,
+        'title': inp.title,
+        'description': inp.description,
+        'severity': inp.severity,
+        'expirationTime': inp.expirationTime,
+        'recommendedActions': inp.recommendedActions,
+    })
+    return _wd('POST', INDICATOR, config, connector_info, body=body)
+
+
+def list_indicators(config, params, connector_info):
+    from .typed.microsoft_365_defender import ListIndicatorsIn
+    parse(ListIndicatorsIn, params)
+    return _wd('GET', INDICATOR, config, connector_info)
+
+
+def delete_indicator(config, params, connector_info):
+    from .typed.microsoft_365_defender import DeleteIndicatorIn
+    inp = parse(DeleteIndicatorIn, params)
+    return _wd('DELETE', '{0}/{1}'.format(INDICATOR, inp.id), config, connector_info)
+
+
+def get_file_info(config, params, connector_info):
+    from .typed.microsoft_365_defender import FileSha1In
+    inp = parse(FileSha1In, params)
+    return _wd('GET', '{0}/{1}'.format(FILE, inp.sha1), config, connector_info)
+
+
+def get_file_related_machines(config, params, connector_info):
+    from .typed.microsoft_365_defender import FileSha1In
+    inp = parse(FileSha1In, params)
+    return _wd('GET', '{0}/{1}/machines'.format(FILE, inp.sha1), config, connector_info)
+
+
+def get_file_related_alerts(config, params, connector_info):
+    from .typed.microsoft_365_defender import FileSha1In
+    inp = parse(FileSha1In, params)
+    return _wd('GET', '{0}/{1}/alerts'.format(FILE, inp.sha1), config, connector_info)
 
 
 MACHINE_OPERATIONS = {
@@ -159,4 +219,16 @@ MACHINE_OPERATIONS = {
     'restrict_app_execution': restrict_app_execution,
     'unrestrict_app_execution': unrestrict_app_execution,
     'get_machine_action': get_machine_action,
+    'cancel_machine_action': cancel_machine_action,
+    'stop_and_quarantine_file': stop_and_quarantine_file,
+    'get_investigation_package_sas_uri': get_investigation_package_sas_uri,
+    'list_alerts': list_alerts,
+    'get_alert': get_alert,
+    'update_alert': update_alert,
+    'submit_indicator': submit_indicator,
+    'list_indicators': list_indicators,
+    'delete_indicator': delete_indicator,
+    'get_file_info': get_file_info,
+    'get_file_related_machines': get_file_related_machines,
+    'get_file_related_alerts': get_file_related_alerts,
 }

@@ -1,0 +1,23 @@
+{
+  "@odata.context": "https://api.security.microsoft.com/api/$metadata#MachineActions/$entity",
+  "id": "00000000-0000-0000-0000-000000000001",
+  "type": "Isolate",
+  "title": null,
+  "requestor": "soc-analyst",
+  "requestorComment": "Analyst comment (sanitised)",
+  "status": "Succeeded",
+  "machineId": "0123456789abcdef0123456789abcdef01234567",
+  "computerDnsName": "host01.contoso.example",
+  "creationDateTimeUtc": "2026-01-15T18:47:22.6482662Z",
+  "lastUpdateDateTimeUtc": "2026-01-15T18:47:37.8373883Z",
+  "cancellationRequestor": null,
+  "cancellationComment": null,
+  "cancellationDateTimeUtc": null,
+  "errorHResult": 0,
+  "scope": "Selective",
+  "externalId": null,
+  "requestSource": "PublicApi",
+  "relatedFileInfo": null,
+  "commands": [],
+  "troubleshootInfo": null
+}

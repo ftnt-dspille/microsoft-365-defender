@@ -1,0 +1,8 @@
+{
+  "_provenance": "live-captured (sanitised) on the 2.0.0 tenant",
+  "_status": 404,
+  "error": {
+    "code": "ResourceNotFound",
+    "message": "Machine 0000000000000000000000000000000000000000 was not found"
+  }
+}

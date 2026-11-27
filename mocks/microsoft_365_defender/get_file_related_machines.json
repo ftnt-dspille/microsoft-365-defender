@@ -1,0 +1,11 @@
+{
+  "@odata.context": "https://api.security.microsoft.com/api/$metadata#Machines",
+  "value": [
+    {
+      "id": "0123456789abcdef0123456789abcdef01234567",
+      "computerDnsName": "host01.contoso.example",
+      "osPlatform": "WindowsServer2022",
+      "healthStatus": "Active"
+    }
+  ]
+}

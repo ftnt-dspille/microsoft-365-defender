@@ -1,0 +1,8 @@
+{
+  "_provenance": "synthetic: throttling cannot be triggered on demand without risking the tenant quota",
+  "_status": 429,
+  "error": {
+    "code": "TooManyRequests",
+    "message": "Too many requests."
+  }
+}

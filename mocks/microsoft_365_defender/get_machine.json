@@ -1,0 +1,154 @@
+{
+  "@odata.context": "https://api.security.microsoft.com/api/$metadata#Machines/$entity",
+  "id": "0123456789abcdef0123456789abcdef01234567",
+  "mergedIntoMachineId": null,
+  "isPotentialDuplication": false,
+  "isExcluded": false,
+  "exclusionReason": null,
+  "computerDnsName": "host01.contoso.example",
+  "firstSeen": "2026-01-15T22:19:45.444097Z",
+  "lastSeen": "2026-01-15T16:37:24.7631099Z",
+  "osPlatform": "WindowsServer2022",
+  "osProcessor": "x64",
+  "version": "21H2",
+  "lastIpAddress": "192.0.2.10",
+  "lastExternalIpAddress": "192.0.2.10",
+  "agentVersion": "10.8040.20348.587",
+  "osBuild": 20348,
+  "healthStatus": "Active",
+  "deviceValue": "Normal",
+  "rbacGroupId": 0,
+  "rbacGroupName": null,
+  "riskScore": "Informational",
+  "exposureLevel": "High",
+  "isAadJoined": false,
+  "aadDeviceId": null,
+  "machineTags": [],
+  "onboardingStatus": "Onboarded",
+  "osArchitecture": "64-bit",
+  "managedBy": "Unknown",
+  "managedByStatus": "Unknown",
+  "ipAddresses": [
+    {
+      "ipAddress": "192.0.2.10",
+      "macAddress": "02090F000904",
+      "type": "Ethernet",
+      "operationalStatus": "Down"
+    },
+    {
+      "ipAddress": "fe80::5d99:7a52:1963:bfe2",
+      "macAddress": "02090F000904",
+      "type": "Ethernet",
+      "operationalStatus": "Down"
+    },
+    {
+      "ipAddress": "192.0.2.10",
+      "macAddress": "02090F000902",
+      "type": "Ethernet",
+      "operationalStatus": "Down"
+    },
+    {
+      "ipAddress": "fe80::b9d1:deac:3ee7:aed6",
+      "macAddress": "02090F000902",
+      "type": "Ethernet",
+      "operationalStatus": "Down"
+    },
+    {
+      "ipAddress": "192.0.2.10",
+      "macAddress": "02090F000903",
+      "type": "Ethernet",
+      "operationalStatus": "Down"
+    },
+    {
+      "ipAddress": "fe80::f8a9:5675:db0a:32d7",
+      "macAddress": "02090F000903",
+      "type": "Ethernet",
+      "operationalStatus": "Down"
+    },
+    {
+      "ipAddress": "192.0.2.10",
+      "macAddress": "02090F000906",
+      "type": "Ethernet",
+      "operationalStatus": "Down"
+    },
+    {
+      "ipAddress": "fe80::ccc4:e0bd:6325:ddaa",
+      "macAddress": "02090F000906",
+      "type": "Ethernet",
+      "operationalStatus": "Down"
+    },
+    {
+      "ipAddress": "192.0.2.10",
+      "macAddress": "02090F000905",
+      "type": "Ethernet",
+      "operationalStatus": "Down"
+    },
+    {
+      "ipAddress": "fe80::f52b:b6fb:35c2:5002",
+      "macAddress": "02090F000905",
+      "type": "Ethernet",
+      "operationalStatus": "Down"
+    },
+    {
+      "ipAddress": "192.0.2.10",
+      "macAddress": "02090F000908",
+      "type": "Ethernet",
+      "operationalStatus": "Down"
+    },
+    {
+      "ipAddress": "fe80::d5d1:1fa3:5fe3:3298",
+      "macAddress": "02090F000908",
+      "type": "Ethernet",
+      "operationalStatus": "Down"
+    },
+    {
+      "ipAddress": "192.0.2.10",
+      "macAddress": "02090F000907",
+      "type": "Ethernet",
+      "operationalStatus": "Down"
+    },
+    {
+      "ipAddress": "fe80::70b8:28d8:3f57:2a99",
+      "macAddress": "02090F000907",
+      "type": "Ethernet",
+      "operationalStatus": "Down"
+    },
+    {
+      "ipAddress": "192.0.2.10",
+      "macAddress": "02090F00090A",
+      "type": "Ethernet",
+      "operationalStatus": "Down"
+    },
+    {
+      "ipAddress": "fe80::c838:fcdd:e81:3854",
+      "macAddress": "02090F00090A",
+      "type": "Ethernet",
+      "operationalStatus": "Down"
+    },
+    {
+      "ipAddress": "192.0.2.10",
+      "macAddress": "02090F000909",
+      "type": "Ethernet",
+      "operationalStatus": "Down"
+    },
+    {
+      "ipAddress": "fe80::450a:ac47:4bad:b7fe",
+      "macAddress": "02090F000909",
+      "type": "Ethernet",
+      "operationalStatus": "Down"
+    },
+    {
+      "ipAddress": "192.0.2.10",
+      "macAddress": "02090F000901",
+      "type": "Ethernet",
+      "operationalStatus": "Up"
+    },
+    {
+      "ipAddress": "fe80::e98b:7208:efd0:d959",
+      "macAddress": "02090F000901",
+      "type": "Ethernet",
+      "operationalStatus": "Up"
+    }
+  ],
+  "vmMetadata": null
+}

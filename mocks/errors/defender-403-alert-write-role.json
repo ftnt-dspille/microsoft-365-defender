@@ -1,0 +1,8 @@
+{
+  "_provenance": "live-captured (sanitised) on the 2.0.0 tenant",
+  "_status": 403,
+  "error": {
+    "code": "Forbidden",
+    "message": "Missing application roles. API required roles: Alert.ReadWrite.All, application roles: Machine.Isolate,Machine.Scan,Url.Read.All,Ip.Read.All,Machine.ReadWrite.All,Machine.RestrictExecution,Alert.Read.All,File.Read.All,Machine.CollectForensics,Machine.Read.All,AdvancedQuery.Read.All."
+  }
+}

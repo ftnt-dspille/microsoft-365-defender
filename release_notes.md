@@ -1,5 +1,15 @@
 # Release notes
 
+## 2.0.0
+
+- Advanced hunting moved from the legacy `/api/advancedhunting/run` endpoint to Microsoft Graph v1.0 `runHuntingQuery` (ThreatHunting.Read.All, app-only). The legacy endpoint stops returning data on 2027-02-01.
+- New operations: List Alerts, Get Alert, Update Alert (alerts_v2 via the WindowsDefenderATP surface), Submit Indicator, List Indicators, Delete Indicator, Stop And Quarantine File, Get Investigation Package SAS URI, Cancel Machine Action, Get File Info, Get File Related Machines, Get File Related Alerts, and Execute Defender API Request (any /api/ path with the surface token for its area).
+- Every operation validates its parameters before any network call. Errors name the field, never the value.
+- Each surface uses its own token scope. Machine, alert, indicator and file operations use WindowsDefenderATP; incidents use Microsoft Threat Protection; hunting uses Graph. Those surfaces are app-only; delegated auth is refused for them.
+- Paging links must stay on the Defender or Graph host.
+- A 401 refreshes the token once; a 429 is retried up to five times, honouring Retry-After.
+- Operation parameters are generated from the typed input models (scripts/gen_info.py); the mocks are sanitised live captures, with the exceptions named in mocks/__init__.py.
+
 ## 1.3.0
 
 - Machine (endpoint) operations on the Defender machines API: Get Machines List, Get Machine Details, Isolate Machine, Release Machine From Isolation, Run Antivirus Scan, Collect Investigation Package, Restrict App Execution, Remove App Execution Restriction, Get Machine Action (poll the asynchronous action to completion).

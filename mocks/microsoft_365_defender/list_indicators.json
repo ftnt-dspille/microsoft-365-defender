@@ -1,0 +1,13 @@
+{
+  "@odata.context": "https://api.security.microsoft.com/api/$metadata#Indicators",
+  "value": [
+    {
+      "id": "1",
+      "indicatorValue": "192.0.2.1",
+      "indicatorType": "IpAddress",
+      "action": "Audit",
+      "title": "Sample",
+      "severity": "Medium"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#microsoft.graph.security.huntingQueryResults",
+  "schema": [
+    {
+      "name": "Timestamp",
+      "type": "DateTime"
+    },
+    {
+      "name": "AlertId",
+      "type": "String"
+    },
+    {
+      "name": "Title",
+      "type": "String"
+    },
+    {
+      "name": "Category",
+      "type": "String"
+    },
+    {
+      "name": "Severity",
+      "type": "String"
+    },
+    {
+      "name": "ServiceSource",
+      "type": "String"
+    },
+    {
+      "name": "DetectionSource",
+      "type": "String"
+    },
+    {
+      "name": "AttackTechniques",
+      "type": "String"
+    },
+    {
+      "name": "SentinelWorkspaceIds",
+      "type": "String"
+    }
+  ],
+  "results": [
+    {
+      "Timestamp": "2026-01-15T17:13:45.6346635Z",
+      "AlertId": "adc48be98d2eebd0680a0886d4632c4fda9a046579",
+      "Title": "Admin confirmed user compromised",
+      "Category": "Persistence",
+      "Severity": "High",
+      "ServiceSource": "AAD Identity Protection",
+      "DetectionSource": "AAD Identity Protection",
+      "AttackTechniques": "",
+      "SentinelWorkspaceIds": ""
+    },
+    {
+      "Timestamp": "2026-01-15T22:26:36.4801299Z",
+      "AlertId": "da7a77bec7-4bd5-474d-8f8d-62d38cf47edb_1",
+      "Title": "'EICAR_Test_File' malware was prevented",
+      "Category": "Malware",
+      "Severity": "Informational",
+      "ServiceSource": "Microsoft Defender for Endpoint",
+      "DetectionSource": "Antivirus",
+      "AttackTechniques": "",
+      "SentinelWorkspaceIds": ""
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "@odata.context": "https://api.security.microsoft.com/api/$metadata#Files/$entity",
+  "sha1": "3395856ce81f2b7382dee72602f798b642f14140",
+  "sha256": "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f",
+  "md5": "44d88612fea8a8f36de82e1278abb02f",
+  "globalPrevalence": 108949,
+  "globalFirstObserved": "2026-01-15T12:08:24.4807511Z",
+  "globalLastObserved": "2026-01-15T02:59:51.7447284Z",
+  "size": 68,
+  "fileType": null,
+  "isPeFile": false,
+  "filePublisher": null,
+  "fileProductName": null,
+  "signer": null,
+  "issuer": null,
+  "signerHash": null,
+  "isValidCertificate": null,
+  "determinationType": "Malware",
+  "determinationValue": "Virus:DOS/EICAR_Test_File"
+}

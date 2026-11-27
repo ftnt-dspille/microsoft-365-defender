@@ -1,0 +1,57 @@
+{
+  "@odata.context": "https://api.security.microsoft.com/api/$metadata#Incidents/$entity",
+  "incidentId": 2,
+  "incidentUri": "https://security.microsoft.com/incidents/2?tid=00000000-0000-0000-0000-000000000001",
+  "redirectIncidentId": null,
+  "incidentName": "Admin confirmed user compromised involving one user",
+  "createdTime": "2026-01-15T17:14:10.6833333Z",
+  "lastUpdateTime": "2026-01-15T17:14:10.6833333Z",
+  "assignedTo": null,
+  "classification": "Unknown",
+  "determination": "NotAvailable",
+  "status": "Resolved",
+  "severity": "High",
+  "tags": [],
+  "comments": [],
+  "alerts": [
+    {
+      "alertId": "adc48be98d2eebd0680a0886d4632c4fda9a046579",
+      "providerAlertId": "7c739bd4ba1cac32781911efbbf9947334a4d8d935c1bb15434bc5251d8ebbab",
+      "incidentId": 2,
+      "serviceSource": "AADIdentityProtection",
+      "creationTime": "2026-01-15T17:14:10.17Z",
+      "lastUpdatedTime": "2026-01-15T17:14:10.6866667Z",
+      "resolvedTime": "2026-01-15T17:14:10.17Z",
+      "firstActivity": "2026-01-15T17:13:45.6346635Z",
+      "lastActivity": "2026-01-15T17:13:45.6346635Z",
+      "title": "Admin confirmed user compromised",
+      "description": "An admin has selected 'Confirm user compromised' in the Risky users UI or using the riskyUsers API.",
+      "category": "Persistence",
+      "status": "Resolved",
+      "severity": "High",
+      "investigationId": null,
+      "investigationState": "UnsupportedAlertType",
+      "classification": null,
+      "determination": null,
+      "detectionSource": "AAD",
+      "detectorId": "adminConfirmedUserCompromised",
+      "assignedTo": "641793ab-c7c9-45a1-87d4-6ac76d97103c",
+      "actorName": null,
+      "threatFamilyName": null,
+      "mitreTechniques": [],
+      "devices": [],
+      "entities": [
+        {
+          "entityType": "User",
+          "evidenceCreationTime": "2026-01-15T17:14:10.28Z",
+          "verdict": "Suspicious",
+          "remediationStatus": "None",
+          "accountName": "bob",
+          "userSid": "S-1-12-1-2711851778-1317617967-3014632871-3801625094",
+          "aadUserId": "a1a39302-412f-4e89-a7a5-afb3063298e2",
+          "userPrincipalName": "user@contoso.example"
+        }
+      ]
+    }
+  ]
+}

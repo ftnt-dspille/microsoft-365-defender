@@ -1,0 +1,12 @@
+{
+  "id": "1",
+  "indicatorValue": "192.0.2.1",
+  "indicatorType": "IpAddress",
+  "action": "Audit",
+  "title": "Sample",
+  "description": "Sample indicator",
+  "severity": "Medium",
+  "expirationTime": null,
+  "creationTimeDateTimeUtc": "2026-01-15T08:00:00Z",
+  "createdBy": "soc-analyst"
+}

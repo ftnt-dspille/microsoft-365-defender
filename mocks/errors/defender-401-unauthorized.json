@@ -1,0 +1,8 @@
+{
+  "_provenance": "synthetic: a 401 needs an expired or revoked token, which this run cannot produce on demand",
+  "_status": 401,
+  "error": {
+    "code": "Unauthorized",
+    "message": "Authorization has been denied for this request."
+  }
+}

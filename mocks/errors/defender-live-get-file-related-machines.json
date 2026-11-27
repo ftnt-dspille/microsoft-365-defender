@@ -1,0 +1,8 @@
+{
+  "_provenance": "live-captured (sanitised) on the 2.0.0 tenant",
+  "_status": 403,
+  "error": {
+    "code": "Forbidden",
+    "message": "Failed sending request to uri: https://m365duseprd-cus3.securitycenter.windows.com/api/ine/entitypagesservice-internal/files/MachinesIdsRelatedToSha1/internal?sha1=3395856ce81f2b7382dee72602f798b642f14140, received status code: Forbidden, Content: Tenant does not have full MDE license - has P1 or SMB"
+  }
+}

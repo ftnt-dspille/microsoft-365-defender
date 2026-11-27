@@ -1,0 +1,4 @@
+{
+  "@odata.context": "https://api.security.microsoft.com/api/$metadata#Edm.String",
+  "value": "https://storage.example.invalid/package.zip?sv=sample"
+}
