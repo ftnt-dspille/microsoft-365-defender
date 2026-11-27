@@ -9,7 +9,7 @@
   "data": [
     {
       "@type": "WorkflowCollection",
-      "name": "Sample - Microsoft 365 Defender - 2.0.0",
+      "name": "Sample - Microsoft 365 Defender - 2.0.1",
       "description": "Sample playbooks for the \"Microsoft 365 Defender\" connector. If you are planning to use the sample playbooks in your environment, ensure that you clone those playbooks and move them to a different collection, since the sample playbook collection gets deleted during connector upgrade and delete.",
       "visible": true,
       "image": null,

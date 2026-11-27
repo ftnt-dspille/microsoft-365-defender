@@ -1,5 +1,9 @@
 # Release notes
 
+## 2.0.1
+
+- Fixed: numeric ids (FortiSOAR renders "1" as the integer 1) were rejected with "Input should be a valid string". Id inputs now accept numbers. Found in a live playbook run.
+
 ## 2.0.0
 
 - Advanced hunting moved from the legacy `/api/advancedhunting/run` endpoint to Microsoft Graph v1.0 `runHuntingQuery` (ThreatHunting.Read.All, app-only). The legacy endpoint stops returning data on 2027-02-01.

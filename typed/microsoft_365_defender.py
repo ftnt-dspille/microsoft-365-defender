@@ -37,7 +37,7 @@ class _Out(BaseModel):
 class _In(BaseModel):
     """Input base: blank strings and nulls from the FortiSOAR form mean "not set"."""
 
-    model_config = ConfigDict(extra="ignore", populate_by_name=True)
+    model_config = ConfigDict(extra="ignore", populate_by_name=True, coerce_numbers_to_str=True)
 
     @model_validator(mode="before")
     @classmethod

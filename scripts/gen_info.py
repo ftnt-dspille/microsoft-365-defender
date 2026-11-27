@@ -26,7 +26,7 @@ sys.path.insert(0, str(REPO))
 from typed.microsoft_365_defender import OPERATION_MODELS  # noqa: E402
 
 INFO = REPO / "info.json"
-VERSION = "2.0.0"
+VERSION = "2.0.1"
 
 #: op -> (title, description, category)
 OPS: dict[str, tuple[str, str, str]] = {
