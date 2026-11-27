@@ -3,19 +3,19 @@
   "macros": [],
   "exported_tags": [
     "Microsoft",
-    "microsoft-365-defender",
+    "microsoft-365-defender-v2",
     "security"
   ],
   "data": [
     {
       "@type": "WorkflowCollection",
-      "name": "Sample - Microsoft 365 Defender - 2.0.1",
+      "name": "Sample - Microsoft 365 Defender v2 - 3.0.0",
       "description": "Sample playbooks for the \"Microsoft 365 Defender\" connector. If you are planning to use the sample playbooks in your environment, ensure that you clone those playbooks and move them to a different collection, since the sample playbook collection gets deleted during connector upgrade and delete.",
       "visible": true,
       "image": null,
-      "uuid": "18512c30-03a6-5c46-ad85-4959038276ff",
+      "uuid": "1dcec1da-5f93-58b8-bef7-313435125ae8",
       "recordTags": [
-        "microsoft-365-defender",
+        "microsoft-365-defender-v2",
         "Microsoft",
         "security"
       ],
@@ -26,7 +26,7 @@
           "aliasName": null,
           "tag": "",
           "recordTags": [],
-          "description": "The flagship loop: fetch Active Microsoft 365 Defender incidents oldest-first, pull the oldest one in full, hunt its devices in Advanced Hunting for last-24h network activity, create a FortiSOAR alert that records the triage, then ask a human through a Microsoft Teams approval card. Approve and the playbook updates the Defender incident (status In Progress, classification TruePositive) and runs the Graph-side containment - the reported source IP is appended to a Conditional Access IP named location and the compromised user's sessions are revoked. Reject and the incident is left open with an explanatory comment on the matching Graph security alert; nothing is changed on either surface.\nWhy oldest-first: Defender's incident list answers newest-first, and a backlog demo wants the STALEST unhandled incident, so the playbook sorts the fetched list by createdTime itself instead of relying on API order.\nWhy a SOAR alert mid-playbook: the Defender incident is the detection, the FortiSOAR alert is the case - the approval card links to it, and the update comment names it, so the response trail starts and ends on records a SOC actually works.\nInputs: approver (Teams recipient for the approval card - default soc-oncall@contoso.example), reported_ip (the source IP to block - default 198.51.100.7), named_location_id (the existing IP named location the IP is appended to; the op appends, it does not create - default is the sample location id), graph_alert_id (the Graph security alerts_v2 id the reject-branch comment goes on; Graph alert ids are a different surface from Defender alertIds, so the caller supplies the Graph-side id - default is the sample alert id). Outputs: outcome (responded, held or nothing_to_triage), incident_id, soar_alert, compromised_user, revoked, named_location.\nLive prerequisites: the Defender connector configured against a tenant with the M365 Defender plane licensed, the microsoft-graph_dev connector configured (User.RevokeSessions.All, Policy.Read.All, SecurityAlert.Read. .. for the comment), and an existing IP named location for the block. The advanced_hunting query is read-only KQL over DeviceNetworkEvents.",
+          "description": "The flagship loop: fetch Active Microsoft 365 Defender incidents oldest-first, pull the oldest one in full, hunt its devices in Advanced Hunting for last-24h network activity, create a FortiSOAR alert that records the triage, then ask a human through a Microsoft Teams approval card. Approve and the playbook updates the Defender incident (status In Progress, classification TruePositive) and runs the Graph-side containment - the reported source IP is appended to a Conditional Access IP named location and the compromised user's sessions are revoked. Reject and the incident is left open with an explanatory comment on the matching Graph security alert; nothing is changed on either surface.\nWhy oldest-first: Defender's incident list answers newest-first, and a backlog demo wants the STALEST unhandled incident, so the playbook sorts the fetched list by createdTime itself instead of relying on API order.\nWhy a SOAR alert mid-playbook: the Defender incident is the detection, the FortiSOAR alert is the case - the approval card links to it, and the update comment names it, so the response trail starts and ends on records a SOC actually works.\nInputs: approver (Teams recipient for the approval card - default soc-oncall@contoso.example), reported_ip (the source IP to block - default 198.51.100.7), named_location_id (the existing IP named location the IP is appended to; the op appends, it does not create - default is the sample location id), graph_alert_id (the Graph security alerts_v2 id the reject-branch comment goes on; Graph alert ids are a different surface from Defender alertIds, so the caller supplies the Graph-side id - default is the sample alert id). Outputs: outcome (responded, held or nothing_to_triage), incident_id, soar_alert, compromised_user, revoked, named_location.\nLive prerequisites: the Defender connector configured against a tenant with the M365 Defender plane licensed, the microsoft-graph-v2 connector configured (User.RevokeSessions.All, Policy.Read.All, SecurityAlert.Read. .. for the comment), and an existing IP named location for the block. The advanced_hunting query is read-only KQL over DeviceNetworkEvents.",
           "isActive": true,
           "debug": true,
           "singleRecordExecution": false,
@@ -38,10 +38,10 @@
             "graph_alert_id"
           ],
           "synchronous": false,
-          "lastModifyDate": 1795810523,
-          "collection": "/api/3/workflow_collections/18512c30-03a6-5c46-ad85-4959038276ff",
+          "lastModifyDate": 1795817029,
+          "collection": "/api/3/workflow_collections/1dcec1da-5f93-58b8-bef7-313435125ae8",
           "versions": [],
-          "triggerStep": "/api/3/workflow_steps/be387a2f-568f-534d-8959-3c9c017ece21",
+          "triggerStep": "/api/3/workflow_steps/d6013d88-32ec-5bb3-a0b0-c31023abfa8b",
           "steps": [
             {
               "@type": "WorkflowStep",
@@ -59,7 +59,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/b348f017-9a94-471f-87f8-ce88b6a7ad62",
               "group": null,
-              "uuid": "be387a2f-568f-534d-8959-3c9c017ece21"
+              "uuid": "d6013d88-32ec-5bb3-a0b0-c31023abfa8b"
             },
             {
               "@type": "WorkflowStep",
@@ -76,16 +76,16 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "2c4cf29e-a50d-5209-a582-70df09ebe971"
+              "uuid": "8a1e074c-da70-56e7-96dd-22772e5e0c30"
             },
             {
               "@type": "WorkflowStep",
               "name": "List Incidents",
               "description": null,
               "arguments": {
-                "connector": "microsoft-365-defender",
+                "connector": "microsoft-365-defender-v2",
                 "operation": "list_incidents",
-                "config": "37c37c5e-4b5b-4492-8b95-589af4b1b54c",
+                "config": "b1c2e8a5-baa0-499f-881e-cff387dc4161",
                 "params": {
                   "status": [
                     "Active",
@@ -94,8 +94,8 @@
                   "get_all_records": true
                 },
                 "mock_result": "{\n  \"data\": {\n    \"@odata.context\": \"https://api.security.microsoft.com/api/$metadata#Incidents\",\n    \"value\": [\n      {\n        \"incidentId\": \"9\",\n        \"incidentUri\": \"https://api.security.microsoft.com/api/incidents/9\",\n        \"redirectIncidentId\": null,\n        \"incidentName\": \"Ransomware activity on one endpoint\",\n        \"createdTime\": \"2025-06-02T09:45:51.3616613Z\",\n        \"lastUpdateTime\": \"2025-06-03T11:12:05.2134802Z\",\n        \"assignedTo\": \"alice@contoso.example\",\n        \"classification\": \"TruePositive\",\n        \"determination\": \"MultiStagedAttack\",\n        \"status\": \"InProgress\",\n        \"severity\": \"High\",\n        \"tags\": [\n          \"ransomware\"\n        ],\n        \"comments\": [\n          {\n            \"comment\": \"Containment started, isolating the endpoint.\",\n            \"createdBy\": \"alice@contoso.example\",\n            \"createdTime\": \"2025-06-02T10:02:11.08Z\"\n          }\n        ],\n        \"alerts\": [\n          {\n            \"alertId\": \"alert-0001\",\n            \"providerAlertId\": \"00000000-0000-0000-0000-000000000001\",\n            \"incidentId\": \"9\",\n            \"serviceSource\": \"Microsoft Defender for Endpoint\",\n            \"creationTime\": \"2025-06-02T09:44:02.1170834Z\",\n            \"lastUpdatedTime\": \"2025-06-03T10:55:00.5510421Z\",\n            \"resolvedTime\": null,\n            \"firstActivity\": \"2025-06-02T09:40:00.0000000Z\",\n            \"lastActivity\": \"2025-06-02T09:43:58.0000000Z\",\n            \"title\": \"Suspicious PowerShell command line\",\n            \"description\": \"A PowerShell process issued a command line associated with ransomware staging.\",\n            \"category\": \"DefenseEvasion\",\n            \"status\": \"New\",\n            \"severity\": \"High\",\n            \"investigationId\": \"12\",\n            \"investigationState\": \"Terminated\",\n            \"classification\": \"TruePositive\",\n            \"determination\": \"MultiStagedAttack\",\n            \"detectionSource\": \"WindowsDefenderAtp\",\n            \"detectorId\": \"00000000-0000-0000-0000-000000000002\",\n            \"assignedTo\": \"alice@contoso.example\",\n            \"actorName\": null,\n            \"threatFamilyName\": null,\n            \"mitreTechniques\": [\n              \"T1059\",\n              \"T1486\"\n            ],\n            \"devices\": [\n              {\n                \"mdatpDeviceId\": \"device-0001\",\n                \"deviceDnsName\": \"win11-workstation-01\"\n              }\n            ],\n            \"entities\": [\n              {\n                \"entityType\": \"User\",\n                \"evidenceCreationTime\": \"2025-06-02T09:45:51.3616613Z\",\n                \"verdict\": \"Suspicious\",\n                \"remediationStatus\": \"None\",\n                \"accountName\": \"alice\",\n                \"userSid\": \"S-1-5-21-0000000000-0000000000-0000000000-1001\",\n                \"aadUserId\": \"00000000-0000-0000-0000-000000000000\",\n                \"userPrincipalName\": \"alice@contoso.example\"\n              },\n              {\n                \"entityType\": \"Device\",\n                \"evidenceCreationTime\": \"2025-06-02T09:45:51.3616613Z\",\n                \"verdict\": \"Compromised\",\n                \"remediationStatus\": \"None\",\n                \"deviceId\": \"device-0001\",\n                \"deviceName\": \"win11-workstation-01\"\n              }\n            ]\n          }\n        ]\n      },\n      {\n        \"incidentId\": \"10\",\n        \"incidentUri\": \"https://api.security.microsoft.com/api/incidents/10\",\n        \"redirectIncidentId\": null,\n        \"incidentName\": \"Suspicious activity on two endpoints\",\n        \"createdTime\": \"2025-06-03T08:12:40.5521101Z\",\n        \"lastUpdateTime\": \"2025-06-03T09:30:12.0045511Z\",\n        \"assignedTo\": \"bob@contoso.example\",\n        \"classification\": \"TruePositive\",\n        \"determination\": \"Malware\",\n        \"status\": \"Active\",\n        \"severity\": \"Medium\",\n        \"tags\": [],\n        \"comments\": [\n          {\n            \"comment\": \"Ticket opened with the endpoint team.\",\n            \"createdBy\": \"bob@contoso.example\",\n            \"createdTime\": \"2025-06-03T09:00:00.000Z\"\n          }\n        ],\n        \"alerts\": [\n          {\n            \"alertId\": \"alert-0002\",\n            \"providerAlertId\": \"00000000-0000-0000-0000-000000000003\",\n            \"incidentId\": \"10\",\n            \"serviceSource\": \"Microsoft Defender for Endpoint\",\n            \"creationTime\": \"2025-06-03T08:10:00.2019430Z\",\n            \"lastUpdatedTime\": \"2025-06-03T09:30:12.0045511Z\",\n            \"resolvedTime\": null,\n            \"firstActivity\": \"2025-06-03T08:05:00.0000000Z\",\n            \"lastActivity\": \"2025-06-03T08:09:58.0000000Z\",\n            \"title\": \"Malware quarantined\",\n            \"description\": \"A malware sample was detected and quarantined by antivirus.\",\n            \"category\": \"Malware\",\n            \"status\": \"New\",\n            \"severity\": \"Medium\",\n            \"investigationId\": \"\",\n            \"investigationState\": \"N/A\",\n            \"classification\": \"TruePositive\",\n            \"determination\": \"Malware\",\n            \"detectionSource\": \"WindowsDefenderAtp\",\n            \"detectorId\": \"00000000-0000-0000-0000-000000000004\",\n            \"assignedTo\": \"bob@contoso.example\",\n            \"actorName\": null,\n            \"threatFamilyName\": \"SyntheticExample\",\n            \"mitreTechniques\": [],\n            \"devices\": [\n              {\n                \"mdatpDeviceId\": \"device-0002\",\n                \"deviceDnsName\": \"win11-workstation-02\"\n              }\n            ],\n            \"entities\": [\n              {\n                \"entityType\": \"File\",\n                \"evidenceCreationTime\": \"2025-06-03T08:10:00.2019430Z\",\n                \"verdict\": \"Malicious\",\n                \"remediationStatus\": \"Remediated\",\n                \"fileName\": \"payload.exe\",\n                \"filePath\": \"C:\\\\Users\\\\bob\\\\Downloads\\\\payload.exe\",\n                \"sha256\": 0\n              },\n              {\n                \"entityType\": \"Device\",\n                \"evidenceCreationTime\": \"2025-06-03T08:10:00.2019430Z\",\n                \"verdict\": \"Compromised\",\n                \"remediationStatus\": \"None\",\n                \"deviceId\": \"device-0002\",\n                \"deviceName\": \"win11-workstation-02\"\n              }\n            ]\n          }\n        ]\n      }\n    ]\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"list_incidents\"\n}",
-                "version": "2.0.1",
-                "name": "Microsoft 365 Defender",
+                "version": "3.0.0",
+                "name": "Microsoft 365 Defender v2",
                 "operationTitle": "List Incidents",
                 "step_variables": [],
                 "pickFromTenant": false
@@ -105,7 +105,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "c97bf218-32f9-53a7-a643-b93660278601"
+              "uuid": "9d213023-d2d1-5976-b771-b3217fddeeda"
             },
             {
               "@type": "WorkflowStep",
@@ -120,7 +120,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "31b9c8e1-3fa6-50f1-a270-6a505149735b"
+              "uuid": "9c808a76-0eb3-526e-b452-e51cba881fe5"
             },
             {
               "@type": "WorkflowStep",
@@ -131,13 +131,13 @@
                   {
                     "option": "Active incidents found",
                     "condition": "{{ vars.oldest_incident_id | default('', true) | string | length > 0 }}",
-                    "step_iri": "/api/3/workflow_steps/d0a38a90-1562-566a-905f-a843c7ca80ff",
+                    "step_iri": "/api/3/workflow_steps/4c314e7a-887d-5a4f-8c32-36ac5ff60de4",
                     "step_name": "Get Incident"
                   },
                   {
                     "option": "Nothing to triage",
                     "default": true,
-                    "step_iri": "/api/3/workflow_steps/f3110ea2-2cb0-58e8-aea3-57a94f2edcdd",
+                    "step_iri": "/api/3/workflow_steps/f2d19824-5bf6-533f-a294-4d887d133c84",
                     "step_name": "Nothing To Triage"
                   }
                 ]
@@ -147,22 +147,22 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
               "group": null,
-              "uuid": "61974ef2-dd24-543c-b210-b72aa23b847c"
+              "uuid": "f5ff6100-79e5-54af-8d28-88d77d4915c9"
             },
             {
               "@type": "WorkflowStep",
               "name": "Get Incident",
               "description": null,
               "arguments": {
-                "connector": "microsoft-365-defender",
+                "connector": "microsoft-365-defender-v2",
                 "operation": "get_incident",
-                "config": "37c37c5e-4b5b-4492-8b95-589af4b1b54c",
+                "config": "b1c2e8a5-baa0-499f-881e-cff387dc4161",
                 "params": {
                   "id": "{{ vars.oldest_incident_id }}"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"@odata.context\": \"https://api.security.microsoft.com/api/$metadata#Incidents/$entity\",\n    \"incidentId\": \"9\",\n    \"incidentUri\": \"https://api.security.microsoft.com/api/incidents/9\",\n    \"redirectIncidentId\": null,\n    \"incidentName\": \"Ransomware activity on one endpoint\",\n    \"createdTime\": \"2025-06-02T09:45:51.3616613Z\",\n    \"lastUpdateTime\": \"2025-06-03T11:12:05.2134802Z\",\n    \"assignedTo\": \"alice@contoso.example\",\n    \"classification\": \"TruePositive\",\n    \"determination\": \"MultiStagedAttack\",\n    \"status\": \"InProgress\",\n    \"severity\": \"High\",\n    \"tags\": [\n      \"ransomware\"\n    ],\n    \"comments\": [\n      {\n        \"comment\": \"Containment started, isolating the endpoint.\",\n        \"createdBy\": \"alice@contoso.example\",\n        \"createdTime\": \"2025-06-02T10:02:11.08Z\"\n      }\n    ],\n    \"alerts\": [\n      {\n        \"alertId\": \"alert-0001\",\n        \"providerAlertId\": \"00000000-0000-0000-0000-000000000001\",\n        \"incidentId\": \"9\",\n        \"serviceSource\": \"Microsoft Defender for Endpoint\",\n        \"creationTime\": \"2025-06-02T09:44:02.1170834Z\",\n        \"lastUpdatedTime\": \"2025-06-03T10:55:00.5510421Z\",\n        \"resolvedTime\": null,\n        \"firstActivity\": \"2025-06-02T09:40:00.0000000Z\",\n        \"lastActivity\": \"2025-06-02T09:43:58.0000000Z\",\n        \"title\": \"Suspicious PowerShell command line\",\n        \"description\": \"A PowerShell process issued a command line associated with ransomware staging.\",\n        \"category\": \"DefenseEvasion\",\n        \"status\": \"New\",\n        \"severity\": \"High\",\n        \"investigationId\": \"12\",\n        \"investigationState\": \"Terminated\",\n        \"classification\": \"TruePositive\",\n        \"determination\": \"MultiStagedAttack\",\n        \"detectionSource\": \"WindowsDefenderAtp\",\n        \"detectorId\": \"00000000-0000-0000-0000-000000000002\",\n        \"assignedTo\": \"alice@contoso.example\",\n        \"actorName\": null,\n        \"threatFamilyName\": null,\n        \"mitreTechniques\": [\n          \"T1059\",\n          \"T1486\"\n        ],\n        \"devices\": [\n          {\n            \"mdatpDeviceId\": \"device-0001\",\n            \"deviceDnsName\": \"win11-workstation-01\"\n          }\n        ],\n        \"entities\": [\n          {\n            \"entityType\": \"User\",\n            \"evidenceCreationTime\": \"2025-06-02T09:45:51.3616613Z\",\n            \"verdict\": \"Suspicious\",\n            \"remediationStatus\": \"None\",\n            \"accountName\": \"alice\",\n            \"userSid\": \"S-1-5-21-0000000000-0000000000-0000000000-1001\",\n            \"aadUserId\": \"00000000-0000-0000-0000-000000000000\",\n            \"userPrincipalName\": \"alice@contoso.example\"\n          },\n          {\n            \"entityType\": \"Device\",\n            \"evidenceCreationTime\": \"2025-06-02T09:45:51.3616613Z\",\n            \"verdict\": \"Compromised\",\n            \"remediationStatus\": \"None\",\n            \"deviceId\": \"device-0001\",\n            \"deviceName\": \"win11-workstation-01\"\n          }\n        ]\n      }\n    ]\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"get_incident\"\n}",
-                "version": "2.0.1",
-                "name": "Microsoft 365 Defender",
+                "version": "3.0.0",
+                "name": "Microsoft 365 Defender v2",
                 "operationTitle": "Get Incident",
                 "step_variables": [],
                 "pickFromTenant": false
@@ -172,7 +172,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "d0a38a90-1562-566a-905f-a843c7ca80ff"
+              "uuid": "4c314e7a-887d-5a4f-8c32-36ac5ff60de4"
             },
             {
               "@type": "WorkflowStep",
@@ -188,23 +188,23 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "44d2ae2c-f0b6-5dff-b975-d5d32496d8d5"
+              "uuid": "ac885c63-0b64-5264-a8c9-1eda023aa80a"
             },
             {
               "@type": "WorkflowStep",
               "name": "Device Hunt",
               "description": null,
               "arguments": {
-                "connector": "microsoft-365-defender",
+                "connector": "microsoft-365-defender-v2",
                 "operation": "advanced_hunting",
-                "config": "37c37c5e-4b5b-4492-8b95-589af4b1b54c",
+                "config": "b1c2e8a5-baa0-499f-881e-cff387dc4161",
                 "ignore_errors": true,
                 "params": {
                   "Query": "DeviceNetworkEvents | where Timestamp > ago(24h) and DeviceName in (dynamic({{ vars.device_list_json }})) | summarize EventCount=count(), BytesSent=sum(RemoteSize), IsExternal=any(IsExternal)\n  by DeviceName, InitiatingProcessFileName"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"Schema\": [\n      {\n        \"Name\": \"Timestamp\",\n        \"Type\": \"DateTime\"\n      },\n      {\n        \"Name\": \"DeviceName\",\n        \"Type\": \"string\"\n      },\n      {\n        \"Name\": \"InitiatingProcessFileName\",\n        \"Type\": \"string\"\n      },\n      {\n        \"Name\": \"EventCount\",\n        \"Type\": \"int\"\n      },\n      {\n        \"Name\": \"BytesSent\",\n        \"Type\": \"real\"\n      },\n      {\n        \"Name\": \"IsExternal\",\n        \"Type\": \"bool\"\n      }\n    ],\n    \"Results\": [\n      {\n        \"Timestamp\": \"2025-06-03T10:15:22.1234567Z\",\n        \"DeviceName\": \"win11-workstation-01\",\n        \"InitiatingProcessFileName\": \"powershell.exe\",\n        \"EventCount\": 3,\n        \"BytesSent\": 15360.0,\n        \"IsExternal\": false\n      }\n    ],\n    \"Stats\": {\n      \"ExecutionTime\": 0.117,\n      \"resource_usage\": {\n        \"cache\": {\n          \"memory\": {\n            \"hits\": 5,\n            \"misses\": 1,\n            \"total\": 6\n          },\n          \"disk\": {\n            \"hits\": 0,\n            \"misses\": 0,\n            \"total\": 0\n          }\n        },\n        \"cpu\": {\n          \"user\": 0.0,\n          \"kernel\": 0.0,\n          \"total cpu\": 0.0\n        },\n        \"memory\": {\n          \"peak_per_node\": 12582912.0\n        }\n      },\n      \"dataset_statistics\": []\n    }\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"advanced_hunting\"\n}",
-                "version": "2.0.1",
-                "name": "Microsoft 365 Defender",
+                "version": "3.0.0",
+                "name": "Microsoft 365 Defender v2",
                 "operationTitle": "Run Advanced Hunting Query",
                 "step_variables": [],
                 "pickFromTenant": false
@@ -214,7 +214,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "3f618beb-3e69-596b-ac74-628b6595b91c"
+              "uuid": "afb73af7-a0c0-5cbb-afbb-1f5323ac6e43"
             },
             {
               "@type": "WorkflowStep",
@@ -237,7 +237,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/2597053c-e718-44b4-8394-4d40fe26d357",
               "group": null,
-              "uuid": "a73e19c4-d151-50ec-9c4c-46e494aa5b29"
+              "uuid": "08735e06-cfad-5e14-8864-ae5ad6a5c999"
             },
             {
               "@type": "WorkflowStep",
@@ -270,11 +270,11 @@
                     {
                       "option": "approve",
                       "primary": true,
-                      "step_iri": "/api/3/workflow_steps/b8d4c0cc-6bea-5531-aa3d-b771630cf002"
+                      "step_iri": "/api/3/workflow_steps/97bdc301-22c6-5850-b832-9b88e049ca0b"
                     },
                     {
                       "option": "reject",
-                      "step_iri": "/api/3/workflow_steps/26267fac-4a95-5faa-af80-c6f8f25dfae2"
+                      "step_iri": "/api/3/workflow_steps/8e731fa3-6131-5ae5-82b0-86d2af5bb2f9"
                     }
                   ],
                   "duplicateOption": false,
@@ -291,16 +291,16 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
               "group": null,
-              "uuid": "2aea6c9a-8921-53d8-bc79-05b70afb8121"
+              "uuid": "004aa01f-96f5-5259-9979-12e18b3c15a9"
             },
             {
               "@type": "WorkflowStep",
               "name": "Update Incident",
               "description": null,
               "arguments": {
-                "connector": "microsoft-365-defender",
+                "connector": "microsoft-365-defender-v2",
                 "operation": "update_incident",
-                "config": "37c37c5e-4b5b-4492-8b95-589af4b1b54c",
+                "config": "b1c2e8a5-baa0-499f-881e-cff387dc4161",
                 "params": {
                   "id": "{{ vars.steps.Get_Incident.data.incidentId }}",
                   "status": "In Progress",
@@ -308,8 +308,8 @@
                   "comment": "Containment approved via FortiSOAR (SOAR alert {{ vars.steps.Create_SOAR_Alert['@id'] }}): blocking {{ vars.reported_ip }} and revoking sessions for {{ vars.compromised_user }}."
                 },
                 "mock_result": "{\n  \"data\": {\n    \"status\": \"In Progress\",\n    \"assignedTo\": \"alice@contoso.example\",\n    \"classification\": \"TruePositive\",\n    \"determination\": \"MultiStagedAttack\",\n    \"tags\": [\n      \"ransomware\"\n    ],\n    \"comments\": [\n      {\n        \"comment\": \"Containment approved via FortiSOAR (SOAR alert /api/3/alerts/00000000-0000-0000-0000-0000000000a1): blocking 198.51.100.7 and revoking sessions for alice@contoso.example.\",\n        \"createdBy\": \"FortiSOAR\",\n        \"createdTime\": \"2025-06-03T11:20:00.000Z\"\n      }\n    ]\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"update_incident\"\n}",
-                "version": "2.0.1",
-                "name": "Microsoft 365 Defender",
+                "version": "3.0.0",
+                "name": "Microsoft 365 Defender v2",
                 "operationTitle": "Update Incident",
                 "step_variables": [],
                 "pickFromTenant": false
@@ -319,24 +319,24 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "b8d4c0cc-6bea-5531-aa3d-b771630cf002"
+              "uuid": "97bdc301-22c6-5850-b832-9b88e049ca0b"
             },
             {
               "@type": "WorkflowStep",
               "name": "Block IPs",
               "description": null,
               "arguments": {
-                "connector": "microsoft-graph_dev",
+                "connector": "microsoft-graph-v2",
                 "operation": "block_new_ips",
-                "config": "ce32c2c1-71bc-4fc6-a743-228ac8854769",
+                "config": "cae339d5-4cda-4f92-b432-879ba7c15ba4",
                 "params": {
                   "namedLocationUuid": "{{ vars.named_location_id }}",
                   "ipv4_ips": "{{ vars.reported_ip if '/' in vars.reported_ip else vars.reported_ip ~ '/32' }}",
                   "ipv6_ips": ""
                 },
                 "mock_result": "{\n  \"data\": {\n    \"@odata.context\": \"https://graph.microsoft.com/v1.0/$metadata#identity/conditionalAccess/namedLocations/$entity\",\n    \"@odata.type\": \"#microsoft.graph.ipNamedLocation\",\n    \"id\": \"00000000-0000-0000-0000-000000000f01\",\n    \"displayName\": \"Example blocked ranges\",\n    \"createdDateTime\": \"2025-06-10T07:00:00Z\",\n    \"modifiedDateTime\": \"2025-06-15T10:00:00Z\",\n    \"isTrusted\": false,\n    \"ipRanges\": [\n      {\n        \"@odata.type\": \"#microsoft.graph.iPv4CidrRange\",\n        \"cidrAddress\": \"192.0.2.0/24\"\n      },\n      {\n        \"@odata.type\": \"#microsoft.graph.iPv4CidrRange\",\n        \"cidrAddress\": \"198.51.100.0/24\"\n      }\n    ]\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"block_new_ips\"\n}",
-                "version": "4.0.0",
-                "name": "Microsoft Graph API (fork)",
+                "version": "5.0.0",
+                "name": "Microsoft Graph API v2",
                 "operationTitle": "Block New IP Ranges",
                 "step_variables": [],
                 "pickFromTenant": false
@@ -346,7 +346,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "cb2ef071-a8d9-5c54-a952-ddff6ac7ab39"
+              "uuid": "19cdb3c1-3695-5475-b00f-242cd6e9b570"
             },
             {
               "@type": "WorkflowStep",
@@ -357,13 +357,13 @@
                   {
                     "option": "Incident names a user",
                     "condition": "{{ vars.compromised_user | default('', true) | string | length > 0 }}",
-                    "step_iri": "/api/3/workflow_steps/ffb25847-8a55-57fd-8af4-4d91d2ee6e06",
+                    "step_iri": "/api/3/workflow_steps/15d057ff-914c-5f66-bd91-ec7e203757e8",
                     "step_name": "Revoke Sessions"
                   },
                   {
                     "option": "No user in evidence",
                     "default": true,
-                    "step_iri": "/api/3/workflow_steps/53ac5286-4037-56bb-a3a2-24f8cf4fd3da",
+                    "step_iri": "/api/3/workflow_steps/d130af05-de25-575c-9c44-2adeba4a2dbf",
                     "step_name": "Responded"
                   }
                 ]
@@ -373,22 +373,22 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
               "group": null,
-              "uuid": "9b5deda2-0a19-567c-88da-c1acaf4dbdaa"
+              "uuid": "828d57a7-227b-5578-b9cb-e4de6a0b2a70"
             },
             {
               "@type": "WorkflowStep",
               "name": "Revoke Sessions",
               "description": null,
               "arguments": {
-                "connector": "microsoft-graph_dev",
+                "connector": "microsoft-graph-v2",
                 "operation": "revoke_user_sessions",
-                "config": "ce32c2c1-71bc-4fc6-a743-228ac8854769",
+                "config": "cae339d5-4cda-4f92-b432-879ba7c15ba4",
                 "params": {
                   "user": "{{ vars.compromised_user }}"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"@odata.context\": \"https://graph.microsoft.com/v1.0/$metadata#Edm.Boolean\",\n    \"value\": true\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"revoke_user_sessions\"\n}",
-                "version": "4.0.0",
-                "name": "Microsoft Graph API (fork)",
+                "version": "5.0.0",
+                "name": "Microsoft Graph API v2",
                 "operationTitle": "Revoke User Session",
                 "step_variables": [],
                 "pickFromTenant": false
@@ -398,23 +398,23 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "ffb25847-8a55-57fd-8af4-4d91d2ee6e06"
+              "uuid": "15d057ff-914c-5f66-bd91-ec7e203757e8"
             },
             {
               "@type": "WorkflowStep",
               "name": "Reject Comment",
               "description": null,
               "arguments": {
-                "connector": "microsoft-graph_dev",
+                "connector": "microsoft-graph-v2",
                 "operation": "add_comment_on_security_alert",
-                "config": "ce32c2c1-71bc-4fc6-a743-228ac8854769",
+                "config": "cae339d5-4cda-4f92-b432-879ba7c15ba4",
                 "params": {
                   "alert_id": "{{ vars.graph_alert_id }}",
                   "comment": "Defender incident {{ vars.steps.Get_Incident.data.incidentId }} ({{ vars.steps.Get_Incident.data.incidentName }}): response REJECTED at approval. The incident was left open; no IPs were blocked and no sessions were revoked. See SOAR alert {{ vars.steps.Create_SOAR_Alert['@id'] }}."
                 },
                 "mock_result": "{\n  \"data\": {\n    \"@odata.context\": \"https://graph.microsoft.com/v1.0/$metadata#security#security/alerts_v2('00000000-0000-0000-0000-000000000b01')/comments\",\n    \"value\": [\n      {\n        \"comment\": \"Defender incident 9 (Ransomware activity on one endpoint): response REJECTED at approval. The incident was left open; no IPs were blocked and no sessions were revoked. See SOAR alert /api/3/alerts/00000000-0000-0000-0000-0000000000a1.\",\n        \"createdByDisplayName\": \"FortiSOAR\",\n        \"createdDateTime\": \"2025-06-15T09:42:00Z\"\n      }\n    ]\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"add_comment_on_security_alert\"\n}",
-                "version": "4.0.0",
-                "name": "Microsoft Graph API (fork)",
+                "version": "5.0.0",
+                "name": "Microsoft Graph API v2",
                 "operationTitle": "Add Comment on Security Alert",
                 "step_variables": [],
                 "pickFromTenant": false
@@ -424,7 +424,7 @@
               "left": "540",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "26267fac-4a95-5faa-af80-c6f8f25dfae2"
+              "uuid": "8e731fa3-6131-5ae5-82b0-86d2af5bb2f9"
             },
             {
               "@type": "WorkflowStep",
@@ -443,7 +443,7 @@
               "left": "540",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "53ac5286-4037-56bb-a3a2-24f8cf4fd3da"
+              "uuid": "d130af05-de25-575c-9c44-2adeba4a2dbf"
             },
             {
               "@type": "WorkflowStep",
@@ -462,7 +462,7 @@
               "left": "540",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "a4581bd3-2387-5fc6-8c43-19602027a50f"
+              "uuid": "214ca9e7-7a97-5624-93ff-b2365f2fffa3"
             },
             {
               "@type": "WorkflowStep",
@@ -481,189 +481,189 @@
               "left": "540",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "f3110ea2-2cb0-58e8-aea3-57a94f2edcdd"
+              "uuid": "f2d19824-5bf6-533f-a294-4d887d133c84"
             }
           ],
           "routes": [
             {
               "@type": "WorkflowRoute",
               "name": "Start -> Resolve Inputs",
-              "targetStep": "/api/3/workflow_steps/2c4cf29e-a50d-5209-a582-70df09ebe971",
-              "sourceStep": "/api/3/workflow_steps/be387a2f-568f-534d-8959-3c9c017ece21",
+              "targetStep": "/api/3/workflow_steps/8a1e074c-da70-56e7-96dd-22772e5e0c30",
+              "sourceStep": "/api/3/workflow_steps/d6013d88-32ec-5bb3-a0b0-c31023abfa8b",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "effccc6d-85e4-5a60-aab2-734e9b149860"
+              "uuid": "b258b4b2-72d5-5cf5-a0c4-6dbf161e2959"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Resolve Inputs -> List Incidents",
-              "targetStep": "/api/3/workflow_steps/c97bf218-32f9-53a7-a643-b93660278601",
-              "sourceStep": "/api/3/workflow_steps/2c4cf29e-a50d-5209-a582-70df09ebe971",
+              "targetStep": "/api/3/workflow_steps/9d213023-d2d1-5976-b771-b3217fddeeda",
+              "sourceStep": "/api/3/workflow_steps/8a1e074c-da70-56e7-96dd-22772e5e0c30",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "642e9422-7ccd-5b61-95e3-ae0c64b9edca"
+              "uuid": "ebede1be-7ae4-5844-ae4e-2334fec91fd5"
             },
             {
               "@type": "WorkflowRoute",
               "name": "List Incidents -> Oldest First",
-              "targetStep": "/api/3/workflow_steps/31b9c8e1-3fa6-50f1-a270-6a505149735b",
-              "sourceStep": "/api/3/workflow_steps/c97bf218-32f9-53a7-a643-b93660278601",
+              "targetStep": "/api/3/workflow_steps/9c808a76-0eb3-526e-b452-e51cba881fe5",
+              "sourceStep": "/api/3/workflow_steps/9d213023-d2d1-5976-b771-b3217fddeeda",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "e02ec2ae-2f4f-55f9-afae-486a086737e5"
+              "uuid": "efc7bf4d-39aa-5a2d-8a30-150fa38b9ca4"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Oldest First -> Incidents Found",
-              "targetStep": "/api/3/workflow_steps/61974ef2-dd24-543c-b210-b72aa23b847c",
-              "sourceStep": "/api/3/workflow_steps/31b9c8e1-3fa6-50f1-a270-6a505149735b",
+              "targetStep": "/api/3/workflow_steps/f5ff6100-79e5-54af-8d28-88d77d4915c9",
+              "sourceStep": "/api/3/workflow_steps/9c808a76-0eb3-526e-b452-e51cba881fe5",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "8da41b30-0411-593e-9fbd-92ddb98584fa"
+              "uuid": "14185dfe-28f0-580e-a124-aa97140bcb84"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Incidents Found -> Get Incident",
-              "targetStep": "/api/3/workflow_steps/d0a38a90-1562-566a-905f-a843c7ca80ff",
-              "sourceStep": "/api/3/workflow_steps/61974ef2-dd24-543c-b210-b72aa23b847c",
+              "targetStep": "/api/3/workflow_steps/4c314e7a-887d-5a4f-8c32-36ac5ff60de4",
+              "sourceStep": "/api/3/workflow_steps/f5ff6100-79e5-54af-8d28-88d77d4915c9",
               "label": "Active incidents found",
               "isExecuted": false,
               "group": null,
-              "uuid": "95505c19-9124-5b6b-b686-19b66d95ff31"
+              "uuid": "a0507511-4757-5dc6-9bd5-30b30c75b8e8"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Incidents Found -> Nothing To Triage",
-              "targetStep": "/api/3/workflow_steps/f3110ea2-2cb0-58e8-aea3-57a94f2edcdd",
-              "sourceStep": "/api/3/workflow_steps/61974ef2-dd24-543c-b210-b72aa23b847c",
+              "targetStep": "/api/3/workflow_steps/f2d19824-5bf6-533f-a294-4d887d133c84",
+              "sourceStep": "/api/3/workflow_steps/f5ff6100-79e5-54af-8d28-88d77d4915c9",
               "label": "Nothing to triage",
               "isExecuted": false,
               "group": null,
-              "uuid": "b75b41b6-8fc9-5b24-8741-d95f7134c60a"
+              "uuid": "68908756-df8f-59df-9290-a84cdf56a3f8"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Get Incident -> Extract Context",
-              "targetStep": "/api/3/workflow_steps/44d2ae2c-f0b6-5dff-b975-d5d32496d8d5",
-              "sourceStep": "/api/3/workflow_steps/d0a38a90-1562-566a-905f-a843c7ca80ff",
+              "targetStep": "/api/3/workflow_steps/ac885c63-0b64-5264-a8c9-1eda023aa80a",
+              "sourceStep": "/api/3/workflow_steps/4c314e7a-887d-5a4f-8c32-36ac5ff60de4",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "c0f1cada-0d97-5671-a361-3f18f4b2b8d1"
+              "uuid": "74718432-a5f4-549c-8a94-00e8ab6223d7"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Extract Context -> Device Hunt",
-              "targetStep": "/api/3/workflow_steps/3f618beb-3e69-596b-ac74-628b6595b91c",
-              "sourceStep": "/api/3/workflow_steps/44d2ae2c-f0b6-5dff-b975-d5d32496d8d5",
+              "targetStep": "/api/3/workflow_steps/afb73af7-a0c0-5cbb-afbb-1f5323ac6e43",
+              "sourceStep": "/api/3/workflow_steps/ac885c63-0b64-5264-a8c9-1eda023aa80a",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "da41ca1a-e2ce-5ba9-a90c-49f515236059"
+              "uuid": "706185ec-4481-5afa-9c1e-13c3f97f79cf"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Device Hunt -> Create SOAR Alert",
-              "targetStep": "/api/3/workflow_steps/a73e19c4-d151-50ec-9c4c-46e494aa5b29",
-              "sourceStep": "/api/3/workflow_steps/3f618beb-3e69-596b-ac74-628b6595b91c",
+              "targetStep": "/api/3/workflow_steps/08735e06-cfad-5e14-8864-ae5ad6a5c999",
+              "sourceStep": "/api/3/workflow_steps/afb73af7-a0c0-5cbb-afbb-1f5323ac6e43",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "e7037ec0-4017-5573-a808-eebcf626b303"
+              "uuid": "d591d1ab-2fde-58ba-80d1-943e09f8fa0d"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Create SOAR Alert -> Approval",
-              "targetStep": "/api/3/workflow_steps/2aea6c9a-8921-53d8-bc79-05b70afb8121",
-              "sourceStep": "/api/3/workflow_steps/a73e19c4-d151-50ec-9c4c-46e494aa5b29",
+              "targetStep": "/api/3/workflow_steps/004aa01f-96f5-5259-9979-12e18b3c15a9",
+              "sourceStep": "/api/3/workflow_steps/08735e06-cfad-5e14-8864-ae5ad6a5c999",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "c994f1e7-aeca-5e0c-839f-d07ad176cac0"
+              "uuid": "2f15f45b-ff63-56be-8afd-9af97dce225e"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Approval -> Update Incident",
-              "targetStep": "/api/3/workflow_steps/b8d4c0cc-6bea-5531-aa3d-b771630cf002",
-              "sourceStep": "/api/3/workflow_steps/2aea6c9a-8921-53d8-bc79-05b70afb8121",
+              "targetStep": "/api/3/workflow_steps/97bdc301-22c6-5850-b832-9b88e049ca0b",
+              "sourceStep": "/api/3/workflow_steps/004aa01f-96f5-5259-9979-12e18b3c15a9",
               "label": "approve",
               "isExecuted": false,
               "group": null,
-              "uuid": "f84a071e-961a-5dd6-86ce-21938b82ee43"
+              "uuid": "b0318ef0-85d8-5e96-be50-a713372a38a5"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Approval -> Reject Comment",
-              "targetStep": "/api/3/workflow_steps/26267fac-4a95-5faa-af80-c6f8f25dfae2",
-              "sourceStep": "/api/3/workflow_steps/2aea6c9a-8921-53d8-bc79-05b70afb8121",
+              "targetStep": "/api/3/workflow_steps/8e731fa3-6131-5ae5-82b0-86d2af5bb2f9",
+              "sourceStep": "/api/3/workflow_steps/004aa01f-96f5-5259-9979-12e18b3c15a9",
               "label": "reject",
               "isExecuted": false,
               "group": null,
-              "uuid": "111baff1-10be-5d2f-b3bf-69a8b0cd27a0"
+              "uuid": "f080c12e-2a8d-5c6d-9947-862e0be618cd"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Update Incident -> Block IPs",
-              "targetStep": "/api/3/workflow_steps/cb2ef071-a8d9-5c54-a952-ddff6ac7ab39",
-              "sourceStep": "/api/3/workflow_steps/b8d4c0cc-6bea-5531-aa3d-b771630cf002",
+              "targetStep": "/api/3/workflow_steps/19cdb3c1-3695-5475-b00f-242cd6e9b570",
+              "sourceStep": "/api/3/workflow_steps/97bdc301-22c6-5850-b832-9b88e049ca0b",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "03b4122f-14ca-5250-a641-f1de0cbc1e4e"
+              "uuid": "2a51c1e5-5472-50e3-923b-402617d8d8ff"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Block IPs -> User To Revoke",
-              "targetStep": "/api/3/workflow_steps/9b5deda2-0a19-567c-88da-c1acaf4dbdaa",
-              "sourceStep": "/api/3/workflow_steps/cb2ef071-a8d9-5c54-a952-ddff6ac7ab39",
+              "targetStep": "/api/3/workflow_steps/828d57a7-227b-5578-b9cb-e4de6a0b2a70",
+              "sourceStep": "/api/3/workflow_steps/19cdb3c1-3695-5475-b00f-242cd6e9b570",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "aa6bb619-59f5-5c8c-abd5-add0cdf252bb"
+              "uuid": "c6a5750b-15ea-5e67-aa81-d688b1d41986"
             },
             {
               "@type": "WorkflowRoute",
               "name": "User To Revoke -> Revoke Sessions",
-              "targetStep": "/api/3/workflow_steps/ffb25847-8a55-57fd-8af4-4d91d2ee6e06",
-              "sourceStep": "/api/3/workflow_steps/9b5deda2-0a19-567c-88da-c1acaf4dbdaa",
+              "targetStep": "/api/3/workflow_steps/15d057ff-914c-5f66-bd91-ec7e203757e8",
+              "sourceStep": "/api/3/workflow_steps/828d57a7-227b-5578-b9cb-e4de6a0b2a70",
               "label": "Incident names a user",
               "isExecuted": false,
               "group": null,
-              "uuid": "886eed40-997b-5f11-bdf0-7d01568a54a1"
+              "uuid": "5a5de065-97d4-5317-887c-155457bb67b5"
             },
             {
               "@type": "WorkflowRoute",
               "name": "User To Revoke -> Responded",
-              "targetStep": "/api/3/workflow_steps/53ac5286-4037-56bb-a3a2-24f8cf4fd3da",
-              "sourceStep": "/api/3/workflow_steps/9b5deda2-0a19-567c-88da-c1acaf4dbdaa",
+              "targetStep": "/api/3/workflow_steps/d130af05-de25-575c-9c44-2adeba4a2dbf",
+              "sourceStep": "/api/3/workflow_steps/828d57a7-227b-5578-b9cb-e4de6a0b2a70",
               "label": "No user in evidence",
               "isExecuted": false,
               "group": null,
-              "uuid": "7065905a-9361-535f-aa1d-9d496f3c0f57"
+              "uuid": "2855c8c6-0618-52f4-807d-6fe20bdb62c4"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Revoke Sessions -> Responded",
-              "targetStep": "/api/3/workflow_steps/53ac5286-4037-56bb-a3a2-24f8cf4fd3da",
-              "sourceStep": "/api/3/workflow_steps/ffb25847-8a55-57fd-8af4-4d91d2ee6e06",
+              "targetStep": "/api/3/workflow_steps/d130af05-de25-575c-9c44-2adeba4a2dbf",
+              "sourceStep": "/api/3/workflow_steps/15d057ff-914c-5f66-bd91-ec7e203757e8",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "b358ea09-807c-5512-b2e0-367ba52296b1"
+              "uuid": "8361d70b-914f-5534-81e0-edcf9a9f99c5"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Reject Comment -> Held",
-              "targetStep": "/api/3/workflow_steps/a4581bd3-2387-5fc6-8c43-19602027a50f",
-              "sourceStep": "/api/3/workflow_steps/26267fac-4a95-5faa-af80-c6f8f25dfae2",
+              "targetStep": "/api/3/workflow_steps/214ca9e7-7a97-5624-93ff-b2365f2fffa3",
+              "sourceStep": "/api/3/workflow_steps/8e731fa3-6131-5ae5-82b0-86d2af5bb2f9",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "0fb74ca8-a876-595d-8a9f-29eeb72e3a54"
+              "uuid": "f6ccda43-7def-5435-93c0-fd19e7452e80"
             }
           ],
           "groups": [
@@ -681,7 +681,7 @@
               "left": "540",
               "height": "160",
               "width": "440",
-              "uuid": "32700c8a-4703-57a8-8154-811285c08e14",
+              "uuid": "e926a857-2b3e-5819-a01f-4f206251c484",
               "recordTags": []
             },
             {
@@ -698,7 +698,7 @@
               "left": "540",
               "height": "182",
               "width": "440",
-              "uuid": "e6859f43-3ecf-5fa7-8a2f-c1a87f212f49",
+              "uuid": "66565612-b53e-5caa-a93d-2ff073210bd3",
               "recordTags": []
             },
             {
@@ -715,7 +715,7 @@
               "left": "540",
               "height": "160",
               "width": "440",
-              "uuid": "6f052210-8412-5f06-b57f-f724bbed1af5",
+              "uuid": "b8552f40-eb5e-52a2-9915-59652a8d9b80",
               "recordTags": []
             },
             {
@@ -732,7 +732,7 @@
               "left": "880",
               "height": "160",
               "width": "440",
-              "uuid": "ffc74fd2-d5f4-5215-8691-a1353404486f",
+              "uuid": "f1fd6563-fb01-59b6-8b86-8d39ae483b55",
               "recordTags": []
             },
             {
@@ -749,7 +749,7 @@
               "left": "880",
               "height": "182",
               "width": "440",
-              "uuid": "4472c7f8-5ddf-510f-8b6a-195138d38d1d",
+              "uuid": "d83f5e9b-5ecf-594d-b0a9-8582151ad0b4",
               "recordTags": []
             },
             {
@@ -766,7 +766,7 @@
               "left": "880",
               "height": "116",
               "width": "440",
-              "uuid": "21d14230-0f46-5376-ab51-31b9e427af15",
+              "uuid": "60b75c59-741c-5673-b8c2-0b74b7714321",
               "recordTags": []
             },
             {
@@ -783,7 +783,7 @@
               "left": "880",
               "height": "138",
               "width": "440",
-              "uuid": "f5eedd4a-77fa-5b31-8741-0d034348daef",
+              "uuid": "20821976-cc83-544b-8b02-afef0a479378",
               "recordTags": []
             },
             {
@@ -800,14 +800,14 @@
               "left": "880",
               "height": "116",
               "width": "440",
-              "uuid": "b4734c85-432d-59ae-ba7e-7e656233c603",
+              "uuid": "544df1a2-a18a-5807-84ee-d448c1bc4cb6",
               "recordTags": []
             }
           ],
           "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
           "playbookOrigin": null,
           "isEditable": true,
-          "uuid": "c74a6e6e-4f4f-5c57-8e4f-cedcf84eb93f",
+          "uuid": "b54d5b9c-feba-58e9-9c06-b7f6d6439875",
           "owners": [],
           "isPrivate": false
         },
@@ -817,7 +817,7 @@
           "aliasName": null,
           "tag": "",
           "recordTags": [],
-          "description": "Endpoint response for one Microsoft 365 Defender incident: pull the incident, find the device in its alert evidence, confirm the device is onboarded to Defender for Endpoint, then let an analyst choose the containment. The choices are isolate the device (Full isolation: all traffic except the Defender cloud channel is cut), run a Quick antivirus scan, collect an investigation package, or no action. The machine action is asynchronous, so the playbook waits and polls the action until Defender reports a terminal status, then records the outcome as a comment and tag on the incident.\nWhy the device comes from the incident and not from a parameter: the analyst is answering a detection, and the device is the one Defender already attached to it. Taking the device id from the alert evidence keeps the response on the machine the detection names.\nWhy the onboarding gate: a device that is not onboarded has no sensor to act through, and Defender answers the action with an error that reads like a permissions problem. The gate reports the real state.\nWhy the poll: isolation finishes in seconds, a Quick scan in about a minute, a package in a few minutes. The action record is the only place Defender reports success or failure, so the outcome is read from it.\nInputs: incident_id (the Defender incident to respond to; default is a sample id). Outputs: outcome (responded, action_failed, no_action, not_onboarded or no_device), incident_id, device_name, action_name, action_id, final_status.\nLive prerequisites: the microsoft-365-defender connector (1.3.0 or later) configured with Application permission auth, and the Machine.* application roles granted (Read.All, Isolate, Scan, CollectForensics, RestrictExecution). The Defender for Endpoint plane must be licensed and the device onboarded.",
+          "description": "Endpoint response for one Microsoft 365 Defender incident: pull the incident, find the device in its alert evidence, confirm the device is onboarded to Defender for Endpoint, then let an analyst choose the containment. The choices are isolate the device (Full isolation: all traffic except the Defender cloud channel is cut), run a Quick antivirus scan, collect an investigation package, or no action. The machine action is asynchronous, so the playbook waits and polls the action until Defender reports a terminal status, then records the outcome as a comment and tag on the incident.\nWhy the device comes from the incident and not from a parameter: the analyst is answering a detection, and the device is the one Defender already attached to it. Taking the device id from the alert evidence keeps the response on the machine the detection names.\nWhy the onboarding gate: a device that is not onboarded has no sensor to act through, and Defender answers the action with an error that reads like a permissions problem. The gate reports the real state.\nWhy the poll: isolation finishes in seconds, a Quick scan in about a minute, a package in a few minutes. The action record is the only place Defender reports success or failure, so the outcome is read from it.\nInputs: incident_id (the Defender incident to respond to; default is a sample id). Outputs: outcome (responded, action_failed, no_action, not_onboarded or no_device), incident_id, device_name, action_name, action_id, final_status.\nLive prerequisites: the microsoft-365-defender-v2 connector (1.3.0 or later) configured with Application permission auth, and the Machine.* application roles granted (Read.All, Isolate, Scan, CollectForensics, RestrictExecution). The Defender for Endpoint plane must be licensed and the device onboarded.",
           "isActive": true,
           "debug": true,
           "singleRecordExecution": false,
@@ -826,10 +826,10 @@
             "incident_id"
           ],
           "synchronous": false,
-          "lastModifyDate": 1795810523,
-          "collection": "/api/3/workflow_collections/18512c30-03a6-5c46-ad85-4959038276ff",
+          "lastModifyDate": 1795817029,
+          "collection": "/api/3/workflow_collections/1dcec1da-5f93-58b8-bef7-313435125ae8",
           "versions": [],
-          "triggerStep": "/api/3/workflow_steps/32c0a782-ca35-505c-9c36-b779e31a26e7",
+          "triggerStep": "/api/3/workflow_steps/de870f35-3881-5d36-a586-f9199df79c92",
           "steps": [
             {
               "@type": "WorkflowStep",
@@ -847,7 +847,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/b348f017-9a94-471f-87f8-ce88b6a7ad62",
               "group": null,
-              "uuid": "32c0a782-ca35-505c-9c36-b779e31a26e7"
+              "uuid": "de870f35-3881-5d36-a586-f9199df79c92"
             },
             {
               "@type": "WorkflowStep",
@@ -861,22 +861,22 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "c0ba6934-be1c-525e-a0a3-e69b115dbaf1"
+              "uuid": "ea90b02f-9638-5a05-9a63-f143417c7cf4"
             },
             {
               "@type": "WorkflowStep",
               "name": "Get Incident",
               "description": null,
               "arguments": {
-                "connector": "microsoft-365-defender",
+                "connector": "microsoft-365-defender-v2",
                 "operation": "get_incident",
-                "config": "37c37c5e-4b5b-4492-8b95-589af4b1b54c",
+                "config": "b1c2e8a5-baa0-499f-881e-cff387dc4161",
                 "params": {
                   "id": "{{ vars.incident_id }}"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"tags\": [\n      \"contoso-demo\"\n    ],\n    \"alerts\": [\n      {\n        \"title\": \"'EICAR_Test_File' malware was prevented\",\n        \"status\": \"New\",\n        \"alertId\": \"00000000-0000-0000-0000-0000000000e1_1\",\n        \"devices\": [\n          {\n            \"tags\": [],\n            \"osBuild\": 20348,\n            \"version\": \"21H2\",\n            \"firstSeen\": \"2025-06-25T22:19:45.444097Z\",\n            \"riskScore\": \"Informational\",\n            \"osPlatform\": \"WindowsServer2022\",\n            \"vmMetadata\": null,\n            \"aadDeviceId\": null,\n            \"osProcessor\": \"x64\",\n            \"healthStatus\": \"Active\",\n            \"deviceDnsName\": \"EXAMPLE-HOST\",\n            \"loggedOnUsers\": [],\n            \"mdatpDeviceId\": \"00000000000000000000000000000000000000d1\",\n            \"rbacGroupName\": null,\n            \"onboardingStatus\": \"Onboarded\"\n          }\n        ],\n        \"category\": \"Malware\",\n        \"entities\": [\n          {\n            \"sha1\": \"00000000000000000000000000000000000000d2\",\n            \"sha256\": \"275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f\",\n            \"verdict\": \"Suspicious\",\n            \"deviceId\": \"00000000000000000000000000000000000000d1\",\n            \"fileName\": \"eicar_test.txt\",\n            \"filePath\": \"C:\\\\Users\\\\administrator\",\n            \"entityType\": \"File\",\n            \"detectionStatus\": \"Prevented\",\n            \"remediationStatus\": \"None\",\n            \"evidenceCreationTime\": \"2025-06-25T22:27:45.21Z\"\n          },\n          {\n            \"sha1\": \"00000000000000000000000000000000000000d2\",\n            \"sha256\": \"275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f\",\n            \"verdict\": \"Suspicious\",\n            \"deviceId\": \"00000000000000000000000000000000000000d1\",\n            \"fileName\": \"eicar_scd_example.txt\",\n            \"filePath\": \"C:\\\\Users\\\\administrator\",\n            \"entityType\": \"File\",\n            \"detectionStatus\": \"Prevented\",\n            \"remediationStatus\": \"None\",\n            \"evidenceCreationTime\": \"2025-06-26T22:44:57.6433333Z\"\n          }\n        ],\n        \"severity\": \"Informational\",\n        \"actorName\": null,\n        \"assignedTo\": null,\n        \"detectorId\": \"00000000-0000-0000-0000-0000000000a1\",\n        \"incidentId\": 1,\n        \"description\": \"Malware and unwanted software are undesirable applications that perform annoying, disruptive, or harmful actions on affected machines. Some of these undesirable applications can replicate and spread from one machine to another. Others are able to receive commands from remote attackers and perform activities associated with cyber attacks.\\n\\nThis detection might indicate that the malware was stopped from delivering its payload. However, it is prudent to check the machine for signs of infection.\",\n        \"creationTime\": \"2025-06-25T22:27:45.08Z\",\n        \"lastActivity\": \"2025-06-26T22:43:42.2021063Z\",\n        \"resolvedTime\": null,\n        \"determination\": null,\n        \"firstActivity\": \"2025-06-25T22:26:36.4801299Z\",\n        \"serviceSource\": \"MicrosoftDefenderForEndpoint\",\n        \"classification\": null,\n        \"detectionSource\": \"WindowsDefenderAv\",\n        \"investigationId\": null,\n        \"lastUpdatedTime\": \"2025-06-26T22:44:57.7Z\",\n        \"mitreTechniques\": [],\n        \"providerAlertId\": \"00000000-0000-0000-0000-0000000000e1_1\",\n        \"threatFamilyName\": \"EICAR_Test_File\",\n        \"investigationState\": \"UnsupportedAlertType\"\n      }\n    ],\n    \"status\": \"Active\",\n    \"comments\": [],\n    \"severity\": \"Informational\",\n    \"assignedTo\": null,\n    \"incidentId\": 1,\n    \"createdTime\": \"2025-06-25T22:27:46.0866667Z\",\n    \"incidentUri\": \"https://security.microsoft.com/incidents/1?tid=00000000-0000-0000-0000-0000000000a2\",\n    \"incidentName\": \"'EICAR_Test_File' malware was prevented\",\n    \"determination\": \"NotAvailable\",\n    \"@odata.context\": \"https://api.security.microsoft.com/api/$metadata#Incidents/$entity\",\n    \"classification\": \"Unknown\",\n    \"lastUpdateTime\": \"2025-06-26T22:44:57.69Z\",\n    \"redirectIncidentId\": null\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"get_incident\"\n}",
-                "version": "2.0.1",
-                "name": "Microsoft 365 Defender",
+                "version": "3.0.0",
+                "name": "Microsoft 365 Defender v2",
                 "operationTitle": "Get Incident",
                 "step_variables": [],
                 "pickFromTenant": false
@@ -886,7 +886,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "6a3d0119-b7aa-55ff-947a-44f948680312"
+              "uuid": "f8f1efde-759c-52d4-a7f5-b49f5a2db6c8"
             },
             {
               "@type": "WorkflowStep",
@@ -901,7 +901,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "1b538b5e-b5c5-5723-938e-2d07db83eb08"
+              "uuid": "8bc94035-604c-530a-b2cb-e4f2707f3571"
             },
             {
               "@type": "WorkflowStep",
@@ -912,13 +912,13 @@
                   {
                     "option": "Incident names a device",
                     "condition": "{{ vars.device_id | length > 0 }}",
-                    "step_iri": "/api/3/workflow_steps/97c33b7d-9b52-5b06-8c94-4840d7704e80",
+                    "step_iri": "/api/3/workflow_steps/cc75f7ee-54e8-5323-b2b5-8cb3227a18b7",
                     "step_name": "Get Machine"
                   },
                   {
                     "option": "No device in the evidence",
                     "default": true,
-                    "step_iri": "/api/3/workflow_steps/c54770e5-79fa-5296-878e-cc451bc01b15",
+                    "step_iri": "/api/3/workflow_steps/e71083dd-27cb-52ba-9550-30d566dfa26b",
                     "step_name": "Close No Device"
                   }
                 ]
@@ -928,22 +928,22 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
               "group": null,
-              "uuid": "b26e8faa-b74d-55b5-84e0-a687733d5fb3"
+              "uuid": "356d244e-ab9f-5b6f-abba-4cf3c4cf4f4b"
             },
             {
               "@type": "WorkflowStep",
               "name": "Get Machine",
               "description": null,
               "arguments": {
-                "connector": "microsoft-365-defender",
+                "connector": "microsoft-365-defender-v2",
                 "operation": "get_machine",
-                "config": "37c37c5e-4b5b-4492-8b95-589af4b1b54c",
+                "config": "b1c2e8a5-baa0-499f-881e-cff387dc4161",
                 "params": {
                   "id": "{{ vars.device_id }}"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"id\": \"00000000000000000000000000000000000000d1\",\n    \"osBuild\": 20348,\n    \"version\": \"21H2\",\n    \"lastSeen\": \"2025-06-26T12:37:24.9612259Z\",\n    \"firstSeen\": \"2025-06-25T22:19:45.444097Z\",\n    \"managedBy\": \"Unknown\",\n    \"riskScore\": \"Informational\",\n    \"isExcluded\": false,\n    \"osPlatform\": \"WindowsServer2022\",\n    \"vmMetadata\": null,\n    \"aadDeviceId\": null,\n    \"deviceValue\": \"Normal\",\n    \"ipAddresses\": [\n      {\n        \"type\": \"Ethernet\",\n        \"ipAddress\": \"192.0.2.10\",\n        \"macAddress\": \"020000000001\",\n        \"operationalStatus\": \"Down\"\n      },\n      {\n        \"type\": \"Ethernet\",\n        \"ipAddress\": \"fe80::5d99:7a52:1963:bfe2\",\n        \"macAddress\": \"020000000001\",\n        \"operationalStatus\": \"Down\"\n      },\n      {\n        \"type\": \"Ethernet\",\n        \"ipAddress\": \"192.0.2.11\",\n        \"macAddress\": \"020000000002\",\n        \"operationalStatus\": \"Down\"\n      },\n      {\n        \"type\": \"Ethernet\",\n        \"ipAddress\": \"fe80::b9d1:deac:3ee7:aed6\",\n        \"macAddress\": \"020000000002\",\n        \"operationalStatus\": \"Down\"\n      },\n      {\n        \"type\": \"Ethernet\",\n        \"ipAddress\": \"192.0.2.12\",\n        \"macAddress\": \"020000000003\",\n        \"operationalStatus\": \"Down\"\n      },\n      {\n        \"type\": \"Ethernet\",\n        \"ipAddress\": \"fe80::f8a9:5675:db0a:32d7\",\n        \"macAddress\": \"020000000003\",\n        \"operationalStatus\": \"Down\"\n      },\n      {\n        \"type\": \"Ethernet\",\n        \"ipAddress\": \"192.0.2.13\",\n        \"macAddress\": \"020000000004\",\n        \"operationalStatus\": \"Down\"\n      },\n      {\n        \"type\": \"Ethernet\",\n        \"ipAddress\": \"fe80::ccc4:e0bd:6325:ddaa\",\n        \"macAddress\": \"020000000004\",\n        \"operationalStatus\": \"Down\"\n      },\n      {\n        \"type\": \"Ethernet\",\n        \"ipAddress\": \"192.0.2.14\",\n        \"macAddress\": \"020000000005\",\n        \"operationalStatus\": \"Down\"\n      },\n      {\n        \"type\": \"Ethernet\",\n        \"ipAddress\": \"fe80::f52b:b6fb:35c2:5002\",\n        \"macAddress\": \"020000000005\",\n        \"operationalStatus\": \"Down\"\n      },\n      {\n        \"type\": \"Ethernet\",\n        \"ipAddress\": \"192.0.2.15\",\n        \"macAddress\": \"020000000006\",\n        \"operationalStatus\": \"Down\"\n      },\n      {\n        \"type\": \"Ethernet\",\n        \"ipAddress\": \"fe80::d5d1:1fa3:5fe3:3298\",\n        \"macAddress\": \"020000000006\",\n        \"operationalStatus\": \"Down\"\n      },\n      {\n        \"type\": \"Ethernet\",\n        \"ipAddress\": \"192.0.2.16\",\n        \"macAddress\": \"020000000007\",\n        \"operationalStatus\": \"Down\"\n      },\n      {\n        \"type\": \"Ethernet\",\n        \"ipAddress\": \"fe80::70b8:28d8:3f57:2a99\",\n        \"macAddress\": \"020000000007\",\n        \"operationalStatus\": \"Down\"\n      },\n      {\n        \"type\": \"Ethernet\",\n        \"ipAddress\": \"192.0.2.17\",\n        \"macAddress\": \"020000000008\",\n        \"operationalStatus\": \"Down\"\n      },\n      {\n        \"type\": \"Ethernet\",\n        \"ipAddress\": \"fe80::c838:fcdd:e81:3854\",\n        \"macAddress\": \"020000000008\",\n        \"operationalStatus\": \"Down\"\n      },\n      {\n        \"type\": \"Ethernet\",\n        \"ipAddress\": \"192.0.2.18\",\n        \"macAddress\": \"020000000009\",\n        \"operationalStatus\": \"Down\"\n      },\n      {\n        \"type\": \"Ethernet\",\n        \"ipAddress\": \"fe80::450a:ac47:4bad:b7fe\",\n        \"macAddress\": \"020000000009\",\n        \"operationalStatus\": \"Down\"\n      },\n      {\n        \"type\": \"Ethernet\",\n        \"ipAddress\": \"192.0.2.19\",\n        \"macAddress\": \"02000000000a\",\n        \"operationalStatus\": \"Up\"\n      },\n      {\n        \"type\": \"Ethernet\",\n        \"ipAddress\": \"fe80::e98b:7208:efd0:d959\",\n        \"macAddress\": \"02000000000a\",\n        \"operationalStatus\": \"Up\"\n      }\n    ],\n    \"isAadJoined\": false,\n    \"machineTags\": [],\n    \"osProcessor\": \"x64\",\n    \"rbacGroupId\": 0,\n    \"agentVersion\": \"10.8040.20348.587\",\n    \"healthStatus\": \"Active\",\n    \"exposureLevel\": \"High\",\n    \"lastIpAddress\": \"192.0.2.19\",\n    \"rbacGroupName\": null,\n    \"@odata.context\": \"https://api.security.microsoft.com/api/$metadata#Machines/$entity\",\n    \"osArchitecture\": \"64-bit\",\n    \"computerDnsName\": \"EXAMPLE-HOST\",\n    \"exclusionReason\": null,\n    \"managedByStatus\": \"Unknown\",\n    \"onboardingStatus\": \"Onboarded\",\n    \"mergedIntoMachineId\": null,\n    \"lastExternalIpAddress\": \"192.0.2.20\",\n    \"isPotentialDuplication\": false\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"get_machine\"\n}",
-                "version": "2.0.1",
-                "name": "Microsoft 365 Defender",
+                "version": "3.0.0",
+                "name": "Microsoft 365 Defender v2",
                 "operationTitle": "Get Machine",
                 "step_variables": [],
                 "pickFromTenant": false
@@ -953,7 +953,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "97c33b7d-9b52-5b06-8c94-4840d7704e80"
+              "uuid": "cc75f7ee-54e8-5323-b2b5-8cb3227a18b7"
             },
             {
               "@type": "WorkflowStep",
@@ -964,13 +964,13 @@
                   {
                     "option": "Device is onboarded to Defender",
                     "condition": "{{ (vars.steps.Get_Machine.data | default({}, true)).onboardingStatus | default('', true) == 'Onboarded' }}",
-                    "step_iri": "/api/3/workflow_steps/24957930-7a5e-5d88-be00-ac237781e9da",
+                    "step_iri": "/api/3/workflow_steps/e39f8d79-1b47-5976-896b-fa8a846dfbdb",
                     "step_name": "Analyst Gate"
                   },
                   {
                     "option": "Not onboarded or record unreadable",
                     "default": true,
-                    "step_iri": "/api/3/workflow_steps/4a877e0c-3359-501b-a37d-94a9015a2265",
+                    "step_iri": "/api/3/workflow_steps/127909f7-6391-5e42-b5e6-3409b8ffc089",
                     "step_name": "Close Not Onboarded"
                   }
                 ]
@@ -980,7 +980,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
               "group": null,
-              "uuid": "56cc1986-8d9a-54ab-afb1-7f7d8fbf2c0d"
+              "uuid": "cf835c16-6aa3-51f7-8bbb-41b68a39e242"
             },
             {
               "@type": "WorkflowStep",
@@ -1007,19 +1007,19 @@
                     {
                       "option": "isolate",
                       "primary": true,
-                      "step_iri": "/api/3/workflow_steps/5fda21c0-e9fd-5769-8e70-03f2acf8c4e8"
+                      "step_iri": "/api/3/workflow_steps/6c35f5e5-512c-58a8-9353-615f21322c73"
                     },
                     {
                       "option": "av scan",
-                      "step_iri": "/api/3/workflow_steps/629ed444-ef68-5bc0-a2be-3e4e6097ab72"
+                      "step_iri": "/api/3/workflow_steps/1659a0c4-9af1-5ea3-b47a-d89886842388"
                     },
                     {
                       "option": "collect package",
-                      "step_iri": "/api/3/workflow_steps/bda1d67d-2434-5591-9174-d3da4414dcd2"
+                      "step_iri": "/api/3/workflow_steps/e8a0548e-7983-5f95-a9a2-5dfe5467c882"
                     },
                     {
                       "option": "no action",
-                      "step_iri": "/api/3/workflow_steps/fa13401e-b92c-514d-a0fd-3bd2dba40dec"
+                      "step_iri": "/api/3/workflow_steps/77a316c8-c1ab-5f8c-9e78-15d28008ec45"
                     }
                   ],
                   "duplicateOption": false,
@@ -1038,24 +1038,24 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/fc04082a-d7dc-4299-96fb-6837b1baa0fe",
               "group": null,
-              "uuid": "24957930-7a5e-5d88-be00-ac237781e9da"
+              "uuid": "e39f8d79-1b47-5976-896b-fa8a846dfbdb"
             },
             {
               "@type": "WorkflowStep",
               "name": "Isolate Device",
               "description": null,
               "arguments": {
-                "connector": "microsoft-365-defender",
+                "connector": "microsoft-365-defender-v2",
                 "operation": "isolate_machine",
-                "config": "37c37c5e-4b5b-4492-8b95-589af4b1b54c",
+                "config": "b1c2e8a5-baa0-499f-881e-cff387dc4161",
                 "params": {
                   "id": "{{ vars.device_id }}",
                   "isolation_type": "Full",
                   "comment": "FortiSOAR scenario D: isolate for Defender incident {{ vars.incident_id }} (analyst decision)"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"id\": \"00000000-0000-0000-0000-0000000000a3\",\n    \"type\": \"Isolate\",\n    \"scope\": null,\n    \"title\": null,\n    \"status\": \"Pending\",\n    \"commands\": [],\n    \"machineId\": \"00000000000000000000000000000000000000d1\",\n    \"requestor\": \"soar-connector-app\",\n    \"externalId\": null,\n    \"errorHResult\": 0,\n    \"requestSource\": \"PublicApi\",\n    \"@odata.context\": \"https://api.security.microsoft.com/api/$metadata#MachineActions/$entity\",\n    \"computerDnsName\": \"EXAMPLE-HOST\",\n    \"relatedFileInfo\": null,\n    \"requestorComment\": \"FortiSOAR scenario D: isolate for Defender incident 1 (analyst decision)\",\n    \"troubleshootInfo\": null,\n    \"cancellationComment\": null,\n    \"creationDateTimeUtc\": \"2025-06-26T22:59:07.7246801Z\",\n    \"cancellationRequestor\": null,\n    \"lastUpdateDateTimeUtc\": \"2025-06-26T22:59:07.7246804Z\",\n    \"cancellationDateTimeUtc\": null\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"isolate_machine\"\n}",
-                "version": "2.0.1",
-                "name": "Microsoft 365 Defender",
+                "version": "3.0.0",
+                "name": "Microsoft 365 Defender v2",
                 "operationTitle": "Isolate Machine",
                 "step_variables": [],
                 "pickFromTenant": false
@@ -1065,7 +1065,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "5fda21c0-e9fd-5769-8e70-03f2acf8c4e8"
+              "uuid": "6c35f5e5-512c-58a8-9353-615f21322c73"
             },
             {
               "@type": "WorkflowStep",
@@ -1080,24 +1080,24 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "e053e05a-56dd-540f-9ade-aaa3a80b129c"
+              "uuid": "0a14c608-93fb-5971-8799-eb55665dd52c"
             },
             {
               "@type": "WorkflowStep",
               "name": "Run AV Scan",
               "description": null,
               "arguments": {
-                "connector": "microsoft-365-defender",
+                "connector": "microsoft-365-defender-v2",
                 "operation": "run_av_scan",
-                "config": "37c37c5e-4b5b-4492-8b95-589af4b1b54c",
+                "config": "b1c2e8a5-baa0-499f-881e-cff387dc4161",
                 "params": {
                   "id": "{{ vars.device_id }}",
                   "scan_type": "Quick",
                   "comment": "FortiSOAR scenario D: quick antivirus scan for Defender incident {{ vars.incident_id }} (analyst decision)"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"id\": \"00000000-0000-0000-0000-0000000000a4\",\n    \"type\": \"RunAntiVirusScan\",\n    \"scope\": null,\n    \"title\": null,\n    \"status\": \"Pending\",\n    \"commands\": [],\n    \"machineId\": \"00000000000000000000000000000000000000d1\",\n    \"requestor\": \"soar-connector-app\",\n    \"externalId\": null,\n    \"errorHResult\": 0,\n    \"requestSource\": \"PublicApi\",\n    \"@odata.context\": \"https://api.security.microsoft.com/api/$metadata#MachineActions/$entity\",\n    \"computerDnsName\": \"EXAMPLE-HOST\",\n    \"relatedFileInfo\": null,\n    \"requestorComment\": \"FortiSOAR scenario D: quick antivirus scan for Defender incident 1 (analyst decision)\",\n    \"troubleshootInfo\": null,\n    \"cancellationComment\": null,\n    \"creationDateTimeUtc\": \"2025-06-26T23:04:10.8536859Z\",\n    \"cancellationRequestor\": null,\n    \"lastUpdateDateTimeUtc\": \"2025-06-26T23:04:10.8536865Z\",\n    \"cancellationDateTimeUtc\": null\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"run_av_scan\"\n}",
-                "version": "2.0.1",
-                "name": "Microsoft 365 Defender",
+                "version": "3.0.0",
+                "name": "Microsoft 365 Defender v2",
                 "operationTitle": "Run Antivirus Scan",
                 "step_variables": [],
                 "pickFromTenant": false
@@ -1107,7 +1107,7 @@
               "left": "540",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "629ed444-ef68-5bc0-a2be-3e4e6097ab72"
+              "uuid": "1659a0c4-9af1-5ea3-b47a-d89886842388"
             },
             {
               "@type": "WorkflowStep",
@@ -1122,23 +1122,23 @@
               "left": "540",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "dde208d0-8392-58bc-80fd-b2e401256d83"
+              "uuid": "3a101843-50a2-505c-b917-dc8705b309ee"
             },
             {
               "@type": "WorkflowStep",
               "name": "Collect Package",
               "description": null,
               "arguments": {
-                "connector": "microsoft-365-defender",
+                "connector": "microsoft-365-defender-v2",
                 "operation": "collect_investigation_package",
-                "config": "37c37c5e-4b5b-4492-8b95-589af4b1b54c",
+                "config": "b1c2e8a5-baa0-499f-881e-cff387dc4161",
                 "params": {
                   "id": "{{ vars.device_id }}",
                   "comment": "FortiSOAR scenario D: investigation package for Defender incident {{ vars.incident_id }} (analyst decision)"
                 },
                 "mock_result": "{\n  \"data\": {\n    \"id\": \"00000000-0000-0000-0000-0000000000a5\",\n    \"type\": \"CollectInvestigationPackage\",\n    \"scope\": null,\n    \"title\": null,\n    \"status\": \"Pending\",\n    \"commands\": [],\n    \"machineId\": \"00000000000000000000000000000000000000d1\",\n    \"requestor\": \"soar-connector-app\",\n    \"externalId\": null,\n    \"errorHResult\": 0,\n    \"requestSource\": \"PublicApi\",\n    \"@odata.context\": \"https://api.security.microsoft.com/api/$metadata#MachineActions/$entity\",\n    \"computerDnsName\": \"EXAMPLE-HOST\",\n    \"relatedFileInfo\": null,\n    \"requestorComment\": \"FortiSOAR scenario D: investigation package for Defender incident 1 (analyst decision)\",\n    \"troubleshootInfo\": null,\n    \"cancellationComment\": null,\n    \"creationDateTimeUtc\": \"2025-06-26T23:05:04.0586826Z\",\n    \"cancellationRequestor\": null,\n    \"lastUpdateDateTimeUtc\": \"2025-06-26T23:05:04.0586833Z\",\n    \"cancellationDateTimeUtc\": null\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"collect_investigation_package\"\n}",
-                "version": "2.0.1",
-                "name": "Microsoft 365 Defender",
+                "version": "3.0.0",
+                "name": "Microsoft 365 Defender v2",
                 "operationTitle": "Collect Investigation Package",
                 "step_variables": [],
                 "pickFromTenant": false
@@ -1148,7 +1148,7 @@
               "left": "880",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "bda1d67d-2434-5591-9174-d3da4414dcd2"
+              "uuid": "e8a0548e-7983-5f95-a9a2-5dfe5467c882"
             },
             {
               "@type": "WorkflowStep",
@@ -1163,7 +1163,7 @@
               "left": "880",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "3f21c3f4-d6bd-5ff3-ad08-a6181448f78a"
+              "uuid": "1d345c67-6b88-5799-bf02-f3cdeb3dcd1e"
             },
             {
               "@type": "WorkflowStep",
@@ -1194,16 +1194,16 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/6832e556-b9c7-497a-babe-feda3bd27dbf",
               "group": null,
-              "uuid": "31094bc4-d7aa-5e8e-a1d4-f24e987112b0"
+              "uuid": "95185fbe-0aa1-51e5-9ce9-8898d194db87"
             },
             {
               "@type": "WorkflowStep",
               "name": "Poll Action",
               "description": null,
               "arguments": {
-                "connector": "microsoft-365-defender",
+                "connector": "microsoft-365-defender-v2",
                 "operation": "get_machine_action",
-                "config": "37c37c5e-4b5b-4492-8b95-589af4b1b54c",
+                "config": "b1c2e8a5-baa0-499f-881e-cff387dc4161",
                 "params": {
                   "id": "{{ vars.action_id }}"
                 },
@@ -1213,8 +1213,8 @@
                   "retries": 40,
                   "delay": 15
                 },
-                "version": "2.0.1",
-                "name": "Microsoft 365 Defender",
+                "version": "3.0.0",
+                "name": "Microsoft 365 Defender v2",
                 "operationTitle": "Get Machine Action",
                 "step_variables": [],
                 "pickFromTenant": false
@@ -1224,7 +1224,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "e5601b72-7a91-533d-833c-4383679229f4"
+              "uuid": "ff903281-c24c-5b6b-ad26-30e25cd08d90"
             },
             {
               "@type": "WorkflowStep",
@@ -1238,16 +1238,16 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "c237ea3a-d369-5d57-80a0-983e3c8dfbac"
+              "uuid": "a2be60c7-7067-5924-be85-b3f9a1de768a"
             },
             {
               "@type": "WorkflowStep",
               "name": "Record Response",
               "description": null,
               "arguments": {
-                "connector": "microsoft-365-defender",
+                "connector": "microsoft-365-defender-v2",
                 "operation": "update_incident",
-                "config": "37c37c5e-4b5b-4492-8b95-589af4b1b54c",
+                "config": "b1c2e8a5-baa0-499f-881e-cff387dc4161",
                 "params": {
                   "id": "{{ vars.incident_id }}",
                   "status": "In Progress",
@@ -1255,8 +1255,8 @@
                   "comment": "FortiSOAR endpoint response on {{ vars.device_name }}: {{ vars.action_name }} finished {{ vars.final_status }} (machine action {{ vars.action_id }})."
                 },
                 "mock_result": "{\n  \"data\": {\n    \"tags\": [\n      \"fortisoar-endpoint-response\"\n    ],\n    \"alerts\": [\n      {\n        \"title\": \"'EICAR_Test_File' malware was prevented\",\n        \"status\": \"New\",\n        \"alertId\": \"00000000-0000-0000-0000-0000000000e1_1\",\n        \"devices\": [\n          {\n            \"tags\": [],\n            \"osBuild\": 20348,\n            \"version\": \"21H2\",\n            \"firstSeen\": \"2025-06-25T22:19:45.444097Z\",\n            \"riskScore\": \"Informational\",\n            \"osPlatform\": \"WindowsServer2022\",\n            \"vmMetadata\": null,\n            \"aadDeviceId\": null,\n            \"osProcessor\": \"x64\",\n            \"healthStatus\": \"Active\",\n            \"deviceDnsName\": \"EXAMPLE-HOST\",\n            \"loggedOnUsers\": [],\n            \"mdatpDeviceId\": \"00000000000000000000000000000000000000d1\",\n            \"rbacGroupName\": null,\n            \"onboardingStatus\": \"Onboarded\"\n          }\n        ],\n        \"category\": \"Malware\",\n        \"entities\": [\n          {\n            \"sha1\": \"00000000000000000000000000000000000000d2\",\n            \"sha256\": \"275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f\",\n            \"verdict\": \"Suspicious\",\n            \"deviceId\": \"00000000000000000000000000000000000000d1\",\n            \"fileName\": \"eicar_test.txt\",\n            \"filePath\": \"C:\\\\Users\\\\administrator\",\n            \"entityType\": \"File\",\n            \"detectionStatus\": \"Prevented\",\n            \"remediationStatus\": \"None\",\n            \"evidenceCreationTime\": \"2025-06-25T22:27:45.21Z\"\n          },\n          {\n            \"sha1\": \"00000000000000000000000000000000000000d2\",\n            \"sha256\": \"275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f\",\n            \"verdict\": \"Suspicious\",\n            \"deviceId\": \"00000000000000000000000000000000000000d1\",\n            \"fileName\": \"eicar_scd_example.txt\",\n            \"filePath\": \"C:\\\\Users\\\\administrator\",\n            \"entityType\": \"File\",\n            \"detectionStatus\": \"Prevented\",\n            \"remediationStatus\": \"None\",\n            \"evidenceCreationTime\": \"2025-06-26T22:44:57.6433333Z\"\n          }\n        ],\n        \"severity\": \"Informational\",\n        \"actorName\": null,\n        \"assignedTo\": null,\n        \"detectorId\": \"00000000-0000-0000-0000-0000000000a1\",\n        \"incidentId\": 1,\n        \"description\": \"Malware and unwanted software are undesirable applications that perform annoying, disruptive, or harmful actions on affected machines. Some of these undesirable applications can replicate and spread from one machine to another. Others are able to receive commands from remote attackers and perform activities associated with cyber attacks.\\n\\nThis detection might indicate that the malware was stopped from delivering its payload. However, it is prudent to check the machine for signs of infection.\",\n        \"creationTime\": \"2025-06-25T22:27:45.08Z\",\n        \"lastActivity\": \"2025-06-26T22:43:42.2021063Z\",\n        \"resolvedTime\": null,\n        \"determination\": null,\n        \"firstActivity\": \"2025-06-25T22:26:36.4801299Z\",\n        \"serviceSource\": \"MicrosoftDefenderForEndpoint\",\n        \"classification\": null,\n        \"detectionSource\": \"WindowsDefenderAv\",\n        \"investigationId\": null,\n        \"lastUpdatedTime\": \"2025-06-26T22:44:57.7Z\",\n        \"mitreTechniques\": [],\n        \"providerAlertId\": \"00000000-0000-0000-0000-0000000000e1_1\",\n        \"threatFamilyName\": \"EICAR_Test_File\",\n        \"investigationState\": \"UnsupportedAlertType\"\n      }\n    ],\n    \"status\": \"InProgress\",\n    \"comments\": [\n      {\n        \"comment\": \"FortiSOAR endpoint response on EXAMPLE-HOST: isolate finished Succeeded (machine action 00000000-0000-0000-0000-0000000000a3).\",\n        \"createdBy\": \"soar-connector-app\",\n        \"createdTime\": \"2025-06-26T22:59:29.4143363Z\"\n      }\n    ],\n    \"severity\": \"Informational\",\n    \"assignedTo\": null,\n    \"incidentId\": 1,\n    \"createdTime\": \"2025-06-25T22:27:46.0866667Z\",\n    \"incidentUri\": \"https://security.microsoft.com/incidents/1?tid=00000000-0000-0000-0000-0000000000a2\",\n    \"incidentName\": \"'EICAR_Test_File' malware was prevented\",\n    \"determination\": \"NotAvailable\",\n    \"@odata.context\": \"https://api.security.microsoft.com/api/$metadata#Incidents/$entity\",\n    \"classification\": \"Unknown\",\n    \"lastUpdateTime\": \"2025-06-26T22:59:29.4143379Z\",\n    \"redirectIncidentId\": null\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"update_incident\"\n}",
-                "version": "2.0.1",
-                "name": "Microsoft 365 Defender",
+                "version": "3.0.0",
+                "name": "Microsoft 365 Defender v2",
                 "operationTitle": "Update Incident",
                 "step_variables": [],
                 "pickFromTenant": false
@@ -1266,23 +1266,23 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "c6dadd34-f801-5385-95bb-b02787d510a6"
+              "uuid": "31306d0f-0c58-51c7-a4db-caf5ca73e9e6"
             },
             {
               "@type": "WorkflowStep",
               "name": "Record No Action",
               "description": null,
               "arguments": {
-                "connector": "microsoft-365-defender",
+                "connector": "microsoft-365-defender-v2",
                 "operation": "update_incident",
-                "config": "37c37c5e-4b5b-4492-8b95-589af4b1b54c",
+                "config": "b1c2e8a5-baa0-499f-881e-cff387dc4161",
                 "params": {
                   "id": "{{ vars.incident_id }}",
                   "comment": "FortiSOAR endpoint response: analyst reviewed {{ vars.device_name }} and chose no action."
                 },
                 "mock_result": "{\n  \"data\": {\n    \"tags\": [\n      \"fortisoar-endpoint-response\"\n    ],\n    \"alerts\": [\n      {\n        \"title\": \"'EICAR_Test_File' malware was prevented\",\n        \"status\": \"InProgress\",\n        \"alertId\": \"00000000-0000-0000-0000-0000000000e1_1\",\n        \"devices\": [\n          {\n            \"tags\": [],\n            \"osBuild\": 20348,\n            \"version\": \"21H2\",\n            \"firstSeen\": \"2025-06-25T22:19:45.444097Z\",\n            \"riskScore\": \"Informational\",\n            \"osPlatform\": \"WindowsServer2022\",\n            \"vmMetadata\": null,\n            \"aadDeviceId\": null,\n            \"osProcessor\": \"x64\",\n            \"healthStatus\": \"Active\",\n            \"deviceDnsName\": \"EXAMPLE-HOST\",\n            \"loggedOnUsers\": [],\n            \"mdatpDeviceId\": \"00000000000000000000000000000000000000d1\",\n            \"rbacGroupName\": null,\n            \"onboardingStatus\": \"Onboarded\"\n          }\n        ],\n        \"category\": \"Malware\",\n        \"entities\": [\n          {\n            \"sha1\": \"00000000000000000000000000000000000000d2\",\n            \"sha256\": \"275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f\",\n            \"verdict\": \"Suspicious\",\n            \"deviceId\": \"00000000000000000000000000000000000000d1\",\n            \"fileName\": \"eicar_test.txt\",\n            \"filePath\": \"C:\\\\Users\\\\administrator\",\n            \"entityType\": \"File\",\n            \"detectionStatus\": \"Prevented\",\n            \"remediationStatus\": \"None\",\n            \"evidenceCreationTime\": \"2025-06-25T22:27:45.21Z\"\n          },\n          {\n            \"sha1\": \"00000000000000000000000000000000000000d2\",\n            \"sha256\": \"275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f\",\n            \"verdict\": \"Suspicious\",\n            \"deviceId\": \"00000000000000000000000000000000000000d1\",\n            \"fileName\": \"eicar_scd_example.txt\",\n            \"filePath\": \"C:\\\\Users\\\\administrator\",\n            \"entityType\": \"File\",\n            \"detectionStatus\": \"Prevented\",\n            \"remediationStatus\": \"None\",\n            \"evidenceCreationTime\": \"2025-06-26T22:44:57.6433333Z\"\n          }\n        ],\n        \"severity\": \"Informational\",\n        \"actorName\": null,\n        \"assignedTo\": null,\n        \"detectorId\": \"00000000-0000-0000-0000-0000000000a1\",\n        \"incidentId\": 1,\n        \"description\": \"Malware and unwanted software are undesirable applications that perform annoying, disruptive, or harmful actions on affected machines. Some of these undesirable applications can replicate and spread from one machine to another. Others are able to receive commands from remote attackers and perform activities associated with cyber attacks.\\n\\nThis detection might indicate that the malware was stopped from delivering its payload. However, it is prudent to check the machine for signs of infection.\",\n        \"creationTime\": \"2025-06-25T22:27:45.08Z\",\n        \"lastActivity\": \"2025-06-26T22:43:42.2021063Z\",\n        \"resolvedTime\": null,\n        \"determination\": null,\n        \"firstActivity\": \"2025-06-25T22:26:36.4801299Z\",\n        \"serviceSource\": \"MicrosoftDefenderForEndpoint\",\n        \"classification\": null,\n        \"detectionSource\": \"WindowsDefenderAv\",\n        \"investigationId\": null,\n        \"lastUpdatedTime\": \"2025-06-26T23:04:31.87Z\",\n        \"mitreTechniques\": [],\n        \"providerAlertId\": \"00000000-0000-0000-0000-0000000000e1_1\",\n        \"threatFamilyName\": \"EICAR_Test_File\",\n        \"investigationState\": \"UnsupportedAlertType\"\n      }\n    ],\n    \"status\": \"InProgress\",\n    \"comments\": [\n      {\n        \"comment\": \"FortiSOAR endpoint response on EXAMPLE-HOST: isolate finished Succeeded (machine action 00000000-0000-0000-0000-0000000000a3).\",\n        \"createdBy\": \"API-App:soar-connector-app\",\n        \"createdTime\": \"2025-06-26T22:59:29.2133333Z\"\n      },\n      {\n        \"comment\": \"FortiSOAR endpoint response on EXAMPLE-HOST: av_scan finished Succeeded (machine action 00000000-0000-0000-0000-0000000000a4).\",\n        \"createdBy\": \"API-App:soar-connector-app\",\n        \"createdTime\": \"2025-06-26T23:04:31.86Z\"\n      },\n      {\n        \"comment\": \"FortiSOAR endpoint response: analyst reviewed EXAMPLE-HOST and chose no action.\",\n        \"createdBy\": \"soar-connector-app\",\n        \"createdTime\": \"2025-06-26T23:05:09.6671397Z\"\n      }\n    ],\n    \"severity\": \"Informational\",\n    \"assignedTo\": \"soar-connector-app\",\n    \"incidentId\": 1,\n    \"createdTime\": \"2025-06-25T22:27:46.0866667Z\",\n    \"incidentUri\": \"https://security.microsoft.com/incidents/1?tid=00000000-0000-0000-0000-0000000000a2\",\n    \"incidentName\": \"'EICAR_Test_File' malware was prevented\",\n    \"determination\": \"NotAvailable\",\n    \"@odata.context\": \"https://api.security.microsoft.com/api/$metadata#Incidents/$entity\",\n    \"classification\": \"Unknown\",\n    \"lastUpdateTime\": \"2025-06-26T23:05:09.6671406Z\",\n    \"redirectIncidentId\": null\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"update_incident\"\n}",
-                "version": "2.0.1",
-                "name": "Microsoft 365 Defender",
+                "version": "3.0.0",
+                "name": "Microsoft 365 Defender v2",
                 "operationTitle": "Update Incident",
                 "step_variables": [],
                 "pickFromTenant": false
@@ -1292,7 +1292,7 @@
               "left": "1220",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
-              "uuid": "fa13401e-b92c-514d-a0fd-3bd2dba40dec"
+              "uuid": "77a316c8-c1ab-5f8c-9e78-15d28008ec45"
             },
             {
               "@type": "WorkflowStep",
@@ -1311,7 +1311,7 @@
               "left": "200",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "33de5077-0307-5c68-906b-fd0ffbae1cfb"
+              "uuid": "362abea7-8668-54dd-ab5d-ef29573d1d1c"
             },
             {
               "@type": "WorkflowStep",
@@ -1330,7 +1330,7 @@
               "left": "1220",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "644165c9-552c-50f6-8ba8-5ba56977425c"
+              "uuid": "27f3daf2-5981-5425-ae79-37a2efc53737"
             },
             {
               "@type": "WorkflowStep",
@@ -1349,7 +1349,7 @@
               "left": "540",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "4a877e0c-3359-501b-a37d-94a9015a2265"
+              "uuid": "127909f7-6391-5e42-b5e6-3409b8ffc089"
             },
             {
               "@type": "WorkflowStep",
@@ -1368,249 +1368,249 @@
               "left": "540",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
-              "uuid": "c54770e5-79fa-5296-878e-cc451bc01b15"
+              "uuid": "e71083dd-27cb-52ba-9550-30d566dfa26b"
             }
           ],
           "routes": [
             {
               "@type": "WorkflowRoute",
               "name": "Start -> Resolve Inputs",
-              "targetStep": "/api/3/workflow_steps/c0ba6934-be1c-525e-a0a3-e69b115dbaf1",
-              "sourceStep": "/api/3/workflow_steps/32c0a782-ca35-505c-9c36-b779e31a26e7",
+              "targetStep": "/api/3/workflow_steps/ea90b02f-9638-5a05-9a63-f143417c7cf4",
+              "sourceStep": "/api/3/workflow_steps/de870f35-3881-5d36-a586-f9199df79c92",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "560f8749-7bca-566a-ba1b-ef90e91ce3a9"
+              "uuid": "975c233e-4865-59d5-ba42-705c83ec0b37"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Resolve Inputs -> Get Incident",
-              "targetStep": "/api/3/workflow_steps/6a3d0119-b7aa-55ff-947a-44f948680312",
-              "sourceStep": "/api/3/workflow_steps/c0ba6934-be1c-525e-a0a3-e69b115dbaf1",
+              "targetStep": "/api/3/workflow_steps/f8f1efde-759c-52d4-a7f5-b49f5a2db6c8",
+              "sourceStep": "/api/3/workflow_steps/ea90b02f-9638-5a05-9a63-f143417c7cf4",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "31885c3b-4169-5489-b7eb-1abbf96d0e3f"
+              "uuid": "42eff3c4-540a-50bf-877a-81dea199e2cd"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Get Incident -> Pick Device",
-              "targetStep": "/api/3/workflow_steps/1b538b5e-b5c5-5723-938e-2d07db83eb08",
-              "sourceStep": "/api/3/workflow_steps/6a3d0119-b7aa-55ff-947a-44f948680312",
+              "targetStep": "/api/3/workflow_steps/8bc94035-604c-530a-b2cb-e4f2707f3571",
+              "sourceStep": "/api/3/workflow_steps/f8f1efde-759c-52d4-a7f5-b49f5a2db6c8",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "b80393ae-647e-5017-808c-1952fb209cd2"
+              "uuid": "578cf2ec-f01f-51be-86b7-703dfb69d09f"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Pick Device -> Device Found",
-              "targetStep": "/api/3/workflow_steps/b26e8faa-b74d-55b5-84e0-a687733d5fb3",
-              "sourceStep": "/api/3/workflow_steps/1b538b5e-b5c5-5723-938e-2d07db83eb08",
+              "targetStep": "/api/3/workflow_steps/356d244e-ab9f-5b6f-abba-4cf3c4cf4f4b",
+              "sourceStep": "/api/3/workflow_steps/8bc94035-604c-530a-b2cb-e4f2707f3571",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "c1eb36fc-9bb5-5db2-a806-6be1ee1cb341"
+              "uuid": "5e113cd1-8a86-5052-9a86-67650928d65a"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Device Found -> Get Machine",
-              "targetStep": "/api/3/workflow_steps/97c33b7d-9b52-5b06-8c94-4840d7704e80",
-              "sourceStep": "/api/3/workflow_steps/b26e8faa-b74d-55b5-84e0-a687733d5fb3",
+              "targetStep": "/api/3/workflow_steps/cc75f7ee-54e8-5323-b2b5-8cb3227a18b7",
+              "sourceStep": "/api/3/workflow_steps/356d244e-ab9f-5b6f-abba-4cf3c4cf4f4b",
               "label": "Incident names a device",
               "isExecuted": false,
               "group": null,
-              "uuid": "504c684a-43ea-5e27-87dd-ccc646c001a0"
+              "uuid": "4553a731-9a8e-5c03-a31e-28c82282e7f6"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Device Found -> Close No Device",
-              "targetStep": "/api/3/workflow_steps/c54770e5-79fa-5296-878e-cc451bc01b15",
-              "sourceStep": "/api/3/workflow_steps/b26e8faa-b74d-55b5-84e0-a687733d5fb3",
+              "targetStep": "/api/3/workflow_steps/e71083dd-27cb-52ba-9550-30d566dfa26b",
+              "sourceStep": "/api/3/workflow_steps/356d244e-ab9f-5b6f-abba-4cf3c4cf4f4b",
               "label": "No device in the evidence",
               "isExecuted": false,
               "group": null,
-              "uuid": "f4632b84-e814-55a8-9233-96bf654d405c"
+              "uuid": "7f6a21c2-d8e4-5bf2-83a5-6cf61e334755"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Get Machine -> Onboarded",
-              "targetStep": "/api/3/workflow_steps/56cc1986-8d9a-54ab-afb1-7f7d8fbf2c0d",
-              "sourceStep": "/api/3/workflow_steps/97c33b7d-9b52-5b06-8c94-4840d7704e80",
+              "targetStep": "/api/3/workflow_steps/cf835c16-6aa3-51f7-8bbb-41b68a39e242",
+              "sourceStep": "/api/3/workflow_steps/cc75f7ee-54e8-5323-b2b5-8cb3227a18b7",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "02daa8e2-f7c9-5a27-a08a-407a8757b24b"
+              "uuid": "e65c852d-3a65-5914-b6fe-047447400023"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Onboarded -> Analyst Gate",
-              "targetStep": "/api/3/workflow_steps/24957930-7a5e-5d88-be00-ac237781e9da",
-              "sourceStep": "/api/3/workflow_steps/56cc1986-8d9a-54ab-afb1-7f7d8fbf2c0d",
+              "targetStep": "/api/3/workflow_steps/e39f8d79-1b47-5976-896b-fa8a846dfbdb",
+              "sourceStep": "/api/3/workflow_steps/cf835c16-6aa3-51f7-8bbb-41b68a39e242",
               "label": "Device is onboarded to Defender",
               "isExecuted": false,
               "group": null,
-              "uuid": "1eff4e89-0da4-55e5-9bc9-de3d1c74b749"
+              "uuid": "e1e6fdfe-c777-56ba-8546-675665b88090"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Onboarded -> Close Not Onboarded",
-              "targetStep": "/api/3/workflow_steps/4a877e0c-3359-501b-a37d-94a9015a2265",
-              "sourceStep": "/api/3/workflow_steps/56cc1986-8d9a-54ab-afb1-7f7d8fbf2c0d",
+              "targetStep": "/api/3/workflow_steps/127909f7-6391-5e42-b5e6-3409b8ffc089",
+              "sourceStep": "/api/3/workflow_steps/cf835c16-6aa3-51f7-8bbb-41b68a39e242",
               "label": "Not onboarded or record unreadable",
               "isExecuted": false,
               "group": null,
-              "uuid": "62b14e33-425b-50a8-81d1-b59bb84b68e1"
+              "uuid": "70e992e0-379b-549b-8841-586cc3a3fe10"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Analyst Gate -> Isolate Device",
-              "targetStep": "/api/3/workflow_steps/5fda21c0-e9fd-5769-8e70-03f2acf8c4e8",
-              "sourceStep": "/api/3/workflow_steps/24957930-7a5e-5d88-be00-ac237781e9da",
+              "targetStep": "/api/3/workflow_steps/6c35f5e5-512c-58a8-9353-615f21322c73",
+              "sourceStep": "/api/3/workflow_steps/e39f8d79-1b47-5976-896b-fa8a846dfbdb",
               "label": "isolate",
               "isExecuted": false,
               "group": null,
-              "uuid": "42f184ac-4be6-577c-9349-7212f1e6b5f8"
+              "uuid": "e784e8c8-8639-5d15-91b5-1b507829e204"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Analyst Gate -> Run AV Scan",
-              "targetStep": "/api/3/workflow_steps/629ed444-ef68-5bc0-a2be-3e4e6097ab72",
-              "sourceStep": "/api/3/workflow_steps/24957930-7a5e-5d88-be00-ac237781e9da",
+              "targetStep": "/api/3/workflow_steps/1659a0c4-9af1-5ea3-b47a-d89886842388",
+              "sourceStep": "/api/3/workflow_steps/e39f8d79-1b47-5976-896b-fa8a846dfbdb",
               "label": "av scan",
               "isExecuted": false,
               "group": null,
-              "uuid": "4a65f4af-01b5-56ca-8d2c-4b47a96d9a22"
+              "uuid": "87115585-c572-5827-9d83-878ac5364c3e"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Analyst Gate -> Collect Package",
-              "targetStep": "/api/3/workflow_steps/bda1d67d-2434-5591-9174-d3da4414dcd2",
-              "sourceStep": "/api/3/workflow_steps/24957930-7a5e-5d88-be00-ac237781e9da",
+              "targetStep": "/api/3/workflow_steps/e8a0548e-7983-5f95-a9a2-5dfe5467c882",
+              "sourceStep": "/api/3/workflow_steps/e39f8d79-1b47-5976-896b-fa8a846dfbdb",
               "label": "collect package",
               "isExecuted": false,
               "group": null,
-              "uuid": "9c605e4d-35a3-5772-8b6e-07c557d85fd7"
+              "uuid": "d6cde3a4-52e3-5d58-8499-9c72bf6d2c21"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Analyst Gate -> Record No Action",
-              "targetStep": "/api/3/workflow_steps/fa13401e-b92c-514d-a0fd-3bd2dba40dec",
-              "sourceStep": "/api/3/workflow_steps/24957930-7a5e-5d88-be00-ac237781e9da",
+              "targetStep": "/api/3/workflow_steps/77a316c8-c1ab-5f8c-9e78-15d28008ec45",
+              "sourceStep": "/api/3/workflow_steps/e39f8d79-1b47-5976-896b-fa8a846dfbdb",
               "label": "no action",
               "isExecuted": false,
               "group": null,
-              "uuid": "95adfbdc-83a7-59fe-ab78-4a810e4f0a3b"
+              "uuid": "fd5fe339-5468-5a6a-a8df-575d0f42e617"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Isolate Device -> Note Isolation",
-              "targetStep": "/api/3/workflow_steps/e053e05a-56dd-540f-9ade-aaa3a80b129c",
-              "sourceStep": "/api/3/workflow_steps/5fda21c0-e9fd-5769-8e70-03f2acf8c4e8",
+              "targetStep": "/api/3/workflow_steps/0a14c608-93fb-5971-8799-eb55665dd52c",
+              "sourceStep": "/api/3/workflow_steps/6c35f5e5-512c-58a8-9353-615f21322c73",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "2537b28a-5f50-5b71-a8a9-4c39fe77acb7"
+              "uuid": "9ca01501-f61d-504f-81fd-ac07d8de76cb"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Note Isolation -> Settle Action",
-              "targetStep": "/api/3/workflow_steps/31094bc4-d7aa-5e8e-a1d4-f24e987112b0",
-              "sourceStep": "/api/3/workflow_steps/e053e05a-56dd-540f-9ade-aaa3a80b129c",
+              "targetStep": "/api/3/workflow_steps/95185fbe-0aa1-51e5-9ce9-8898d194db87",
+              "sourceStep": "/api/3/workflow_steps/0a14c608-93fb-5971-8799-eb55665dd52c",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "226f4f7d-e42f-528d-a55f-206af63b0d50"
+              "uuid": "eb5dbb96-9c7a-588c-8f5c-88903b043fe9"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Run AV Scan -> Note AV Scan",
-              "targetStep": "/api/3/workflow_steps/dde208d0-8392-58bc-80fd-b2e401256d83",
-              "sourceStep": "/api/3/workflow_steps/629ed444-ef68-5bc0-a2be-3e4e6097ab72",
+              "targetStep": "/api/3/workflow_steps/3a101843-50a2-505c-b917-dc8705b309ee",
+              "sourceStep": "/api/3/workflow_steps/1659a0c4-9af1-5ea3-b47a-d89886842388",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "c325d5e4-cde1-5df6-8e1c-58083e508bb1"
+              "uuid": "524ff4f9-4b50-55e1-88b9-b75dd88a21e2"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Note AV Scan -> Settle Action",
-              "targetStep": "/api/3/workflow_steps/31094bc4-d7aa-5e8e-a1d4-f24e987112b0",
-              "sourceStep": "/api/3/workflow_steps/dde208d0-8392-58bc-80fd-b2e401256d83",
+              "targetStep": "/api/3/workflow_steps/95185fbe-0aa1-51e5-9ce9-8898d194db87",
+              "sourceStep": "/api/3/workflow_steps/3a101843-50a2-505c-b917-dc8705b309ee",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "4e2253a2-9671-5269-b6c8-3315c9262ed3"
+              "uuid": "46235990-69c9-5eb3-a8fa-f84df5dbd5c6"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Collect Package -> Note Package",
-              "targetStep": "/api/3/workflow_steps/3f21c3f4-d6bd-5ff3-ad08-a6181448f78a",
-              "sourceStep": "/api/3/workflow_steps/bda1d67d-2434-5591-9174-d3da4414dcd2",
+              "targetStep": "/api/3/workflow_steps/1d345c67-6b88-5799-bf02-f3cdeb3dcd1e",
+              "sourceStep": "/api/3/workflow_steps/e8a0548e-7983-5f95-a9a2-5dfe5467c882",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "7cc46a43-5370-5010-b313-cc78e567d5a2"
+              "uuid": "cbcc438c-4bcf-5017-badb-2e0c5945f481"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Note Package -> Settle Action",
-              "targetStep": "/api/3/workflow_steps/31094bc4-d7aa-5e8e-a1d4-f24e987112b0",
-              "sourceStep": "/api/3/workflow_steps/3f21c3f4-d6bd-5ff3-ad08-a6181448f78a",
+              "targetStep": "/api/3/workflow_steps/95185fbe-0aa1-51e5-9ce9-8898d194db87",
+              "sourceStep": "/api/3/workflow_steps/1d345c67-6b88-5799-bf02-f3cdeb3dcd1e",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "48a1365b-8750-5b6a-a524-3ed61f98160b"
+              "uuid": "264a24f7-26bb-5212-bab3-38e87af26e38"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Settle Action -> Poll Action",
-              "targetStep": "/api/3/workflow_steps/e5601b72-7a91-533d-833c-4383679229f4",
-              "sourceStep": "/api/3/workflow_steps/31094bc4-d7aa-5e8e-a1d4-f24e987112b0",
+              "targetStep": "/api/3/workflow_steps/ff903281-c24c-5b6b-ad26-30e25cd08d90",
+              "sourceStep": "/api/3/workflow_steps/95185fbe-0aa1-51e5-9ce9-8898d194db87",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "36098360-4fae-56c8-9729-1fe760edfe3a"
+              "uuid": "90f92fb2-1f32-5aa0-be05-4332a2e5633b"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Poll Action -> Action Result",
-              "targetStep": "/api/3/workflow_steps/c237ea3a-d369-5d57-80a0-983e3c8dfbac",
-              "sourceStep": "/api/3/workflow_steps/e5601b72-7a91-533d-833c-4383679229f4",
+              "targetStep": "/api/3/workflow_steps/a2be60c7-7067-5924-be85-b3f9a1de768a",
+              "sourceStep": "/api/3/workflow_steps/ff903281-c24c-5b6b-ad26-30e25cd08d90",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "f4406800-f0b3-5bb2-98b0-ed9d95395df5"
+              "uuid": "7ed54448-2894-5b02-99c6-c365a851ff7e"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Action Result -> Record Response",
-              "targetStep": "/api/3/workflow_steps/c6dadd34-f801-5385-95bb-b02787d510a6",
-              "sourceStep": "/api/3/workflow_steps/c237ea3a-d369-5d57-80a0-983e3c8dfbac",
+              "targetStep": "/api/3/workflow_steps/31306d0f-0c58-51c7-a4db-caf5ca73e9e6",
+              "sourceStep": "/api/3/workflow_steps/a2be60c7-7067-5924-be85-b3f9a1de768a",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "c26e4bac-2f89-583e-887c-70a12d4d1d93"
+              "uuid": "82acfd76-c680-5022-b3c7-da6ffd15c318"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Record Response -> Responded",
-              "targetStep": "/api/3/workflow_steps/33de5077-0307-5c68-906b-fd0ffbae1cfb",
-              "sourceStep": "/api/3/workflow_steps/c6dadd34-f801-5385-95bb-b02787d510a6",
+              "targetStep": "/api/3/workflow_steps/362abea7-8668-54dd-ab5d-ef29573d1d1c",
+              "sourceStep": "/api/3/workflow_steps/31306d0f-0c58-51c7-a4db-caf5ca73e9e6",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "e6425e07-cb3b-5ec2-9d74-da69cf41c46b"
+              "uuid": "588a654c-6976-52ee-894d-3bef84a912bb"
             },
             {
               "@type": "WorkflowRoute",
               "name": "Record No Action -> Close No Action",
-              "targetStep": "/api/3/workflow_steps/644165c9-552c-50f6-8ba8-5ba56977425c",
-              "sourceStep": "/api/3/workflow_steps/fa13401e-b92c-514d-a0fd-3bd2dba40dec",
+              "targetStep": "/api/3/workflow_steps/27f3daf2-5981-5425-ae79-37a2efc53737",
+              "sourceStep": "/api/3/workflow_steps/77a316c8-c1ab-5f8c-9e78-15d28008ec45",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "f96c8c0b-df3f-5337-858c-07a7680631ab"
+              "uuid": "43bd443a-0b13-5840-9ed6-3ba28d6f330e"
             }
           ],
           "groups": [
@@ -1628,7 +1628,7 @@
               "left": "540",
               "height": "94",
               "width": "440",
-              "uuid": "a6f00209-f21d-5073-aa5d-a5f209111927",
+              "uuid": "f96229db-55e5-5a8e-8ea4-60c8b7ec1695",
               "recordTags": []
             },
             {
@@ -1645,7 +1645,7 @@
               "left": "880",
               "height": "94",
               "width": "440",
-              "uuid": "d30a3a87-dd6d-5917-9bde-7658721f1a5c",
+              "uuid": "bb284d28-1b62-5088-b4fc-b55d8d5d1cc0",
               "recordTags": []
             },
             {
@@ -1662,7 +1662,7 @@
               "left": "1560",
               "height": "160",
               "width": "440",
-              "uuid": "8cf041bc-8f06-5b51-b99b-4bbf8b478146",
+              "uuid": "8e28d088-820e-5422-8860-83ef41f14373",
               "recordTags": []
             },
             {
@@ -1679,7 +1679,7 @@
               "left": "1560",
               "height": "116",
               "width": "440",
-              "uuid": "46d8b1a2-37ba-54f2-ae5b-80cf61321702",
+              "uuid": "40054073-e8f5-5604-bbbc-3dcd5764d4b2",
               "recordTags": []
             },
             {
@@ -1696,7 +1696,7 @@
               "left": "540",
               "height": "138",
               "width": "440",
-              "uuid": "dc5a6993-ad12-5ab9-bc52-e28216286614",
+              "uuid": "70ee5b5c-9cb7-542f-baf1-b112bdacced1",
               "recordTags": []
             },
             {
@@ -1713,7 +1713,7 @@
               "left": "540",
               "height": "94",
               "width": "440",
-              "uuid": "47389fc8-7fce-5ec2-9fa6-69ff4ce1404a",
+              "uuid": "474643bd-fd6f-5285-89de-7ddb8b5db503",
               "recordTags": []
             },
             {
@@ -1730,7 +1730,7 @@
               "left": "540",
               "height": "138",
               "width": "440",
-              "uuid": "896a61f4-46d2-54d8-8c3b-d5177ae5aead",
+              "uuid": "5b6cf7c4-7455-537f-b83a-c03735a79840",
               "recordTags": []
             },
             {
@@ -1747,7 +1747,7 @@
               "left": "540",
               "height": "116",
               "width": "440",
-              "uuid": "16ae927b-659e-593b-8df9-0f14acfed783",
+              "uuid": "e9f36a4b-8b2b-542d-befb-49f994289ac0",
               "recordTags": []
             },
             {
@@ -1764,7 +1764,7 @@
               "left": "540",
               "height": "138",
               "width": "440",
-              "uuid": "aa3385e7-7c90-57c6-aaaf-52e594d30321",
+              "uuid": "c9753e00-6194-5f2b-be87-05f4eb024552",
               "recordTags": []
             },
             {
@@ -1781,14 +1781,14 @@
               "left": "1560",
               "height": "116",
               "width": "440",
-              "uuid": "37eae6df-0ba1-5117-9ea7-63747f0b2461",
+              "uuid": "2061d9f8-f756-5ef4-a502-4825f7f537d5",
               "recordTags": []
             }
           ],
           "priority": "/api/3/picklists/9e8d41e4-8ada-4a2c-bd02-07f62c6d0a00",
           "playbookOrigin": null,
           "isEditable": true,
-          "uuid": "32116201-5719-5d5e-9102-0cbf93eec8c8",
+          "uuid": "ffd4259d-902e-58e7-999d-458d562ca975",
           "owners": [],
           "isPrivate": false
         }

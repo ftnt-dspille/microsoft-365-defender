@@ -1,4 +1,4 @@
-"""Typed input and output models for the microsoft-365-defender connector (2.0.0).
+"""Typed input and output models for the microsoft-365-defender-v2 connector (2.0.0).
 
 ``OPERATION_MODELS`` maps every registered operation to ``(input, output)``, the
 tuple form ``fsr_playbooks.connectors.contract.load_operation_models`` accepts.

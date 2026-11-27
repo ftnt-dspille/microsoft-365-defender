@@ -12,7 +12,7 @@ from mocks import ERROR_FIXTURES, MOCK_FIXTURES, load_mock
 from tools import sdk_stubs
 
 REPO = Path(__file__).resolve().parents[1]
-CONNECTOR = "microsoft-365-defender"
+CONNECTOR = "microsoft-365-defender-v2"
 
 
 def _info_ops() -> set[str]:

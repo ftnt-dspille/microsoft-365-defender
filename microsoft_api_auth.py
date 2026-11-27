@@ -12,7 +12,7 @@ from connectors.core.utils import update_connnector_config
 
 from .constant import LOGIN_HOST
 
-logger = get_logger('microsoft-365-defender')
+logger = get_logger('microsoft-365-defender-v2')
 
 CONFIG_SUPPORTS_TOKEN = True
 REFRESH_TOKEN_FLAG = False

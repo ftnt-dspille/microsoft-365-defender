@@ -8,7 +8,7 @@ import yaml
 from fsr_playbooks.connectors.contract import check_mock_results, load_operation_models
 
 REPO = Path(__file__).resolve().parents[1]
-CONNECTOR = "microsoft-365-defender"
+CONNECTOR = "microsoft-365-defender-v2"
 
 
 def _doc():

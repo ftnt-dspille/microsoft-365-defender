@@ -1,5 +1,10 @@
 # Release notes
 
+## 3.0.0
+
+- Renamed the connector to `microsoft-365-defender-v2` (label "Microsoft 365 Defender v2"). It was `microsoft-365-defender`. Install `microsoft-365-defender-v2` alongside `microsoft-365-defender`: this is a separate connector, not an upgrade in place, and `microsoft-365-defender` and its configurations are left as they are.
+- Sample playbooks moved to the collection "rosoft 365 Defender v2 - 3.0.0", so they do not overwrite the `microsoft-365-defender` playbooks.
+
 ## 2.0.2
 
 - Fixed: Submit Indicator with action Audit was refused ("GenerateAlert has to be turned on for Audit action"). The operation now sends Generate Alert, on by default.

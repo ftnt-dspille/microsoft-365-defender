@@ -26,7 +26,9 @@ sys.path.insert(0, str(REPO))
 from typed.microsoft_365_defender import OPERATION_MODELS  # noqa: E402
 
 INFO = REPO / "info.json"
-VERSION = "2.0.2"
+VERSION = "3.0.0"
+NAME = "microsoft-365-defender-v2"
+LABEL = "Microsoft 365 Defender v2"
 
 #: op -> (title, description, category)
 OPS: dict[str, tuple[str, str, str]] = {
@@ -137,6 +139,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="fail if info.json is stale")
     args = parser.parse_args(argv)
     info = json.loads(INFO.read_text())
+    info["name"] = NAME
+    info["label"] = LABEL
     info["version"] = VERSION
     info["operations"] = build_operations()
     rendered = json.dumps(info, indent=2, ensure_ascii=False) + "\n"

@@ -21,7 +21,7 @@ from .constant import (
 from .http_layer import call
 from .machine_ops import MACHINE_OPERATIONS, parse
 
-logger = get_logger('microsoft-365-defender')
+logger = get_logger('microsoft-365-defender-v2')
 
 MAX_PAGES = 500
 _FRACTION = re.compile(r'\.\d+Z$')

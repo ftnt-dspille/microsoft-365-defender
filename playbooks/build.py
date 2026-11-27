@@ -36,7 +36,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 YAML_IN = HERE / "playbooks.yaml"
 JSON_OUT = HERE / "playbooks.json"
 
-CONNECTOR = "microsoft-365-defender"
+CONNECTOR = "microsoft-365-defender-v2"
 
 
 def _freeze_timestamps(doc):

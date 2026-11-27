@@ -7,7 +7,7 @@
 from connectors.core.connector import Connector, get_logger, ConnectorError
 from .operations import operations, _check_health
 
-logger = get_logger('microsoft-365-defender')
+logger = get_logger('microsoft-365-defender-v2')
 
 
 class MicrosoftDefender(Connector):

@@ -1,4 +1,4 @@
-"""Live-capture Microsoft 365 Defender fixtures for microsoft-365-defender (2.0.0).
+"""Live-capture Microsoft 365 Defender fixtures for microsoft-365-defender-v2 (2.0.0).
 
 Runs the connector's real operation code (loaded by path through
 ``tools/sdk_stubs.py``) against the tenant and writes:
@@ -412,7 +412,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     sdk_stubs.install()
     ops = _Ops(sdk_stubs.module("operations"))
-    connector_info = {"connector_name": "microsoft-365-defender", "connector_version": "2.0.2",
+    connector_info = {"connector_name": "microsoft-365-defender-v2", "connector_version": "3.0.0",
                       "config_id": "capture"}
     results: dict[str, Any] = {}
     action_ids: set[str] = set()

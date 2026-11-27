@@ -1,4 +1,4 @@
-# Sample playbooks for the microsoft-365-defender connector (v1.3.0): the
+# Sample playbooks for the microsoft-365-defender-v2 connector (v1.3.0): the
 # flagship triage playbook and the endpoint response playbook. The YAML is the
 # source of truth, compiled by build.py, with a mock_result on every step that
 # would otherwise need the connector configured.
@@ -16,13 +16,13 @@
 # block unchanged.
 #
 # Requires alongside this connector on the appliance:
-#   - microsoft-graph_dev in its default config - the response actions
+#   - microsoft-graph-v2 in its default config - the response actions
 #     (block_new_ips, revoke_user_sessions) and the reject-branch comment run
 #     through it, because Conditional Access named locations and
 #     revokeSignInSessions live on Graph, not on api.security.microsoft.com.
 #   - for the mock run: neither connector needs to be configured.
 
-collection: Sample - Microsoft 365 Defender - 1.3.0
+collection: Sample - Microsoft 365 Defender v2 - 3.0.0
 description: >-
   Sample playbooks for the "Microsoft 365 Defender" connector. If you are
   planning to use the sample playbooks in your environment, ensure that you
@@ -30,7 +30,7 @@ description: >-
   sample playbook collection gets deleted during connector upgrade and delete.
 visible: true
 tags:
-  - microsoft-365-defender
+  - microsoft-365-defender-v2
   - Microsoft
   - security
 
@@ -76,7 +76,7 @@ playbooks:
       revoked, named_location.
 
       Live prerequisites: the Defender connector configured against a tenant
-      with the M365 Defender plane licensed, the microsoft-graph_dev connector
+      with the M365 Defender plane licensed, the microsoft-graph-v2 connector
       configured (User.RevokeSessions.All, Policy.Read.All, SecurityAlert.Read.
       .. for the comment), and an existing IP named location for the block.
       The advanced_hunting query is read-only KQL over DeviceNetworkEvents.
@@ -109,7 +109,7 @@ playbooks:
           params are left off on purpose: they must carry fractional seconds or
           the connector refuses the run before any HTTP call, and a triage
           sweep wants every open incident, not a time slice.
-        connector: microsoft-365-defender
+        connector: microsoft-365-defender-v2
         operation: list_incidents
         config: ''
         params:
@@ -265,7 +265,7 @@ playbooks:
       - name: Get Incident
         type: connector
         next: Extract Context
-        connector: microsoft-365-defender
+        connector: microsoft-365-defender-v2
         operation: get_incident
         config: ''
         params:
@@ -366,7 +366,7 @@ playbooks:
           the last 24h - the "what did these machines actually do" slice a
           responder wants before approving containment. The device list is
           injected as a KQL dynamic() array built from the incident evidence.
-        connector: microsoft-365-defender
+        connector: microsoft-365-defender-v2
         operation: advanced_hunting
         config: ''
         ignore_errors: true
@@ -508,7 +508,7 @@ playbooks:
           SOAR alert so the Defender incident points back at the case record.
           Values are the connector's own display keys ('In Progress' maps to
           the API's InProgress on the wire).
-        connector: microsoft-365-defender
+        connector: microsoft-365-defender-v2
         operation: update_incident
         config: ''
         params:
@@ -548,7 +548,7 @@ playbooks:
           ranges are preserved). The named location must exist - create it once
           per tenant and pass its id; block_new_ips refuses trusted locations
           and non-IP locations by design.
-        connector: microsoft-graph_dev
+        connector: microsoft-graph-v2
         operation: block_new_ips
         config: ''
         params:
@@ -590,7 +590,7 @@ playbooks:
           revokeSignInSessions kills every token issued so far for the
           compromised account - the user re-authenticates, an attacker holding
           a stolen session cookie is out.
-        connector: microsoft-graph_dev
+        connector: microsoft-graph-v2
         operation: revoke_user_sessions
         config: ''
         params:
@@ -613,7 +613,7 @@ playbooks:
           alertIds, so the caller passes the Graph-side alert to annotate
           (graph_alert_id); on a live tenant that id comes from the matching
           alert in the Graph security API.
-        connector: microsoft-graph_dev
+        connector: microsoft-graph-v2
         operation: add_comment_on_security_alert
         config: ''
         params:
@@ -709,7 +709,7 @@ playbooks:
       not_onboarded or no_device), incident_id, device_name, action_name,
       action_id, final_status.
 
-      Live prerequisites: the microsoft-365-defender connector (1.3.0 or
+      Live prerequisites: the microsoft-365-defender-v2 connector (1.3.0 or
       later) configured with Application permission auth, and the Machine.*
       application roles granted (Read.All, Isolate, Scan, CollectForensics,
       RestrictExecution). The Defender for Endpoint plane must be licensed and
@@ -738,7 +738,7 @@ playbooks:
         comment: >-
           The full incident, alerts expanded, is what carries the device
           evidence. get_incident is read-only.
-        connector: microsoft-365-defender
+        connector: microsoft-365-defender-v2
         operation: get_incident
         config: ''
         params:
@@ -856,7 +856,7 @@ playbooks:
         comment: >-
           Reads the machine record by its id. The onboarding state and the
           health are shown to the analyst at the gate.
-        connector: microsoft-365-defender
+        connector: microsoft-365-defender-v2
         operation: get_machine
         config: ''
         params:
@@ -1029,7 +1029,7 @@ playbooks:
           own cloud channel, which is what lets the release action reach it.
           Selective isolation would keep Microsoft productivity endpoints
           reachable; the analyst gate uses Full.
-        connector: microsoft-365-defender
+        connector: microsoft-365-defender-v2
         operation: isolate_machine
         config: ''
         params:
@@ -1077,7 +1077,7 @@ playbooks:
           Quick scan: the usual malware locations, minutes rather than the
           hours a Full scan takes. The analyst chose a scan, not isolation, so
           the device stays on the network.
-        connector: microsoft-365-defender
+        connector: microsoft-365-defender-v2
         operation: run_av_scan
         config: ''
         params:
@@ -1125,7 +1125,7 @@ playbooks:
           Asks the device for its investigation package. The package is
           collected by the sensor and stored in Defender; the playbook records
           that it was requested and that it completed, not the package itself.
-        connector: microsoft-365-defender
+        connector: microsoft-365-defender-v2
         operation: collect_investigation_package
         config: ''
         params:
@@ -1182,7 +1182,7 @@ playbooks:
         comment: >-
           get_machine_action, retried until the status is terminal. Pending
           and InProgress keep it looping.
-        connector: microsoft-365-defender
+        connector: microsoft-365-defender-v2
         operation: get_machine_action
         config: ''
         params:
@@ -1232,7 +1232,7 @@ playbooks:
           portal), an In Progress status and a comment naming the machine
           action. The comment does not echo back on read in the tenant,
           so the tag is the durable record.
-        connector: microsoft-365-defender
+        connector: microsoft-365-defender-v2
         operation: update_incident
         config: ''
         params:
@@ -1338,7 +1338,7 @@ playbooks:
         comment: >-
           No containment was chosen. The decision still goes on the incident,
           so the record shows the device was looked at and left alone.
-        connector: microsoft-365-defender
+        connector: microsoft-365-defender-v2
         operation: update_incident
         config: ''
         params:

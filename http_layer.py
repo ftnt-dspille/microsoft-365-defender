@@ -42,7 +42,7 @@ from .constant import (
 )
 from .microsoft_api_auth import MicrosoftAuth
 
-logger = get_logger('microsoft-365-defender')
+logger = get_logger('microsoft-365-defender-v2')
 
 REQUEST_TIMEOUT = 120
 _TOKENS = {}
