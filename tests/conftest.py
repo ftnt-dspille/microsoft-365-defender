@@ -44,7 +44,7 @@ def config():
 
 @pytest.fixture
 def connector_info():
-    return {"connector_name": "microsoft-365-defender", "connector_version": "2.0.1", "config_id": "cfg-test"}
+    return {"connector_name": "microsoft-365-defender", "connector_version": "2.0.2", "config_id": "cfg-test"}
 
 
 @pytest.fixture

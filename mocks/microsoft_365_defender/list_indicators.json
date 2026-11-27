@@ -2,12 +2,37 @@
   "@odata.context": "https://api.security.microsoft.com/api/$metadata#Indicators",
   "value": [
     {
-      "id": "1",
-      "indicatorValue": "192.0.2.1",
+      "id": "2",
+      "indicatorValue": "192.0.2.10",
       "indicatorType": "IpAddress",
       "action": "Audit",
-      "title": "Sample",
-      "severity": "Medium"
+      "createdBy": "00000000-0000-0000-0000-000000000001",
+      "severity": "Medium",
+      "category": 1,
+      "application": null,
+      "educateUrl": null,
+      "bypassDurationHours": null,
+      "title": "Documentation-range test indicator",
+      "description": "Sanitised capture. Deleted in the same run.",
+      "recommendedActions": null,
+      "creationTimeDateTimeUtc": "2026-01-15T21:28:26.4586862Z",
+      "expirationTime": null,
+      "lastUpdateTime": "2026-01-15T21:28:26.4586862Z",
+      "lastUpdatedBy": null,
+      "rbacGroupNames": [],
+      "rbacGroupIds": [],
+      "notificationId": null,
+      "notificationBody": null,
+      "version": null,
+      "mitreTechniques": [],
+      "historicalDetection": false,
+      "lookBackPeriod": null,
+      "generateAlert": true,
+      "additionalInfo": null,
+      "createdByDisplayName": "soc-analyst",
+      "externalId": null,
+      "createdBySource": "PublicApi",
+      "certificateInfo": null
     }
   ]
 }

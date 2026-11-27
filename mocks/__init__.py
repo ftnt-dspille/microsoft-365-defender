@@ -51,13 +51,9 @@ MOCK_FIXTURES: dict[str, str] = {
 
 #: Success fixtures that are not live captures, and why.
 SYNTHETIC_OPS: dict[str, str] = {
-    "cancel_machine_action": 'not captured live: the pending collect finished before the cancel landed (the 400 is in errors/)',
-    "stop_and_quarantine_file": 'not captured live: quarantining a file on the lab device needs approval and its reversal is guest-side work',
-    "update_alert": 'not captured live: the PATCH needs Alert.ReadWrite.All, which the app lacks (the live 403 is in errors/)',
-    "submit_indicator": 'not captured live: the app has no Ti.ReadWrite.All role (the live 403 is in errors/)',
-    "list_indicators": 'not captured live: the app has no Ti.Read.All role (the live 403 is in errors/)',
-    "get_file_related_machines": 'not captured live: the tenant lacks a full MDE licence (the live 403 is in errors/)',
-    "delete_indicator": 'not captured live: depends on an indicator, which needs the Ti roles',
+    "cancel_machine_action": 'not kept live: a cancel is a race with the action it cancels; it was cancelled live once (Cancelled), and the finished-action 400 is in errors/',
+    "stop_and_quarantine_file": 'not captured live: Defender answered 500 while the tenant ran Defender for Business (the live error is in errors/); re-capture once MDE Plan 2 applies',
+    "get_file_related_machines": 'not captured live: the tenant lacks a full MDE licence (the live 403 is in errors/); re-capture once MDE Plan 2 applies',
 }
 
 #: Graph and Defender error envelopes, keyed by fixture name.

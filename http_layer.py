@@ -1,3 +1,7 @@
+import base64
+import binascii
+import json
+import re
 """ Copyright start
   Copyright (C) 2008 - 2024 Fortinet Inc.
   All rights reserved.
@@ -84,8 +88,32 @@ def _error_message(response):
         code = error.get('code') or ''
     except ValueError:
         message, code = response.text or response.reason, ''
+    message = _decode_wrapped_error(message)
     return 'Microsoft Defender Error | Status={0} | Code={1} | Message={2}'.format(
         response.status_code, code or 'Unknown', message)
+
+
+_B64_TAIL = re.compile(r'(eyJ[A-Za-z0-9+/=_-]{16,})\s*$')
+
+
+def _decode_wrapped_error(message):
+    """Some Defender services answer with an upstream error body base64-encoded at the end of
+    the message (``...Upsert/S2S: eyJlcnJvciI6...``). Decode it so the reason is readable."""
+    m = _B64_TAIL.search(message or '')
+    if not m:
+        return message
+    blob = m.group(1)
+    try:
+        inner = json.loads(base64.b64decode(blob + '=' * (-len(blob) % 4), altchars=b'-_'
+                                            if ('-' in blob or '_' in blob) else None))
+    except (ValueError, binascii.Error):
+        return message
+    err = inner.get('error', inner) if isinstance(inner, dict) else {}
+    detail = err.get('message') if isinstance(err, dict) else None
+    if not detail:
+        return message
+    code = err.get('code')
+    return '{0}{1}{2}'.format(message[:m.start()].rstrip(' :'), ': ', '{0} ({1})'.format(detail, code) if code else detail)
 
 
 def call(method, base, path, config, connector_info, scope=MTP_SCOPE, params=None, body=None, absolute=False):

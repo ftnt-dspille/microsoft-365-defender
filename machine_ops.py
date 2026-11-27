@@ -175,6 +175,7 @@ def submit_indicator(config, params, connector_info):
         'severity': inp.severity,
         'expirationTime': inp.expirationTime,
         'recommendedActions': inp.recommendedActions,
+        'generateAlert': inp.generateAlert,
     })
     return _wd('POST', INDICATOR, config, connector_info, body=body)
 

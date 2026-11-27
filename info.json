@@ -1,7 +1,7 @@
 {
   "name": "microsoft-365-defender",
   "label": "Microsoft 365 Defender",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Microsoft 365 Defender For Endpoints is a unified platform for preventative protection, post-breach detection, automated investigation, and response. This connector facilitates the automated operations related to files, machines, IP, Domain, actor etc.",
   "publisher": "Fortinet",
   "cs_approved": true,
@@ -1001,6 +1001,16 @@
           "value": null,
           "tooltip": "recommendedActions",
           "type": "text"
+        },
+        {
+          "title": "Generate Alert",
+          "name": "generateAlert",
+          "required": false,
+          "visible": true,
+          "editable": true,
+          "value": null,
+          "tooltip": "generateAlert",
+          "type": "checkbox"
         }
       ],
       "open": false

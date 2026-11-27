@@ -1,5 +1,11 @@
 # Release notes
 
+## 2.0.2
+
+- Fixed: Submit Indicator with action Audit was refused ("GenerateAlert has to be turned on for Audit action"). The operation now sends Generate Alert, on by default.
+- Fixed: some Defender services return the upstream error base64-encoded at the end of the message; errors now show the decoded reason.
+- Indicator submit, list and delete and Update Alert are now backed by live captures.
+
 ## 2.0.1
 
 - Fixed: numeric ids (FortiSOAR renders "1" as the integer 1) were rejected with "Input should be a valid string". Id inputs now accept numbers. Found in a live playbook run.

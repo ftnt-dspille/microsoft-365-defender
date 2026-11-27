@@ -26,7 +26,7 @@ sys.path.insert(0, str(REPO))
 from typed.microsoft_365_defender import OPERATION_MODELS  # noqa: E402
 
 INFO = REPO / "info.json"
-VERSION = "2.0.1"
+VERSION = "2.0.2"
 
 #: op -> (title, description, category)
 OPS: dict[str, tuple[str, str, str]] = {
@@ -102,7 +102,7 @@ def _parameter(name: str, field: Any) -> dict[str, Any]:
 _TITLES = {
     "id": "ID", "Query": "Query", "sha1": "SHA-1", "indicatorValue": "Indicator Value",
     "indicatorType": "Indicator Type", "isolation_type": "Isolation Type", "scan_type": "Scan Type",
-    "expirationTime": "Expiration Time", "recommendedActions": "Recommended Actions",
+    "expirationTime": "Expiration Time", "recommendedActions": "Recommended Actions", "generateAlert": "Generate Alert",
     "expand_evidence": "Expand Evidence", "get_all_records": "Get All Records", "lastUpdateTime": "Last Update Time",
     "createdTime": "Created Time", "assignedTo": "Assigned To", "comment": "Comment", "tags": "Tags",
     "incidentID": "Incident ID", "alertID": "Alert ID", "assignedTo": "Assigned To",

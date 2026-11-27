@@ -338,6 +338,9 @@ class SubmitIndicatorIn(_In):
     severity: Optional[IndicatorSeverity] = "Medium"
     expirationTime: Optional[Timestamp] = None
     recommendedActions: Optional[str] = Field(None, max_length=2000)
+    # Defender refuses an Audit indicator without it ("GenerateAlert has to be
+    # turned on for Audit action"), so it defaults on.
+    generateAlert: Optional[bool] = True
 
 
 class ListIndicatorsIn(_In):

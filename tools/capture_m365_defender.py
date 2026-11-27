@@ -17,16 +17,19 @@ tenant. Every reversible action is reversed in a ``finally`` block:
 - isolate (Selective) -> release from isolation
 - restrict app execution -> remove the restriction
 
-Not captured live (the synthetic fixture says why): stop and quarantine a file
-(its reversal needs guest-side work), and indicator success shapes (the app has
-no Ti.* roles, so the tenant returns 403).
+``--only synthetic`` captures the ops that had no live success fixture: indicator
+submit/list/delete (a documentation-range IP, deleted in the same run), one
+alert's status change (restored afterwards), file related machines, a cancelled
+full scan, and stop-and-quarantine of the EICAR test file on the lab device.
 
 Usage (repo root; credentials injected by envrun, never printed)::
 
     envrun <path>/.env.m365 -- .venv/bin/python tools/capture_m365_defender.py
+    envrun <path>/.env.m365 -- .venv/bin/python tools/capture_m365_defender.py --only synthetic
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import re
@@ -288,6 +291,83 @@ def run_machine_actions(ops, connector_info, machine: dict[str, Any], results: d
         results["unrestrict_app_execution"] = wait_for_action(ops, connector_info, lift["id"])
 
 
+INDICATOR_IP = "192.0.2.44"  # RFC 5737 documentation range; submitted, then deleted in the same run
+
+
+def run_indicators(ops, connector_info, results: dict[str, Any]) -> None:
+    """Submit a documentation-range IP indicator (Audit), list, then delete it in ``finally``."""
+    submitted = ops.submit_indicator(config(), {
+        "indicatorValue": INDICATOR_IP, "indicatorType": "IpAddress", "action": "Audit",
+        "title": "Documentation-range test indicator",
+        "description": "Sanitised capture. Deleted in the same run."}, connector_info)
+    results["submit_indicator"] = submitted
+    try:
+        attempt(results, "list_indicators", lambda: ops.list_indicators(config(), {}, connector_info))
+    finally:
+        results["delete_indicator"] = ops.delete_indicator(config(), {"id": submitted["id"]}, connector_info)
+
+
+def run_alert_status(ops, connector_info, results: dict[str, Any]) -> None:
+    """Move one lab alert to a different status, keep that PATCH as the fixture, restore the prior status."""
+    alerts = ops.list_alerts(config(), {"top": 5}, connector_info)
+    alert = next(a for a in alerts["value"] if a.get("status") in ALERT_STATUS_BACK)
+    prior = alert["status"]
+    target = "New" if prior == "InProgress" else "InProgress"
+    try:
+        results["update_alert"] = ops.update_alert(config(), {"id": alert["id"], "status": target}, connector_info)
+    finally:
+        restored = ops.update_alert(config(), {"id": alert["id"], "status": prior}, connector_info)
+        print("alert status restored to {0}: {1}".format(prior, restored.get("status")), flush=True)
+
+
+def run_file_related_machines(ops, connector_info, results: dict[str, Any]) -> None:
+    attempt(results, "get_file_related_machines",
+            lambda: ops.get_file_related_machines(config(), {"sha1": EICAR_SHA1}, connector_info))
+
+
+def run_device_synthetic(ops, connector_info, results: dict[str, Any], machine: dict[str, Any],
+                         action_ids: set[str], errors: dict[str, str]) -> None:
+    """Cancel a pending full scan, and stop-and-quarantine the EICAR test file on the lab device.
+
+    The cancel is the reversal of the scan. Quarantine of the EICAR file is the only file action run.
+    """
+    machine_id = machine["id"]
+    scan = ops.run_av_scan(config(), {"id": machine_id, "scan_type": "Full"}, connector_info)
+    action_ids.add(scan["id"])
+    try:
+        results["cancel_machine_action"] = ops.cancel_machine_action(config(), {"id": scan["id"]}, connector_info)
+    except sdk_stubs.ConnectorError as err:
+        # Cancel refused (the scan finished first): the 400 body is kept as the error fixture.
+        results["_cancel_error"] = str(err)
+        print("cancel refused: captured", flush=True)
+    finally:
+        final = wait_for_action(ops, connector_info, scan["id"], timeout=600)
+        print("scan {0} final {1}".format(scan["id"], final.get("status")), flush=True)
+
+    try:
+        quarantine = ops.stop_and_quarantine_file(config(), {"id": machine_id, "sha1": EICAR_SHA1}, connector_info)
+    except sdk_stubs.ConnectorError as err:
+        # Refused live (seen: 500 while the tenant is still on Defender for Business):
+        # keep the refusal as an error fixture rather than losing the other captures.
+        results["_err_stop_and_quarantine_file"] = str(err)
+        print("live refusal on stop_and_quarantine_file: captured", flush=True)
+        return
+    action_ids.add(quarantine["id"])
+    results["stop_and_quarantine_file"] = quarantine
+    final = wait_for_action(ops, connector_info, quarantine["id"], timeout=900)
+    print("quarantine {0} final {1} hresult {2}".format(quarantine["id"], final.get("status"),
+                                                       final.get("errorHResult")), flush=True)
+
+
+def run_synthetic(ops, connector_info, results: dict[str, Any], machine: dict[str, Any],
+                  action_ids: set[str], errors: dict[str, str]) -> None:
+    """The seven ops with no live success fixture yet (see mocks/__init__.py SYNTHETIC_OPS)."""
+    run_indicators(ops, connector_info, results)
+    run_alert_status(ops, connector_info, results)
+    run_file_related_machines(ops, connector_info, results)
+    run_device_synthetic(ops, connector_info, results, machine, action_ids, errors)
+
+
 def run_errors(ops, connector_info, errors: dict[str, str]) -> None:
     cases = {
         "defender-404-machine-not-found": lambda: ops.get_machine(config(), {"id": ZERO_MACHINE}, connector_info),
@@ -325,17 +405,25 @@ class _Ops:
         raise AttributeError(name)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--only", choices=["all", "synthetic"], default="all",
+                        help="synthetic: only the ops without a live success fixture, and no error cases")
+    args = parser.parse_args(argv)
     sdk_stubs.install()
     ops = _Ops(sdk_stubs.module("operations"))
-    connector_info = {"connector_name": "microsoft-365-defender", "connector_version": "2.0.0",
+    connector_info = {"connector_name": "microsoft-365-defender", "connector_version": "2.0.2",
                       "config_id": "capture"}
     results: dict[str, Any] = {}
     action_ids: set[str] = set()
-    state = run_reads(ops, connector_info, results)
-    machine = state["machine"]
-    run_machine_actions(ops, connector_info, machine, results, action_ids)
     errors: dict[str, str] = {}
+    if args.only == "synthetic":
+        machine = lab_machine(ops, connector_info)
+        run_synthetic(ops, connector_info, results, machine, action_ids, errors)
+    else:
+        state = run_reads(ops, connector_info, results)
+        machine = state["machine"]
+        run_machine_actions(ops, connector_info, machine, results, action_ids)
     machine_ids = {machine["id"]}
     host_names = {machine.get("computerDnsName") or "\x00"} - {"\x00"}
     for op, raw in results.items():
@@ -350,7 +438,8 @@ def main() -> int:
         errors["defender-live-" + key[len("_err_"):].replace("_", "-")] = results.pop(key)
     if "_cancel_error" in results:
         errors["defender-400-cancel-finished"] = results.pop("_cancel_error")
-    run_errors(ops, connector_info, errors)
+    if args.only == "all":
+        run_errors(ops, connector_info, errors)
 
     statuses_by_key = {}
     statuses = {
