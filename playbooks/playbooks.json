@@ -38,7 +38,7 @@
             "graph_alert_id"
           ],
           "synchronous": false,
-          "lastModifyDate": 1795783881,
+          "lastModifyDate": 1795810523,
           "collection": "/api/3/workflow_collections/18512c30-03a6-5c46-ad85-4959038276ff",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/be387a2f-568f-534d-8959-3c9c017ece21",
@@ -179,9 +179,9 @@
               "name": "Extract Context",
               "description": null,
               "arguments": {
-                "device_list_json": "{{ (vars.steps.Get_Incident.data.alerts | default([], true)) | map(attribute='entities') | map('default', [], true) | sum(start=[]) | selectattr('entityType', 'equalto', 'Device') | map(attribute='deviceName') | unique | list | tojson }}",
-                "compromised_user": "{{ ((vars.steps.Get_Incident.data.alerts | default([], true)) | map(attribute='entities') | map('default', [], true) | sum(start=[]) | selectattr('entityType', 'equalto', 'User') | map(attribute='userPrincipalName') | unique | list | first) | default('unknown@contoso.example', true) }}",
-                "device_count": "{{ ((vars.steps.Get_Incident.data.alerts | default([], true)) | map(attribute='entities') | map('default', [], true) | sum(start=[]) | selectattr('entityType', 'equalto', 'Device') | map(attribute='deviceName') | unique | list) | length }}"
+                "device_list_json": "{{ (((vars.steps.Get_Incident.data.alerts | default([], true)) | map(attribute='devices') | map('default', [], true) | sum(start=[]) | map(attribute='deviceDnsName') | list) + ((vars.steps.Get_Incident.data.alerts | default([], true)) | map(attribute='entities') | map('default', [], true) | sum(start=[]) | selectattr('entityType', 'equalto', 'Device') | map(attribute='deviceName') | list)) | select | unique | list | tojson }}",
+                "compromised_user": "{{ ((vars.steps.Get_Incident.data.alerts | default([], true)) | map(attribute='entities') | map('default', [], true) | sum(start=[]) | selectattr('entityType', 'equalto', 'User') | map(attribute='userPrincipalName') | select | unique | list | first) | default('', true) }}",
+                "device_count": "{{ ((((vars.steps.Get_Incident.data.alerts | default([], true)) | map(attribute='devices') | map('default', [], true) | sum(start=[]) | map(attribute='deviceDnsName') | list) + ((vars.steps.Get_Incident.data.alerts | default([], true)) | map(attribute='entities') | map('default', [], true) | sum(start=[]) | selectattr('entityType', 'equalto', 'Device') | map(attribute='deviceName') | list)) | select | unique | list) | length }}"
               },
               "status": null,
               "top": "900",
@@ -223,7 +223,7 @@
               "arguments": {
                 "operation": "Replace",
                 "step_variables": [],
-                "mock_result": "{\n  \"data\": {\n    \"@id\": \"/api/3/alerts/00000000-0000-0000-0000-0000000000a1\",\n    \"id\": 101,\n    \"name\": \"M365 Defender incident 9\",\n    \"severity\": \"High\",\n    \"type\": \"Ransomware\",\n    \"description\": \"Triage of Microsoft 365 Defender incident 9 (High).\"\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"create\"\n}",
+                "mock_result": "{\n  \"@id\": \"/api/3/alerts/00000000-0000-0000-0000-0000000000a1\",\n  \"id\": 101,\n  \"name\": \"M365 Defender incident 9\",\n  \"severity\": \"High\",\n  \"type\": \"Ransomware\",\n  \"description\": \"Triage of Microsoft 365 Defender incident 9 (High).\"\n}",
                 "resource": {
                   "name": "M365 Defender incident {{ vars.steps.Get_Incident.data.incidentId }}",
                   "description": "Triage of Microsoft 365 Defender incident {{ vars.steps.Get_Incident.data.incidentId }} \"{{ vars.steps.Get_Incident.data.incidentName }}\" (severity {{ vars.steps.Get_Incident.data.severity | default('unknown', true) }}). Compromised user: {{ vars.compromised_user }}. Devices in evidence: {{ vars.device_count }}. {% if vars.steps.Device_Hunt.data is defined %}Advanced Hunting matched {{ ((vars.steps.Device_Hunt.data | default({}, true)).Results | default([], true)) | length }} network-activity row(s) in the last 24h.{% else %}Advanced Hunting did not return data for this run (the query failed; see the run log).{% endif %} Response pending approval.",
@@ -245,7 +245,7 @@
               "description": "<b>{{ vars.steps.Get_Incident.data.incidentName }}</b> (severity {{ vars.steps.Get_Incident.data.severity | default('unknown', true) }}, status {{ vars.steps.Get_Incident.data.status | default('unknown', true) }}).<br> Compromised user: {{ vars.compromised_user }}.<br> Devices: {{ vars.device_count }} in evidence; Advanced Hunting saw {{ ((vars.steps.Device_Hunt.data | default({}, true)).Results | default([], true)) | length }} network-activity row(s).<br><br> On <b>approve</b>: incident set to In Progress / TruePositive, {{ vars.reported_ip }} blocked in the Conditional Access named location, sessions revoked for {{ vars.compromised_user }}. On <b>reject</b>: the incident stays open and the Graph alert records that the response was not approved.",
               "arguments": {
                 "isRecordLinked": true,
-                "record": "{{ vars.steps.Create_SOAR_Alert.data['@id'] }}",
+                "record": "{{ vars.steps.Create_SOAR_Alert['@id'] }}",
                 "owner_detail": {
                   "isAssigned": false,
                   "externalRecipients": "{{ vars.approver }}"
@@ -305,7 +305,7 @@
                   "id": "{{ vars.steps.Get_Incident.data.incidentId }}",
                   "status": "In Progress",
                   "classification": "TruePositive",
-                  "comment": "Containment approved via FortiSOAR (SOAR alert {{ vars.steps.Create_SOAR_Alert.data['@id'] }}): blocking {{ vars.reported_ip }} and revoking sessions for {{ vars.compromised_user }}."
+                  "comment": "Containment approved via FortiSOAR (SOAR alert {{ vars.steps.Create_SOAR_Alert['@id'] }}): blocking {{ vars.reported_ip }} and revoking sessions for {{ vars.compromised_user }}."
                 },
                 "mock_result": "{\n  \"data\": {\n    \"status\": \"In Progress\",\n    \"assignedTo\": \"alice@contoso.example\",\n    \"classification\": \"TruePositive\",\n    \"determination\": \"MultiStagedAttack\",\n    \"tags\": [\n      \"ransomware\"\n    ],\n    \"comments\": [\n      {\n        \"comment\": \"Containment approved via FortiSOAR (SOAR alert /api/3/alerts/00000000-0000-0000-0000-0000000000a1): blocking 198.51.100.7 and revoking sessions for alice@contoso.example.\",\n        \"createdBy\": \"FortiSOAR\",\n        \"createdTime\": \"2025-06-03T11:20:00.000Z\"\n      }\n    ]\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"update_incident\"\n}",
                 "version": "2.0.1",
@@ -350,6 +350,33 @@
             },
             {
               "@type": "WorkflowStep",
+              "name": "User To Revoke",
+              "description": null,
+              "arguments": {
+                "conditions": [
+                  {
+                    "option": "Incident names a user",
+                    "condition": "{{ vars.compromised_user | default('', true) | string | length > 0 }}",
+                    "step_iri": "/api/3/workflow_steps/ffb25847-8a55-57fd-8af4-4d91d2ee6e06",
+                    "step_name": "Revoke Sessions"
+                  },
+                  {
+                    "option": "No user in evidence",
+                    "default": true,
+                    "step_iri": "/api/3/workflow_steps/53ac5286-4037-56bb-a3a2-24f8cf4fd3da",
+                    "step_name": "Responded"
+                  }
+                ]
+              },
+              "status": null,
+              "top": "1680",
+              "left": "200",
+              "stepType": "/api/3/workflow_step_types/12254cf5-5db7-4b1a-8cb1-3af081924b28",
+              "group": null,
+              "uuid": "9b5deda2-0a19-567c-88da-c1acaf4dbdaa"
+            },
+            {
+              "@type": "WorkflowStep",
               "name": "Revoke Sessions",
               "description": null,
               "arguments": {
@@ -367,7 +394,7 @@
                 "pickFromTenant": false
               },
               "status": null,
-              "top": "1680",
+              "top": "1810",
               "left": "200",
               "stepType": "/api/3/workflow_step_types/0bfed618-0316-11e7-93ae-92361f002671",
               "group": null,
@@ -383,7 +410,7 @@
                 "config": "ce32c2c1-71bc-4fc6-a743-228ac8854769",
                 "params": {
                   "alert_id": "{{ vars.graph_alert_id }}",
-                  "comment": "Defender incident {{ vars.steps.Get_Incident.data.incidentId }} ({{ vars.steps.Get_Incident.data.incidentName }}): response REJECTED at approval. The incident was left open; no IPs were blocked and no sessions were revoked. See SOAR alert {{ vars.steps.Create_SOAR_Alert.data['@id'] }}."
+                  "comment": "Defender incident {{ vars.steps.Get_Incident.data.incidentId }} ({{ vars.steps.Get_Incident.data.incidentName }}): response REJECTED at approval. The incident was left open; no IPs were blocked and no sessions were revoked. See SOAR alert {{ vars.steps.Create_SOAR_Alert['@id'] }}."
                 },
                 "mock_result": "{\n  \"data\": {\n    \"@odata.context\": \"https://graph.microsoft.com/v1.0/$metadata#security#security/alerts_v2('00000000-0000-0000-0000-000000000b01')/comments\",\n    \"value\": [\n      {\n        \"comment\": \"Defender incident 9 (Ransomware activity on one endpoint): response REJECTED at approval. The incident was left open; no IPs were blocked and no sessions were revoked. See SOAR alert /api/3/alerts/00000000-0000-0000-0000-0000000000a1.\",\n        \"createdByDisplayName\": \"FortiSOAR\",\n        \"createdDateTime\": \"2025-06-15T09:42:00Z\"\n      }\n    ]\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"add_comment_on_security_alert\"\n}",
                 "version": "4.0.0",
@@ -406,14 +433,14 @@
               "arguments": {
                 "outcome": "responded",
                 "incident_id": "{{ vars.steps.Get_Incident.data.incidentId }}",
-                "soar_alert": "{{ vars.steps.Create_SOAR_Alert.data['@id'] }}",
+                "soar_alert": "{{ vars.steps.Create_SOAR_Alert['@id'] }}",
                 "compromised_user": "{{ vars.compromised_user }}",
-                "revoked": "{{ vars.steps.Revoke_Sessions.data.value }}",
+                "revoked": "{{ (vars.steps.Revoke_Sessions | default({}, true)).data.value | default(false, true) }}",
                 "named_location": "{{ vars.steps.Block_IPs.data.displayName }}"
               },
               "status": null,
-              "top": "1810",
-              "left": "200",
+              "top": "1940",
+              "left": "540",
               "stepType": "/api/3/workflow_step_types/04d0cf46-b6a8-42c4-8683-60a7eaa69e8f",
               "group": null,
               "uuid": "53ac5286-4037-56bb-a3a2-24f8cf4fd3da"
@@ -425,7 +452,7 @@
               "arguments": {
                 "outcome": "held",
                 "incident_id": "{{ vars.steps.Get_Incident.data.incidentId }}",
-                "soar_alert": "{{ vars.steps.Create_SOAR_Alert.data['@id'] }}",
+                "soar_alert": "{{ vars.steps.Create_SOAR_Alert['@id'] }}",
                 "compromised_user": "{{ vars.compromised_user }}",
                 "revoked": false,
                 "named_location": ""
@@ -590,13 +617,33 @@
             },
             {
               "@type": "WorkflowRoute",
-              "name": "Block IPs -> Revoke Sessions",
-              "targetStep": "/api/3/workflow_steps/ffb25847-8a55-57fd-8af4-4d91d2ee6e06",
+              "name": "Block IPs -> User To Revoke",
+              "targetStep": "/api/3/workflow_steps/9b5deda2-0a19-567c-88da-c1acaf4dbdaa",
               "sourceStep": "/api/3/workflow_steps/cb2ef071-a8d9-5c54-a952-ddff6ac7ab39",
               "label": null,
               "isExecuted": false,
               "group": null,
-              "uuid": "2da1a9de-d65f-5f38-a6aa-3fd4643da93d"
+              "uuid": "aa6bb619-59f5-5c8c-abd5-add0cdf252bb"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "User To Revoke -> Revoke Sessions",
+              "targetStep": "/api/3/workflow_steps/ffb25847-8a55-57fd-8af4-4d91d2ee6e06",
+              "sourceStep": "/api/3/workflow_steps/9b5deda2-0a19-567c-88da-c1acaf4dbdaa",
+              "label": "Incident names a user",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "886eed40-997b-5f11-bdf0-7d01568a54a1"
+            },
+            {
+              "@type": "WorkflowRoute",
+              "name": "User To Revoke -> Responded",
+              "targetStep": "/api/3/workflow_steps/53ac5286-4037-56bb-a3a2-24f8cf4fd3da",
+              "sourceStep": "/api/3/workflow_steps/9b5deda2-0a19-567c-88da-c1acaf4dbdaa",
+              "label": "No user in evidence",
+              "isExecuted": false,
+              "group": null,
+              "uuid": "7065905a-9361-535f-aa1d-9d496f3c0f57"
             },
             {
               "@type": "WorkflowRoute",
@@ -699,7 +746,7 @@
               "metadata": [],
               "reusable": false,
               "top": "1758",
-              "left": "540",
+              "left": "880",
               "height": "182",
               "width": "440",
               "uuid": "4472c7f8-5ddf-510f-8b6a-195138d38d1d",
@@ -716,7 +763,7 @@
               "metadata": [],
               "reusable": false,
               "top": "1960",
-              "left": "540",
+              "left": "880",
               "height": "116",
               "width": "440",
               "uuid": "21d14230-0f46-5376-ab51-31b9e427af15",
@@ -779,7 +826,7 @@
             "incident_id"
           ],
           "synchronous": false,
-          "lastModifyDate": 1795783881,
+          "lastModifyDate": 1795810523,
           "collection": "/api/3/workflow_collections/18512c30-03a6-5c46-ad85-4959038276ff",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/32c0a782-ca35-505c-9c36-b779e31a26e7",

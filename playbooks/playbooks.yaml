@@ -348,9 +348,15 @@ playbooks:
           a null entities list (fresh incidents) collapses to nothing through
           the default filters instead of failing the render.
         vars:
-          device_list_json: "{{ (vars.steps.Get_Incident.data.alerts | default([], true)) | map(attribute='entities') | map('default', [], true) | sum(start=[]) | selectattr('entityType', 'equalto', 'Device') | map(attribute='deviceName') | unique | list | tojson }}"
-          compromised_user: "{{ ((vars.steps.Get_Incident.data.alerts | default([], true)) | map(attribute='entities') | map('default', [], true) | sum(start=[]) | selectattr('entityType', 'equalto', 'User') | map(attribute='userPrincipalName') | unique | list | first) | default('unknown@contoso.example', true) }}"
-          device_count: "{{ ((vars.steps.Get_Incident.data.alerts | default([], true)) | map(attribute='entities') | map('default', [], true) | sum(start=[]) | selectattr('entityType', 'equalto', 'Device') | map(attribute='deviceName') | unique | list) | length }}"
+          # Live Defender incidents list an alert's devices under `devices`
+          # (deviceDnsName); `entities` carries files, users, IPs. Both are
+          # read so either shape yields the hunt targets.
+          device_list_json: "{{ (((vars.steps.Get_Incident.data.alerts | default([], true)) | map(attribute='devices') | map('default', [], true) | sum(start=[]) | map(attribute='deviceDnsName') | list) + ((vars.steps.Get_Incident.data.alerts | default([], true)) | map(attribute='entities') | map('default', [], true) | sum(start=[]) | selectattr('entityType', 'equalto', 'Device') | map(attribute='deviceName') | list)) | select | unique | list | tojson }}"
+          # Empty when the incident names no user (a malware-only incident):
+          # the approve branch then skips the session revoke instead of
+          # revoking a placeholder account.
+          compromised_user: "{{ ((vars.steps.Get_Incident.data.alerts | default([], true)) | map(attribute='entities') | map('default', [], true) | sum(start=[]) | selectattr('entityType', 'equalto', 'User') | map(attribute='userPrincipalName') | select | unique | list | first) | default('', true) }}"
+          device_count: "{{ ((((vars.steps.Get_Incident.data.alerts | default([], true)) | map(attribute='devices') | map('default', [], true) | sum(start=[]) | map(attribute='deviceDnsName') | list) + ((vars.steps.Get_Incident.data.alerts | default([], true)) | map(attribute='entities') | map('default', [], true) | sum(start=[]) | selectattr('entityType', 'equalto', 'Device') | map(attribute='deviceName') | list)) | select | unique | list) | length }}"
 
       - name: Device Hunt
         type: connector
@@ -442,17 +448,15 @@ playbooks:
             network-activity row(s) in the last 24h.{% else %}Advanced Hunting did not return data for this run (the query failed; see the run log).{% endif %} Response pending approval.
           severity: /api/3/picklists/40187287-89fc-4e9c-b717-e9443d57eedb
           type: /api/3/picklists/8b6f20f0-08ba-47f7-bc7d-233592309940
+        # A live create_record returns the record itself (no data envelope),
+        # so the mock is the bare record and references read ['@id'] directly.
         mock_result:
-          data:
-            "@id": /api/3/alerts/00000000-0000-0000-0000-0000000000a1
-            id: 101
-            name: M365 Defender incident 9
-            severity: High
-            type: Ransomware
-            description: Triage of Microsoft 365 Defender incident 9 (High).
-          status: success
-          message: ''
-          operation: create
+          "@id": /api/3/alerts/00000000-0000-0000-0000-0000000000a1
+          id: 101
+          name: M365 Defender incident 9
+          severity: High
+          type: Ransomware
+          description: Triage of Microsoft 365 Defender incident 9 (High).
 
       # The approval gate. The card is delivered through the "Microsoft Teams"
       # external channel and the conversation is resolved from the approver
@@ -484,7 +488,7 @@ playbooks:
           <b>reject</b>: the incident stays open and the Graph alert records
           that the response was not approved.
         isRecordLinked: true
-        record: "{{ vars.steps.Create_SOAR_Alert.data['@id'] }}"
+        record: "{{ vars.steps.Create_SOAR_Alert['@id'] }}"
         owner_detail:
           isAssigned: false
           externalRecipients: "{{ vars.approver }}"
@@ -513,7 +517,7 @@ playbooks:
           classification: TruePositive
           comment: >-
             Containment approved via FortiSOAR (SOAR alert
-            {{ vars.steps.Create_SOAR_Alert.data['@id'] }}): blocking
+            {{ vars.steps.Create_SOAR_Alert['@id'] }}): blocking
             {{ vars.reported_ip }} and revoking sessions for
             {{ vars.compromised_user }}.
         mock_result:
@@ -537,7 +541,7 @@ playbooks:
 
       - name: Block IPs
         type: connector
-        next: Revoke Sessions
+        next: User To Revoke
         comment: >-
           The Conditional Access half of the containment, on Graph: the
           reported IP is appended to an existing IP named location (existing
@@ -568,6 +572,16 @@ playbooks:
           status: success
           message: ''
           operation: block_new_ips
+
+      - name: User To Revoke
+        type: decision
+        conditions:
+          - display: Incident names a user
+            when: "{{ vars.compromised_user | default('', true) | string | length > 0 }}"
+            next: Revoke Sessions
+          - display: No user in evidence
+            default: true
+            next: Responded
 
       - name: Revoke Sessions
         type: connector
@@ -609,7 +623,7 @@ playbooks:
             ({{ vars.steps.Get_Incident.data.incidentName }}): response
             REJECTED at approval. The incident was left open; no IPs were
             blocked and no sessions were revoked. See SOAR alert
-            {{ vars.steps.Create_SOAR_Alert.data['@id'] }}.
+            {{ vars.steps.Create_SOAR_Alert['@id'] }}.
         mock_result:
           data:
             "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#security#security/alerts_v2('00000000-0000-0000-0000-000000000b01')/comments"
@@ -630,9 +644,9 @@ playbooks:
         vars:
           outcome: responded
           incident_id: '{{ vars.steps.Get_Incident.data.incidentId }}'
-          soar_alert: "{{ vars.steps.Create_SOAR_Alert.data['@id'] }}"
+          soar_alert: "{{ vars.steps.Create_SOAR_Alert['@id'] }}"
           compromised_user: '{{ vars.compromised_user }}'
-          revoked: '{{ vars.steps.Revoke_Sessions.data.value }}'
+          revoked: "{{ (vars.steps.Revoke_Sessions | default({}, true)).data.value | default(false, true) }}"
           named_location: '{{ vars.steps.Block_IPs.data.displayName }}'
 
       - name: Held
@@ -640,7 +654,7 @@ playbooks:
         vars:
           outcome: held
           incident_id: '{{ vars.steps.Get_Incident.data.incidentId }}'
-          soar_alert: "{{ vars.steps.Create_SOAR_Alert.data['@id'] }}"
+          soar_alert: "{{ vars.steps.Create_SOAR_Alert['@id'] }}"
           compromised_user: '{{ vars.compromised_user }}'
           revoked: false
           named_location: ''
