@@ -362,6 +362,16 @@ class SubmitIndicatorIn(_In):
     # turned on for Audit action"), so it defaults on.
     generateAlert: Optional[bool] = True
 
+    @model_validator(mode="after")
+    def _audit_generates_alert(self):
+        # Live 3.0.1 sweep: an explicit False with action Audit came back 400 from Defender.
+        # Refuse it before the request; a missing value is set on.
+        if self.action == "Audit":
+            if self.generateAlert is False:
+                raise ValueError("Generate Alert must be on for the Audit action: Defender refuses it otherwise")
+            self.generateAlert = True
+        return self
+
 
 class ListIndicatorsIn(_In):
     pass

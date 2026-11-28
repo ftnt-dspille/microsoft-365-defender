@@ -10,6 +10,8 @@ Every call here uses the WindowsDefenderATP token (app-only) against the
 configured Defender host. Inputs are validated by the models in
 typed/microsoft_365_defender.py before any request.
 """
+from time import sleep
+
 from connectors.core.connector import ConnectorError
 
 from .constant import (
@@ -28,6 +30,12 @@ from .http_layer import call
 ISOLATION_TYPES = ('Full', 'Selective')
 SCAN_TYPES = ('Quick', 'Full')
 
+# Defender answers 404 "Machine Action <id> was not found" for a few seconds after the POST that
+# created the action (live: a release or scan POST returned Succeeded at once, its first read 404'd).
+# Only that 404 is retried, a bounded number of times; a 404 that lasts is raised as it is.
+ACTION_READ_ATTEMPTS = 5
+ACTION_READ_WAIT_SECONDS = 3
+
 
 def parse(model, params):
     from pydantic import ValidationError
@@ -45,6 +53,17 @@ def _wd(method, path, config, connector_info, params=None, body=None):
 
 def _clean(payload):
     return {k: v for k, v in payload.items() if v not in (None, '', [])}
+
+
+def _get_action(config, connector_info, path):
+    """GET a machine action, retrying only the read-after-create 404 for a short, bounded window."""
+    for attempt in range(1, ACTION_READ_ATTEMPTS + 1):
+        try:
+            return _wd('GET', path, config, connector_info)
+        except ConnectorError as err:
+            if 'Status=404' not in str(err) or attempt == ACTION_READ_ATTEMPTS:
+                raise
+            sleep(ACTION_READ_WAIT_SECONDS)
 
 
 def _machine_action(config, connector_info, machine_id, action, comment, default_comment, extra=None):
@@ -118,7 +137,7 @@ def stop_and_quarantine_file(config, params, connector_info):
 def get_machine_action(config, params, connector_info):
     from .typed.microsoft_365_defender import GetMachineActionIn
     inp = parse(GetMachineActionIn, params)
-    return _wd('GET', '{0}/{1}'.format(MACHINE_ACTION, inp.id), config, connector_info)
+    return _get_action(config, connector_info, '{0}/{1}'.format(MACHINE_ACTION, inp.id))
 
 
 def cancel_machine_action(config, params, connector_info):
@@ -131,7 +150,7 @@ def cancel_machine_action(config, params, connector_info):
 def get_investigation_package_sas_uri(config, params, connector_info):
     from .typed.microsoft_365_defender import GetPackageSasUriIn
     inp = parse(GetPackageSasUriIn, params)
-    return _wd('GET', '{0}/{1}/getPackageUri'.format(MACHINE_ACTION, inp.id), config, connector_info)
+    return _get_action(config, connector_info, '{0}/{1}/getPackageUri'.format(MACHINE_ACTION, inp.id))
 
 
 def list_alerts(config, params, connector_info):

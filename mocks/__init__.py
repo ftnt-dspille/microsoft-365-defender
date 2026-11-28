@@ -1,4 +1,4 @@
-"""Mock fixtures for the Microsoft 365 Defender connector (3.0.1).
+"""Mock fixtures for the Microsoft 365 Defender connector (3.0.2).
 
 A connector step's ``mock_result`` is returned verbatim under ``--mock``, so
 each success fixture is the op's raw return payload, never an envelope.

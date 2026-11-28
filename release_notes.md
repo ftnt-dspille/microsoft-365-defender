@@ -1,5 +1,10 @@
 # Release notes
 
+## 3.0.2
+
+- Fixed: Get Machine Action (and Get Investigation Package SAS URI) retries the 404 "Machine Action <id> was not found" that Defender returns for a few seconds after an action is created: up to 5 reads, 3 seconds apart. A release from isolation or an antivirus scan that was read straight after its POST failed with that 404 in live runs, although the POST itself had created the action. A 404 that lasts is still raised.
+- Fixed: Submit Indicator with action Audit and Generate Alert off is refused before the request (Defender refuses it with a 400). Generate Alert is on for Audit when left blank.
+
 ## 3.0.1
 
 - Dropdowns for the id parameters: Get, Isolate, Release, Antivirus Scan, Investigation Package, App Execution, Stop and Quarantine (machines), Get and Update Alert, and Get and Update Incident now list the Defender objects ("name [id]") from hidden picker operations (Get Machine Options, Get Alert Options, Get Incident Options). Each lists at most 200 (default 100), one page. A bare id still works.

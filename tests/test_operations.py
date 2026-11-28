@@ -4,6 +4,7 @@ from __future__ import annotations
 import pytest
 
 from conftest import ConnectorError
+from tools import sdk_stubs
 from fake_mde import FakeResponse
 from mocks import load_error_fixture, load_mock
 
@@ -288,3 +289,64 @@ def test_a_picked_choice_is_accepted_as_the_bare_id(fake, config, connector_info
 def test_a_choice_without_a_bracketed_id_is_refused(fake, config, connector_info, ops):
     with pytest.raises(ConnectorError):
         ops.operations["get_machine"](config, {"id": "host01.contoso.example"}, connector_info)
+
+
+# --- machine actions: the read-after-create 404 and the action POST URLs -------------
+
+@pytest.fixture
+def action_sleeps(monkeypatch):
+    slept: list[float] = []
+    monkeypatch.setattr(sdk_stubs.module("machine_ops"), "sleep", lambda s: slept.append(s))
+    return slept
+
+
+def test_unisolate_posts_to_the_machine_path_with_the_comment(fake, config, connector_info, ops):
+    ops.operations["unisolate_machine"](config, {"id": MACHINE, "comment": "release"}, connector_info)
+    call = fake.calls[-1]
+    assert call["method"] == "POST" and call["url"].endswith("/api/machines/{0}/unisolate".format(MACHINE))
+    assert call["json"] == {"Comment": "release"}
+
+
+def test_av_scan_posts_to_the_machine_path_with_the_scan_type(fake, config, connector_info, ops):
+    ops.operations["run_av_scan"](config, {"id": MACHINE, "scan_type": "Full"}, connector_info)
+    call = fake.calls[-1]
+    assert call["url"].endswith("/api/machines/{0}/runAntiVirusScan".format(MACHINE))
+    assert call["json"]["ScanType"] == "Full"
+
+
+def test_action_read_retries_the_404_that_follows_a_create(fake, config, connector_info, ops, action_sleeps):
+    for _ in range(2):
+        fake.queue_error("defender-404-machine-not-found", 404)
+    out = ops.operations["get_machine_action"](config, {"id": ACTION}, connector_info)
+    assert out["status"] and len(fake.calls) == 3
+    assert action_sleeps == [3, 3]
+
+
+def test_action_read_gives_up_on_a_404_that_lasts(fake, config, connector_info, ops, action_sleeps):
+    for _ in range(5):
+        fake.queue_error("defender-404-machine-not-found", 404)
+    with pytest.raises(ConnectorError, match="Status=404"):
+        ops.operations["get_machine_action"](config, {"id": ACTION}, connector_info)
+    assert len(fake.calls) == 5 and len(action_sleeps) == 4
+
+
+def test_action_read_does_not_retry_other_errors(fake, config, connector_info, ops, action_sleeps):
+    fake.queue_error("defender-403-no-ti-roles", 403)
+    with pytest.raises(ConnectorError):
+        ops.operations["get_machine_action"](config, {"id": ACTION}, connector_info)
+    assert len(fake.calls) == 1 and action_sleeps == []
+
+
+def test_audit_indicator_with_generate_alert_off_is_refused_before_any_request(fake, config, connector_info, ops):
+    with pytest.raises(ConnectorError, match="Generate Alert"):
+        ops.operations["submit_indicator"](config, {"indicatorValue": "192.0.2.1", "indicatorType": "IpAddress",
+                                                    "action": "Audit", "title": "t", "description": "d",
+                                                    "generateAlert": False}, connector_info)
+    assert fake.calls == []
+
+
+def test_audit_indicator_always_sends_generate_alert_true(fake, config, connector_info, ops):
+    ops.operations["submit_indicator"](config, {"indicatorValue": "192.0.2.1", "indicatorType": "IpAddress",
+                                                "action": "Audit", "title": "t", "description": "d",
+                                                "generateAlert": None}, connector_info)
+    assert fake.calls[-1]["json"]["generateAlert"] is True
