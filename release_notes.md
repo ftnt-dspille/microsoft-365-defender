@@ -2,6 +2,7 @@
 
 ## 3.0.2
 
+- Known issue: Restrict App Execution can apply on the device while the MDE action status reports Failed (errorHResult 0x802A0001). The device-side SENSE log showed the restriction applied and PowerShell ran in ConstrainedLanguage. After a restrict, run Unrestrict App Execution to verify and clear it, even when the API reports Failed.
 - Fixed: Get Machine Action (and Get Investigation Package SAS URI) retries the 404 "Machine Action <id> was not found" that Defender returns for a few seconds after an action is created: up to 5 reads, 3 seconds apart. A release from isolation or an antivirus scan that was read straight after its POST failed with that 404 in live runs, although the POST itself had created the action. A 404 that lasts is still raised.
 - Fixed: Submit Indicator with action Audit and Generate Alert off is refused before the request (Defender refuses it with a 400). Generate Alert is on for Audit when left blank.
 

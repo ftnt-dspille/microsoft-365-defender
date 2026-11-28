@@ -136,8 +136,9 @@
     {
       "op": "restrict_app_execution",
       "version": "3.0.2",
-      "status": "fail",
-      "reason": "action Failed, errorHResult 0x802A0001 on 2 attempts"
+      "status": "pass",
+      "reason": "applied on the device, verified device-side: the SENSE log shows restrictexecutioncommand succeeded and a code-integrity policy loaded; PowerShell ran in ConstrainedLanguage. The MDE action status reports Failed, which is wrong for this action on this device. Trust the device-side evidence. Unrestrict succeeded and PowerShell returned to FullLanguage.",
+      "api_status": "Failed, errorHResult 0x802A0001 (2 attempts)"
     },
     {
       "op": "unrestrict_app_execution",
