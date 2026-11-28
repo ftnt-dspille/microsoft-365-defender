@@ -16,18 +16,38 @@ Surfaces (each operation is on exactly one):
 """
 from __future__ import annotations
 
+import re
 from typing import Annotated, Any, Literal, Optional, Union
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel, StringConstraints, model_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, RootModel, StringConstraints, model_validator
 
-MachineId = Annotated[str, StringConstraints(pattern=r"^[0-9a-fA-F]{40}$")]
+_PICKED = re.compile(r"\[([^\[\]]+)\]\s*$")
+
+
+def _picked_id(value: Any) -> Any:
+    """A dropdown choice is "Name [id]" (see the picker operations); the id is the bracketed part.
+
+    A bare id, the form every playbook passes, is returned unchanged.
+    """
+    if isinstance(value, str):
+        match = _PICKED.search(value.strip())
+        if match:
+            return match.group(1).strip()
+    return value
+
+
+MachineId = Annotated[str, BeforeValidator(_picked_id), StringConstraints(pattern=r"^[0-9a-fA-F]{40}$")]
 Sha1 = Annotated[str, StringConstraints(pattern=r"^[0-9a-fA-F]{40}$")]
 ActionId = Annotated[str, StringConstraints(
     pattern=r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")]
-EntityId = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_\-.]{1,160}$")]
+EntityId = Annotated[str, BeforeValidator(_picked_id), StringConstraints(pattern=r"^[A-Za-z0-9_\-.]{1,160}$")]
 Timestamp = Annotated[str, StringConstraints(
     pattern=r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,7})?Z$")]
 ApiPath = Annotated[str, StringConstraints(pattern=r"^/api/[A-Za-z0-9_\-/.$=(),'\"%:+ ]*$", max_length=2000)]
+
+
+class OptionList(RootModel[list[str]]):
+    """Picker operations: "Name [id]" strings for a dropdown (plain strings, never objects)."""
 
 
 class _Out(BaseModel):
@@ -347,6 +367,12 @@ class ListIndicatorsIn(_In):
     pass
 
 
+class PickerIn(_In):
+    """Options for the id dropdowns: how many objects to offer, newest first where the API sorts."""
+
+    top: Optional[int] = Field(100, ge=1, le=200)
+
+
 class DeleteIndicatorIn(_In):
     id: EntityId
 
@@ -393,6 +419,9 @@ OPERATION_MODELS: dict[str, tuple[type[BaseModel], type[Any]]] = {
     "get_file_related_machines": (FileSha1In, FileRelatedMachines),
     "get_file_related_alerts": (FileSha1In, FileRelatedAlerts),
     "execute_api_request": (ExecuteApiRequestIn, GenericResponse),
+    "get_machine_options": (PickerIn, OptionList),
+    "get_alert_options": (PickerIn, OptionList),
+    "get_incident_options": (PickerIn, OptionList),
 }
 
 __all__ = ["OPERATION_MODELS", "SasUri", "MachineAction", "Alert", "Machine"]

@@ -242,6 +242,7 @@ VALID = {
     "get_file_info": {"sha1": SHA1}, "get_file_related_machines": {"sha1": SHA1},
     "get_file_related_alerts": {"sha1": SHA1},
     "execute_api_request": {"method": "GET", "endpoint": "/api/alerts", "params": {"$top": "1"}},
+    "get_machine_options": {}, "get_alert_options": {}, "get_incident_options": {},
 }
 
 
@@ -253,3 +254,37 @@ def test_every_operation_runs_once_with_valid_parameters(fake, config, connector
         out = ops.operations[op](config, params, connector_info)
         assert fake.calls, op + " made no request"
         assert out is not None, op
+
+
+# --- id dropdowns: option lists and the "Name [id]" choice -------------------------
+
+def test_machine_options_are_plain_name_and_id_strings(fake, config, connector_info, ops):
+    out = ops.operations["get_machine_options"](config, {"top": 5}, connector_info)
+    assert all(isinstance(x, str) for x in out) and out
+    assert out[0].endswith("[0123456789abcdef0123456789abcdef01234567]")
+    assert "$top" in str(fake.calls[-1]) and "5" in str(fake.calls[-1])
+
+
+def test_alert_and_incident_options_are_name_and_id_strings(fake, config, connector_info, ops):
+    alerts = ops.operations["get_alert_options"](config, {}, connector_info)
+    incidents = ops.operations["get_incident_options"](config, {"top": 2}, connector_info)
+    assert alerts and all(x.endswith("]") for x in alerts)
+    assert incidents and all(" [" in x for x in incidents)
+
+
+def test_option_lists_are_capped_by_top(fake, config, connector_info, ops):
+    with pytest.raises(ConnectorError):
+        ops.operations["get_machine_options"](config, {"top": 1000}, connector_info)
+
+
+def test_a_picked_choice_is_accepted_as_the_bare_id(fake, config, connector_info, ops):
+    picked = "host01.contoso.example [" + MACHINE + "]"
+    ops.operations["get_machine"](config, {"id": picked}, connector_info)
+    assert "/api/machines/" + MACHINE in str(fake.calls[-1])
+    ops.operations["get_incident"](config, {"id": "Admin confirmed [2]"}, connector_info)
+    assert "/api/incidents/2" in str(fake.calls[-1])
+
+
+def test_a_choice_without_a_bracketed_id_is_refused(fake, config, connector_info, ops):
+    with pytest.raises(ConnectorError):
+        ops.operations["get_machine"](config, {"id": "host01.contoso.example"}, connector_info)

@@ -1,7 +1,7 @@
 {
   "name": "microsoft-365-defender-v2",
   "label": "Microsoft 365 Defender v2",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Microsoft 365 Defender For Endpoints is a unified platform for preventative protection, post-breach detection, automated investigation, and response. This connector facilitates the automated operations related to files, machines, IP, Domain, actor etc.",
   "publisher": "Fortinet",
   "cs_approved": true,
@@ -168,7 +168,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "lastUpdateTime",
+          "tooltip": "Only incidents updated at or after this time (UTC, ISO 8601, for example 2026-01-15T08:00:00Z).",
           "type": "text"
         },
         {
@@ -178,7 +178,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "createdTime",
+          "tooltip": "Only incidents created at or after this time (UTC, ISO 8601, for example 2026-01-15T08:00:00Z).",
           "type": "text"
         },
         {
@@ -204,7 +204,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "assignedTo",
+          "tooltip": "The owner as a user principal name or email. Leave empty to keep the current owner.",
           "type": "text"
         },
         {
@@ -214,7 +214,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "query",
+          "tooltip": "Extra OData filter clause, combined with the other filters.",
           "type": "text"
         },
         {
@@ -234,7 +234,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "top",
+          "tooltip": "Maximum number of results to return.",
           "type": "number"
         },
         {
@@ -243,8 +243,8 @@
           "required": false,
           "visible": true,
           "editable": true,
-          "value": null,
-          "tooltip": "get_all_records",
+          "value": false,
+          "tooltip": "Follow every page of results (ignores Skip and Top).",
           "type": "checkbox"
         }
       ],
@@ -264,8 +264,10 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "id",
-          "type": "text"
+          "tooltip": "Pick from the list or enter the ID.",
+          "apiOperation": "get_incident_options",
+          "placeholder": "Pick from the list or enter the ID",
+          "type": "select"
         }
       ],
       "open": false
@@ -284,8 +286,10 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "id",
-          "type": "text"
+          "tooltip": "Pick from the list or enter the ID.",
+          "apiOperation": "get_incident_options",
+          "placeholder": "Pick from the list or enter the ID",
+          "type": "select"
         },
         {
           "title": "Status",
@@ -310,7 +314,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "assignedTo",
+          "tooltip": "The owner as a user principal name or email. Leave empty to keep the current owner.",
           "type": "text"
         },
         {
@@ -335,7 +339,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "tags",
+          "tooltip": "Comma-separated tags to add to the incident.",
           "type": "text"
         },
         {
@@ -345,7 +349,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "comment",
+          "tooltip": "Free text recorded with the action in Defender.",
           "type": "text"
         }
       ],
@@ -365,7 +369,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "Query",
+          "tooltip": "KQL advanced hunting query. Runs through Microsoft Graph runHuntingQuery.",
           "type": "text"
         }
       ],
@@ -385,7 +389,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "filter",
+          "tooltip": "OData $filter expression, for example healthStatus eq 'Active'.",
           "type": "text"
         },
         {
@@ -395,7 +399,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "top",
+          "tooltip": "Maximum number of results to return.",
           "type": "number"
         }
       ],
@@ -415,8 +419,10 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "id",
-          "type": "text"
+          "tooltip": "Pick from the list or enter the ID.",
+          "apiOperation": "get_machine_options",
+          "placeholder": "Pick from the list or enter the ID",
+          "type": "select"
         }
       ],
       "open": false
@@ -435,8 +441,10 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "id",
-          "type": "text"
+          "tooltip": "Pick from the list or enter the ID.",
+          "apiOperation": "get_machine_options",
+          "placeholder": "Pick from the list or enter the ID",
+          "type": "select"
         },
         {
           "title": "Isolation Type",
@@ -444,8 +452,8 @@
           "required": false,
           "visible": true,
           "editable": true,
-          "value": null,
-          "tooltip": "isolation_type",
+          "value": "Full",
+          "tooltip": "Full cuts all network access except Defender. Selective keeps Outlook and Teams.",
           "type": "select",
           "options": [
             "Full",
@@ -459,7 +467,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "comment",
+          "tooltip": "Free text recorded with the action in Defender.",
           "type": "text"
         }
       ],
@@ -479,8 +487,10 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "id",
-          "type": "text"
+          "tooltip": "Pick from the list or enter the ID.",
+          "apiOperation": "get_machine_options",
+          "placeholder": "Pick from the list or enter the ID",
+          "type": "select"
         },
         {
           "title": "Comment",
@@ -489,7 +499,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "comment",
+          "tooltip": "Free text recorded with the action in Defender.",
           "type": "text"
         }
       ],
@@ -509,8 +519,10 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "id",
-          "type": "text"
+          "tooltip": "Pick from the list or enter the ID.",
+          "apiOperation": "get_machine_options",
+          "placeholder": "Pick from the list or enter the ID",
+          "type": "select"
         },
         {
           "title": "Scan Type",
@@ -518,8 +530,8 @@
           "required": false,
           "visible": true,
           "editable": true,
-          "value": null,
-          "tooltip": "scan_type",
+          "value": "Quick",
+          "tooltip": "Quick scans the usual malware locations. Full scans every file.",
           "type": "select",
           "options": [
             "Quick",
@@ -533,7 +545,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "comment",
+          "tooltip": "Free text recorded with the action in Defender.",
           "type": "text"
         }
       ],
@@ -553,8 +565,10 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "id",
-          "type": "text"
+          "tooltip": "Pick from the list or enter the ID.",
+          "apiOperation": "get_machine_options",
+          "placeholder": "Pick from the list or enter the ID",
+          "type": "select"
         },
         {
           "title": "Comment",
@@ -563,7 +577,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "comment",
+          "tooltip": "Free text recorded with the action in Defender.",
           "type": "text"
         }
       ],
@@ -583,8 +597,10 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "id",
-          "type": "text"
+          "tooltip": "Pick from the list or enter the ID.",
+          "apiOperation": "get_machine_options",
+          "placeholder": "Pick from the list or enter the ID",
+          "type": "select"
         },
         {
           "title": "Comment",
@@ -593,7 +609,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "comment",
+          "tooltip": "Free text recorded with the action in Defender.",
           "type": "text"
         }
       ],
@@ -613,8 +629,10 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "id",
-          "type": "text"
+          "tooltip": "Pick from the list or enter the ID.",
+          "apiOperation": "get_machine_options",
+          "placeholder": "Pick from the list or enter the ID",
+          "type": "select"
         },
         {
           "title": "Comment",
@@ -623,7 +641,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "comment",
+          "tooltip": "Free text recorded with the action in Defender.",
           "type": "text"
         }
       ],
@@ -643,7 +661,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "id",
+          "tooltip": "Pick from the list or enter the ID.",
           "type": "text"
         }
       ],
@@ -663,7 +681,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "id",
+          "tooltip": "Pick from the list or enter the ID.",
           "type": "text"
         },
         {
@@ -673,7 +691,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "comment",
+          "tooltip": "Free text recorded with the action in Defender.",
           "type": "text"
         }
       ],
@@ -693,8 +711,10 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "id",
-          "type": "text"
+          "tooltip": "Pick from the list or enter the ID.",
+          "apiOperation": "get_machine_options",
+          "placeholder": "Pick from the list or enter the ID",
+          "type": "select"
         },
         {
           "title": "SHA-1",
@@ -703,7 +723,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "sha1",
+          "tooltip": "SHA-1 hash of the file (40 hex characters).",
           "type": "text"
         },
         {
@@ -713,7 +733,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "comment",
+          "tooltip": "Free text recorded with the action in Defender.",
           "type": "text"
         }
       ],
@@ -733,7 +753,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "id",
+          "tooltip": "Pick from the list or enter the ID.",
           "type": "text"
         }
       ],
@@ -753,7 +773,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "filter",
+          "tooltip": "OData $filter expression, for example healthStatus eq 'Active'.",
           "type": "text"
         },
         {
@@ -763,7 +783,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "top",
+          "tooltip": "Maximum number of results to return.",
           "type": "number"
         },
         {
@@ -772,8 +792,8 @@
           "required": false,
           "visible": true,
           "editable": true,
-          "value": null,
-          "tooltip": "expand_evidence",
+          "value": false,
+          "tooltip": "Include the evidence list for each alert (slower).",
           "type": "checkbox"
         }
       ],
@@ -793,8 +813,10 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "id",
-          "type": "text"
+          "tooltip": "Pick from the list or enter the ID.",
+          "apiOperation": "get_alert_options",
+          "placeholder": "Pick from the list or enter the ID",
+          "type": "select"
         }
       ],
       "open": false
@@ -813,8 +835,10 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "id",
-          "type": "text"
+          "tooltip": "Pick from the list or enter the ID.",
+          "apiOperation": "get_alert_options",
+          "placeholder": "Pick from the list or enter the ID",
+          "type": "select"
         },
         {
           "title": "Status",
@@ -838,7 +862,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "assignedTo",
+          "tooltip": "The owner as a user principal name or email. Leave empty to keep the current owner.",
           "type": "text"
         },
         {
@@ -887,7 +911,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "comment",
+          "tooltip": "Free text recorded with the action in Defender.",
           "type": "text"
         }
       ],
@@ -907,7 +931,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "indicatorValue",
+          "tooltip": "The hash, IP address, domain or URL to match.",
           "type": "text"
         },
         {
@@ -972,7 +996,7 @@
           "required": false,
           "visible": true,
           "editable": true,
-          "value": null,
+          "value": "Medium",
           "tooltip": "severity",
           "type": "select",
           "options": [
@@ -989,7 +1013,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "expirationTime",
+          "tooltip": "When the indicator expires (UTC, ISO 8601). Leave empty for no expiry.",
           "type": "text"
         },
         {
@@ -1008,8 +1032,8 @@
           "required": false,
           "visible": true,
           "editable": true,
-          "value": null,
-          "tooltip": "generateAlert",
+          "value": true,
+          "tooltip": "Raise an alert when the indicator matches. Required for the Audit action.",
           "type": "checkbox"
         }
       ],
@@ -1038,7 +1062,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "id",
+          "tooltip": "Pick from the list or enter the ID.",
           "type": "text"
         }
       ],
@@ -1058,7 +1082,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "sha1",
+          "tooltip": "SHA-1 hash of the file (40 hex characters).",
           "type": "text"
         }
       ],
@@ -1078,7 +1102,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "sha1",
+          "tooltip": "SHA-1 hash of the file (40 hex characters).",
           "type": "text"
         }
       ],
@@ -1098,7 +1122,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "sha1",
+          "tooltip": "SHA-1 hash of the file (40 hex characters).",
           "type": "text"
         }
       ],
@@ -1117,7 +1141,7 @@
           "required": false,
           "visible": true,
           "editable": true,
-          "value": null,
+          "value": "GET",
           "tooltip": "method",
           "type": "select",
           "options": [
@@ -1135,7 +1159,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "endpoint",
+          "tooltip": "Defender API path under /api/, for example /api/machines.",
           "type": "text"
         },
         {
@@ -1145,7 +1169,7 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "params",
+          "tooltip": "Query parameters as a JSON object, for example {\"$top\": \"5\"}.",
           "type": "textarea"
         },
         {
@@ -1155,10 +1179,40 @@
           "visible": true,
           "editable": true,
           "value": null,
-          "tooltip": "body",
+          "tooltip": "Request body as JSON.",
           "type": "textarea"
         }
       ],
+      "open": false
+    },
+    {
+      "title": "Get Machine Options",
+      "description": "Lists up to 200 onboarded devices as \"name [machine ID]\" choices for the Machine dropdowns.",
+      "operation": "get_machine_options",
+      "category": "investigation",
+      "annotation": "get_machine_options",
+      "visible": false,
+      "parameters": [],
+      "open": false
+    },
+    {
+      "title": "Get Alert Options",
+      "description": "Lists up to 200 Defender for Endpoint alerts, newest first, as \"title [alert ID]\" choices.",
+      "operation": "get_alert_options",
+      "category": "investigation",
+      "annotation": "get_alert_options",
+      "visible": false,
+      "parameters": [],
+      "open": false
+    },
+    {
+      "title": "Get Incident Options",
+      "description": "Lists up to 200 Defender incidents as \"name [incident ID]\" choices.",
+      "operation": "get_incident_options",
+      "category": "investigation",
+      "annotation": "get_incident_options",
+      "visible": false,
+      "parameters": [],
       "open": false
     }
   ]

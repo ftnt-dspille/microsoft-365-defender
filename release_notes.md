@@ -1,5 +1,11 @@
 # Release notes
 
+## 3.0.1
+
+- Dropdowns for the id parameters: Get, Isolate, Release, Antivirus Scan, Investigation Package, App Execution, Stop and Quarantine (machines), Get and Update Alert, and Get and Update Incident now list the Defender objects ("name [id]") from hidden picker operations (Get Machine Options, Get Alert Options, Get Incident Options). Each lists at most 200 (default 100), one page. A bare id still works.
+- Defaults from the typed models now show in the form: Isolation Type Full, Scan Type Quick, Severity Medium, Generate Alert on, Method GET.
+- Every parameter has a tooltip; the enum and boolean fields are unchanged.
+
 ## 3.0.0
 
 - Renamed the connector to `microsoft-365-defender-v2` (label "Microsoft 365 Defender v2"). It was `microsoft-365-defender`. Install `microsoft-365-defender-v2` alongside `microsoft-365-defender`: this is a separate connector, not an upgrade in place, and `microsoft-365-defender` and its configurations are left as they are.

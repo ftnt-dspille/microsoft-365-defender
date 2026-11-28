@@ -20,6 +20,7 @@ from .constant import (
 )
 from .http_layer import call
 from .machine_ops import MACHINE_OPERATIONS, parse
+from .pickers import PICKER_OPERATIONS
 
 logger = get_logger('microsoft-365-defender-v2')
 
@@ -140,6 +141,7 @@ operations = {
     'advanced_hunting': advanced_hunting,
     'execute_api_request': execute_api_request,
     **MACHINE_OPERATIONS,
+    **PICKER_OPERATIONS,
 }
 
 __all__ = ['operations', '_check_health', 'DETERMINATION']

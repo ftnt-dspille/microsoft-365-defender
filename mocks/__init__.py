@@ -1,4 +1,4 @@
-"""Mock fixtures for the Microsoft 365 Defender connector (2.0.0).
+"""Mock fixtures for the Microsoft 365 Defender connector (3.0.1).
 
 A connector step's ``mock_result`` is returned verbatim under ``--mock``, so
 each success fixture is the op's raw return payload, never an envelope.
@@ -47,6 +47,9 @@ MOCK_FIXTURES: dict[str, str] = {
     "get_file_related_machines": "microsoft_365_defender/get_file_related_machines.json",
     "get_file_related_alerts": "microsoft_365_defender/get_file_related_alerts.json",
     "execute_api_request": "microsoft_365_defender/execute_api_request.json",
+    "get_machine_options": "microsoft_365_defender/get_machine_options.json",
+    "get_alert_options": "microsoft_365_defender/get_alert_options.json",
+    "get_incident_options": "microsoft_365_defender/get_incident_options.json",
 }
 
 #: Success fixtures that are not live captures, and why.

@@ -26,7 +26,7 @@ sys.path.insert(0, str(REPO))
 from typed.microsoft_365_defender import OPERATION_MODELS  # noqa: E402
 
 INFO = REPO / "info.json"
-VERSION = "3.0.0"
+VERSION = "3.0.1"
 NAME = "microsoft-365-defender-v2"
 LABEL = "Microsoft 365 Defender v2"
 
@@ -62,6 +62,50 @@ OPS: dict[str, tuple[str, str, str]] = {
 
 _SCALAR = {str: "text", int: "number", bool: "checkbox"}
 
+#: hidden picker op -> (title, description). Each returns "Name [id]" strings for a dropdown.
+PICKER_OPS: dict[str, tuple[str, str]] = {
+    "get_machine_options": ("Get Machine Options", "Lists up to 200 onboarded devices as \"name [machine ID]\" choices for the Machine dropdowns."),
+    "get_alert_options": ("Get Alert Options", "Lists up to 200 Defender for Endpoint alerts, newest first, as \"title [alert ID]\" choices."),
+    "get_incident_options": ("Get Incident Options", "Lists up to 200 Defender incidents as \"name [incident ID]\" choices."),
+}
+
+#: (operation, parameter) -> the picker op that fills its dropdown.
+PICKERS: dict[tuple[str, str], str] = {
+    **{(op, "id"): "get_machine_options" for op in (
+        "get_machine", "isolate_machine", "unisolate_machine", "run_av_scan",
+        "collect_investigation_package", "restrict_app_execution", "unrestrict_app_execution",
+        "stop_and_quarantine_file")},
+    ("get_alert", "id"): "get_alert_options",
+    ("update_alert", "id"): "get_alert_options",
+    ("get_incident", "id"): "get_incident_options",
+    ("update_incident", "id"): "get_incident_options",
+}
+
+#: field descriptions shown as the tooltip (the field name otherwise).
+DESCRIPTIONS: dict[str, str] = {
+    "id": "Pick from the list or enter the ID.",
+    "comment": "Free text recorded with the action in Defender.",
+    "tags": "Comma-separated tags to add to the incident.",
+    "assignedTo": "The owner as a user principal name or email. Leave empty to keep the current owner.",
+    "filter": "OData $filter expression, for example healthStatus eq 'Active'.",
+    "top": "Maximum number of results to return.",
+    "query": "Extra OData filter clause, combined with the other filters.",
+    "lastUpdateTime": "Only incidents updated at or after this time (UTC, ISO 8601, for example 2026-01-15T08:00:00Z).",
+    "createdTime": "Only incidents created at or after this time (UTC, ISO 8601, for example 2026-01-15T08:00:00Z).",
+    "get_all_records": "Follow every page of results (ignores Skip and Top).",
+    "expirationTime": "When the indicator expires (UTC, ISO 8601). Leave empty for no expiry.",
+    "generateAlert": "Raise an alert when the indicator matches. Required for the Audit action.",
+    "indicatorValue": "The hash, IP address, domain or URL to match.",
+    "endpoint": "Defender API path under /api/, for example /api/machines.",
+    "params": "Query parameters as a JSON object, for example {\"$top\": \"5\"}.",
+    "body": "Request body as JSON.",
+    "sha1": "SHA-1 hash of the file (40 hex characters).",
+    "Query": "KQL advanced hunting query. Runs through Microsoft Graph runHuntingQuery.",
+    "expand_evidence": "Include the evidence list for each alert (slower).",
+    "isolation_type": "Full cuts all network access except Defender. Selective keeps Outlook and Teams.",
+    "scan_type": "Quick scans the usual malware locations. Full scans every file.",
+}
+
 
 def _unwrap_optional(annotation: Any) -> tuple[Any, bool]:
     origin = get_origin(annotation)
@@ -72,18 +116,22 @@ def _unwrap_optional(annotation: Any) -> tuple[Any, bool]:
     return annotation, False
 
 
-def _parameter(name: str, field: Any) -> dict[str, Any]:
+def _parameter(op: str, name: str, field: Any) -> dict[str, Any]:
     annotation, optional = _unwrap_optional(field.annotation)
     required = field.is_required() and not optional
+    default = None if field.is_required() else field.default
     base = {
         "title": name,
         "name": name,
         "required": required,
         "visible": True,
         "editable": True,
-        "value": None,
-        "tooltip": (field.description or name),
+        "value": default,
+        "tooltip": (field.description or DESCRIPTIONS.get(name) or name),
     }
+    if (op, name) in PICKERS:
+        base["apiOperation"] = PICKERS[(op, name)]
+        base["placeholder"] = "Pick from the list or enter the ID"
     if get_origin(annotation) in (Union, types.UnionType):
         literals = [a for a in get_args(annotation) if get_origin(a) is Literal]
         if literals:
@@ -97,6 +145,8 @@ def _parameter(name: str, field: Any) -> dict[str, Any]:
         base["type"] = "text"
     else:
         base["type"] = "textarea"
+    if (op, name) in PICKERS:
+        base["type"] = "select"
     base["title"] = _TITLES.get(name, name)
     return base
 
@@ -119,6 +169,19 @@ _TITLES = {
 def build_operations() -> list[dict[str, Any]]:
     ops = []
     for op, (inp, _out) in OPERATION_MODELS.items():
+        if op in PICKER_OPS:
+            title, description = PICKER_OPS[op]
+            ops.append({
+                "title": title,
+                "description": description,
+                "operation": op,
+                "category": "investigation",
+                "annotation": op,
+                "visible": False,
+                "parameters": [],
+                "open": False,
+            })
+            continue
         if op not in OPS:
             raise SystemExit("no title for operation " + op)
         title, description, category = OPS[op]
@@ -128,7 +191,7 @@ def build_operations() -> list[dict[str, Any]]:
             "operation": op,
             "category": category,
             "annotation": op,
-            "parameters": [_parameter(n, f) for n, f in inp.model_fields.items()],
+            "parameters": [_parameter(op, n, f) for n, f in inp.model_fields.items()],
             "open": False,
         })
     return ops

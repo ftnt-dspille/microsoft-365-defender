@@ -30,7 +30,7 @@ def test_every_operation_has_input_output_mock_and_a_test():
     ops_table = sdk_stubs.module("operations").operations
     test_text = "\n".join(p.read_text() for p in (REPO / "tests").glob("test_*.py"))
     assert _info_ops() == set(OPERATION_MODELS) == set(ops_table) == set(MOCK_FIXTURES)
-    assert len(_info_ops()) == 26
+    assert len(_info_ops()) == 29
     for op, pair in OPERATION_MODELS.items():
         assert isinstance(pair, tuple) and len(pair) == 2, op
         assert pair[0] is not None and pair[1] is not None, op
@@ -52,7 +52,7 @@ def test_every_mock_validates_through_its_output_model():
         for op in MOCK_FIXTURES]}]}
     violations, checked = check_mock_results(doc, specs)
     assert violations == []
-    assert checked == len(MOCK_FIXTURES) == 26
+    assert checked == len(MOCK_FIXTURES) == 29
 
 
 def test_no_retired_surface_is_used():
