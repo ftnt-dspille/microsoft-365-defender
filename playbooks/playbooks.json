@@ -38,7 +38,7 @@
             "graph_alert_id"
           ],
           "synchronous": false,
-          "lastModifyDate": 1795817029,
+          "lastModifyDate": 1795871439,
           "collection": "/api/3/workflow_collections/1dcec1da-5f93-58b8-bef7-313435125ae8",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/d6013d88-32ec-5bb3-a0b0-c31023abfa8b",
@@ -200,9 +200,9 @@
                 "config": "b1c2e8a5-baa0-499f-881e-cff387dc4161",
                 "ignore_errors": true,
                 "params": {
-                  "Query": "DeviceNetworkEvents | where Timestamp > ago(24h) and DeviceName in (dynamic({{ vars.device_list_json }})) | summarize EventCount=count(), BytesSent=sum(RemoteSize), IsExternal=any(IsExternal)\n  by DeviceName, InitiatingProcessFileName"
+                  "Query": "DeviceNetworkEvents | where Timestamp > ago(24h) and DeviceName in (dynamic({{ vars.device_list_json }})) | summarize EventCount=count(), RemoteIPs=make_set(RemoteIP, 20), RemoteIPTypes=make_set(RemoteIPType, 5)\n  by DeviceName, InitiatingProcessFileName"
                 },
-                "mock_result": "{\n  \"data\": {\n    \"Schema\": [\n      {\n        \"Name\": \"Timestamp\",\n        \"Type\": \"DateTime\"\n      },\n      {\n        \"Name\": \"DeviceName\",\n        \"Type\": \"string\"\n      },\n      {\n        \"Name\": \"InitiatingProcessFileName\",\n        \"Type\": \"string\"\n      },\n      {\n        \"Name\": \"EventCount\",\n        \"Type\": \"int\"\n      },\n      {\n        \"Name\": \"BytesSent\",\n        \"Type\": \"real\"\n      },\n      {\n        \"Name\": \"IsExternal\",\n        \"Type\": \"bool\"\n      }\n    ],\n    \"Results\": [\n      {\n        \"Timestamp\": \"2025-06-03T10:15:22.1234567Z\",\n        \"DeviceName\": \"win11-workstation-01\",\n        \"InitiatingProcessFileName\": \"powershell.exe\",\n        \"EventCount\": 3,\n        \"BytesSent\": 15360.0,\n        \"IsExternal\": false\n      }\n    ],\n    \"Stats\": {\n      \"ExecutionTime\": 0.117,\n      \"resource_usage\": {\n        \"cache\": {\n          \"memory\": {\n            \"hits\": 5,\n            \"misses\": 1,\n            \"total\": 6\n          },\n          \"disk\": {\n            \"hits\": 0,\n            \"misses\": 0,\n            \"total\": 0\n          }\n        },\n        \"cpu\": {\n          \"user\": 0.0,\n          \"kernel\": 0.0,\n          \"total cpu\": 0.0\n        },\n        \"memory\": {\n          \"peak_per_node\": 12582912.0\n        }\n      },\n      \"dataset_statistics\": []\n    }\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"advanced_hunting\"\n}",
+                "mock_result": "{\n  \"data\": {\n    \"Schema\": [\n      {\n        \"Name\": \"Timestamp\",\n        \"Type\": \"DateTime\"\n      },\n      {\n        \"Name\": \"DeviceName\",\n        \"Type\": \"string\"\n      },\n      {\n        \"Name\": \"InitiatingProcessFileName\",\n        \"Type\": \"string\"\n      },\n      {\n        \"Name\": \"EventCount\",\n        \"Type\": \"int\"\n      },\n      {\n        \"Name\": \"RemoteIPs\",\n        \"Type\": \"dynamic\"\n      },\n      {\n        \"Name\": \"RemoteIPTypes\",\n        \"Type\": \"dynamic\"\n      }\n    ],\n    \"Results\": [\n      {\n        \"Timestamp\": \"2025-06-03T10:15:22.1234567Z\",\n        \"DeviceName\": \"win11-workstation-01\",\n        \"InitiatingProcessFileName\": \"powershell.exe\",\n        \"EventCount\": 3,\n        \"RemoteIPs\": [\n          \"198.51.100.7\"\n        ],\n        \"RemoteIPTypes\": [\n          \"Public\"\n        ]\n      }\n    ],\n    \"Stats\": {\n      \"ExecutionTime\": 0.117,\n      \"resource_usage\": {\n        \"cache\": {\n          \"memory\": {\n            \"hits\": 5,\n            \"misses\": 1,\n            \"total\": 6\n          },\n          \"disk\": {\n            \"hits\": 0,\n            \"misses\": 0,\n            \"total\": 0\n          }\n        },\n        \"cpu\": {\n          \"user\": 0.0,\n          \"kernel\": 0.0,\n          \"total cpu\": 0.0\n        },\n        \"memory\": {\n          \"peak_per_node\": 12582912.0\n        }\n      },\n      \"dataset_statistics\": []\n    }\n  },\n  \"status\": \"success\",\n  \"message\": \"\",\n  \"operation\": \"advanced_hunting\"\n}",
                 "version": "3.0.0",
                 "name": "Microsoft 365 Defender v2",
                 "operationTitle": "Run Advanced Hunting Query",
@@ -826,7 +826,7 @@
             "incident_id"
           ],
           "synchronous": false,
-          "lastModifyDate": 1795817029,
+          "lastModifyDate": 1795871439,
           "collection": "/api/3/workflow_collections/1dcec1da-5f93-58b8-bef7-313435125ae8",
           "versions": [],
           "triggerStep": "/api/3/workflow_steps/de870f35-3881-5d36-a586-f9199df79c92",

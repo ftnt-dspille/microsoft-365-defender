@@ -374,7 +374,7 @@ playbooks:
           Query: >-
             DeviceNetworkEvents
             | where Timestamp > ago(24h) and DeviceName in (dynamic({{ vars.device_list_json }}))
-            | summarize EventCount=count(), BytesSent=sum(RemoteSize), IsExternal=any(IsExternal)
+            | summarize EventCount=count(), RemoteIPs=make_set(RemoteIP, 20), RemoteIPTypes=make_set(RemoteIPType, 5)
               by DeviceName, InitiatingProcessFileName
         mock_result:
           # Fixture shape (Schema/Results/Stats) with one adaptation: the
@@ -391,17 +391,17 @@ playbooks:
                 Type: string
               - Name: EventCount
                 Type: int
-              - Name: BytesSent
-                Type: real
-              - Name: IsExternal
-                Type: bool
+              - Name: RemoteIPs
+                Type: dynamic
+              - Name: RemoteIPTypes
+                Type: dynamic
             Results:
               - Timestamp: '2025-06-03T10:15:22.1234567Z'
                 DeviceName: win11-workstation-01
                 InitiatingProcessFileName: powershell.exe
                 EventCount: 3
-                BytesSent: 15360.0
-                IsExternal: false
+                RemoteIPs: ['198.51.100.7']
+                RemoteIPTypes: ['Public']
             Stats:
               ExecutionTime: 0.117
               resource_usage:
