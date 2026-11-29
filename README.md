@@ -1,0 +1,47 @@
+# Microsoft 365 Defender v2 - FortiSOAR connector
+
+Microsoft 365 Defender (Defender XDR) and Defender for Endpoint in one connector: advanced hunting,
+incidents and alerts, indicators, files, and machine actions (isolate, unisolate, antivirus scan,
+investigation package, restrict and unrestrict app execution, stop and quarantine file).
+
+## Setting up a test environment
+
+1. Tenant and licences. Defender for Endpoint needs a licence that puts the devices under the Defender
+   plane. The lab used a Microsoft 365 E5 trial. Per-user E5 licences were assigned to the test users,
+   and the Defender API then answered after several hours. The lab first ran on Business Premium, which
+   puts endpoints in Defender for Business mode. Advanced hunting over device tables and
+   `restrict_app_execution` were not usable there, and we expect them to need Defender for Endpoint Plan 2.
+2. Onboard one Windows Server 2022 guest. In the Defender portal open Settings > Endpoints > Device
+   onboarding, download the onboarding package, run it as an administrator on the guest, and wait for
+   the device to show in the inventory. Onboarding took about two minutes in the lab. Lab guests are not
+   Intune enrolment targets, so do not treat this device as an Intune device.
+3. Entra ID > App registrations > New registration (single tenant). Certificates & secrets > New client
+   secret. Use application permissions with admin consent, not delegated ones: machine actions were refused
+   with delegated auth.
+4. API permissions, application roles with admin consent:
+   - Microsoft Graph: `ThreatHunting.Read.All` for advanced hunting.
+   - WindowsDefenderATP: `Machine.Read.All`, `Machine.ReadWrite.All`, `Machine.Scan`, `Machine.Isolate`,
+     `Machine.CollectForensics`, `Machine.RestrictExecution`, `Machine.StopAndQuarantine`, `Alert.Read.All`,
+     `Alert.ReadWrite.All`, `AdvancedQuery.Read.All`, `File.Read.All`, `Ip.Read.All`, `Url.Read.All`,
+     `Ti.Read.All`, `Ti.ReadWrite.All`. Add only the ones the operations you run need. A 403 names the
+     role it wants.
+   - Incident operations use the Microsoft Threat Protection API. Its roles are not listed here; if an
+     incident call returns 403, add the role the message names.
+5. Configure the connector. Get Access Token: `Without a User - Application Permission`. Verify SSL on.
+   Run Health Check.
+6. Seed a detection. Copy the standard antivirus test string (EICAR) to a file on the guest. Defender
+   prevents it and creates an alert and an incident within a few minutes. In the lab a second EICAR file
+   with the same signature produced no new alert, so use a new variant each time you need a fresh incident.
+   The hash must be on the device for `stop_and_quarantine_file`, which otherwise returns 404.
+7. Offline tests: `python3 -m venv .venv`, `uv pip install --python .venv/bin/python -r requirements-dev.txt`,
+   then `.venv/bin/python -m pytest -q`. Models, mocks and the playbook stepper run without network access.
+8. Live runs: `tools/capture_m365_defender.py` captures fixtures through the installed connector;
+   `tools/live_sweep.py` runs every operation and records the results in `docs/live-record.json`. Run the
+   playbook branches on the box with the scenario playbooks in `playbooks/`.
+9. Known limits. `restrict_app_execution` returned `Failed` (0x802A0001) on the API side while the device
+   showed the restriction applied, so check the device and run `unrestrict_app_execution` afterwards.
+   `run_av_scan` failed once device-side (0x800710DD). Advanced hunting over device tables returned
+   "Failed to resolve table" in the lab; we believe the licence mode is the cause, which is not verified.
+   Live response and other Plan 2 actions were not tested in the lab.
+
+If the framework pin in `requirements-dev.txt` cannot be fetched from git (the pinned `fsrpb` line failed in our check), install the other requirements, then the framework package from a local checkout: `uv pip install --python .venv/bin/python <framework-checkout>/packaging/fsr_playbooks`.
