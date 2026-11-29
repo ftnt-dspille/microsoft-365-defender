@@ -1,0 +1,207 @@
+{
+  "connector": "microsoft-365-defender-v2",
+  "version": "3.0.2",
+  "ops": [
+    {
+      "op": "list_machines",
+      "version": "3.0.2",
+      "status": "pass"
+    },
+    {
+      "op": "get_machine",
+      "version": "3.0.2",
+      "status": "pass"
+    },
+    {
+      "op": "get_machine_options",
+      "version": "3.0.2",
+      "status": "pass"
+    },
+    {
+      "op": "get_alert_options",
+      "version": "3.0.2",
+      "status": "pass"
+    },
+    {
+      "op": "get_incident_options",
+      "version": "3.0.2",
+      "status": "pass"
+    },
+    {
+      "op": "list_incidents",
+      "version": "3.0.2",
+      "status": "pass"
+    },
+    {
+      "op": "get_incident",
+      "version": "3.0.2",
+      "status": "pass"
+    },
+    {
+      "op": "list_alerts",
+      "version": "3.0.2",
+      "status": "pass"
+    },
+    {
+      "op": "get_alert",
+      "version": "3.0.2",
+      "status": "pass"
+    },
+    {
+      "op": "list_indicators",
+      "version": "3.0.2",
+      "status": "pass"
+    },
+    {
+      "op": "get_file_info",
+      "version": "3.0.2",
+      "status": "pass"
+    },
+    {
+      "op": "get_file_related_machines",
+      "version": "3.0.2",
+      "status": "pass"
+    },
+    {
+      "op": "get_file_related_alerts",
+      "version": "3.0.2",
+      "status": "pass"
+    },
+    {
+      "op": "advanced_hunting",
+      "version": "3.0.2",
+      "status": "pass"
+    },
+    {
+      "op": "execute_api_request",
+      "version": "3.0.2",
+      "status": "pass"
+    },
+    {
+      "op": "update_incident",
+      "version": "3.0.2",
+      "status": "pass"
+    },
+    {
+      "op": "update_alert",
+      "version": "3.0.2",
+      "status": "pass"
+    },
+    {
+      "op": "submit_indicator",
+      "version": "3.0.2",
+      "status": "pass"
+    },
+    {
+      "op": "delete_indicator",
+      "version": "3.0.2",
+      "status": "pass"
+    },
+    {
+      "op": "isolate_machine",
+      "version": "3.0.2",
+      "status": "pass"
+    },
+    {
+      "op": "get_machine_action",
+      "version": "3.0.2",
+      "status": "pass"
+    },
+    {
+      "op": "unisolate_machine",
+      "version": "3.0.2",
+      "status": "pass"
+    },
+    {
+      "op": "cancel_machine_action",
+      "version": "3.0.2",
+      "status": "pass"
+    },
+    {
+      "op": "run_av_scan",
+      "version": "3.0.2",
+      "status": "fail",
+      "reason": "action Failed, errorHResult 0x800710DD"
+    },
+    {
+      "op": "collect_investigation_package",
+      "version": "3.0.2",
+      "status": "pass"
+    },
+    {
+      "op": "get_investigation_package_sas_uri",
+      "version": "3.0.2",
+      "status": "pass"
+    },
+    {
+      "op": "restrict_app_execution",
+      "version": "3.0.2",
+      "status": "pass",
+      "reason": "applied on the device, verified device-side: the SENSE log shows restrictexecutioncommand succeeded and a code-integrity policy loaded; PowerShell ran in ConstrainedLanguage. The MDE action status reports Failed, which is wrong for this action on this device. Trust the device-side evidence. Unrestrict succeeded and PowerShell returned to FullLanguage.",
+      "api_status": "Failed, errorHResult 0x802A0001 (2 attempts)"
+    },
+    {
+      "op": "unrestrict_app_execution",
+      "version": "3.0.2",
+      "status": "pass"
+    },
+    {
+      "op": "stop_and_quarantine_file",
+      "version": "3.0.2",
+      "status": "fail",
+      "reason": "APIError: Microsoft Defender Error | Status=404 | Code=ResourceNotFound | Message=Sha1 <id> was not found in machine <id> Connector :: microsoft-365-defender-v2V3.0.2"
+    }
+  ],
+  "branches": [
+    {
+      "playbook": "Respond to Defender Endpoint Incident",
+      "branch": "Close No Device",
+      "status": "pass"
+    },
+    {
+      "playbook": "Respond to Defender Endpoint Incident",
+      "branch": "Close Not Onboarded",
+      "status": "blocked",
+      "reason": "tenant has one onboarded machine; no non-onboarded device can be produced"
+    },
+    {
+      "playbook": "Respond to Defender Endpoint Incident",
+      "branch": "Isolate Device",
+      "status": "pass",
+      "note": "device released by unisolate after the run"
+    },
+    {
+      "playbook": "Respond to Defender Endpoint Incident",
+      "branch": "Run AV Scan",
+      "status": "pass",
+      "note": "branch reached Responded; the MDE scan action itself failed device-side"
+    },
+    {
+      "playbook": "Respond to Defender Endpoint Incident",
+      "branch": "Collect Package",
+      "status": "pass"
+    },
+    {
+      "playbook": "Respond to Defender Endpoint Incident",
+      "branch": "Record No Action",
+      "status": "pass"
+    },
+    {
+      "playbook": "Triage Defender Incident to Response",
+      "branch": "Nothing To Triage",
+      "status": "pass"
+    },
+    {
+      "playbook": "Triage Defender Incident to Response",
+      "branch": "Approval approve (user path, no-user path)",
+      "status": "blocked",
+      "reason": "approval gate created no resumable manual input on this box; the Teams listener is stopped"
+    },
+    {
+      "playbook": "Triage Defender Incident to Response",
+      "branch": "Approval reject (Reject Comment, Held)",
+      "status": "blocked",
+      "reason": "same approval gate; run terminated, no change made"
+    }
+  ]
+}

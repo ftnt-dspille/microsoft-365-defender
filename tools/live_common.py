@@ -6,8 +6,9 @@ Environment (read at run time, never printed):
   LIVE_PARAMS     local JSON with the lab device name and test values
   LIVE_RUNS       local run log with timestamps (gitignored location)
 
-The tracked record docs/live-record.json holds statuses and sanitised reasons
-only. Timestamps, identifiers and raw errors go to the local run log.
+The sweep's tracked record docs/live-sweep-record.json holds statuses and sanitised
+reasons only. Timestamps, identifiers and raw errors go to the local run log. The
+harness owns docs/live-record.json (see live.yaml); the sweep never writes it.
 """
 from __future__ import annotations
 
@@ -20,7 +21,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-RECORD = REPO / "docs" / "live-record.json"
+RECORD = REPO / "docs" / "live-sweep-record.json"
 CONNECTOR = "microsoft-365-defender-v2"
 VERSION = "3.0.2"
 SCRATCH = Path.home() / "PycharmProjects" / "Miscellaneous" / "fortisoar" / "scratch"

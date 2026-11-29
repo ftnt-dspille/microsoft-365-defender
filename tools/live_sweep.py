@@ -9,8 +9,10 @@ the destructive machine actions. Destructive actions run only against the lab
 device named in the local params file, and every isolation or restriction is
 released in a finally block. A failed release is reported as a failure.
 
-Writes docs/live-record.json (statuses and sanitised reasons) and the local run
-log. Requires the connector configuration named by LIVE_CONFIG on the box.
+Writes docs/live-sweep-record.json (statuses and sanitised reasons) and the local
+run log. Requires the connector configuration named by LIVE_CONFIG on the box.
+The stateful operations here (create-then-read chains, machine actions that must
+settle, and releases) are not in live.yaml; see its not_live_testable list.
 """
 from __future__ import annotations
 

@@ -1,0 +1,149 @@
+# Live test for microsoft-365-defender-v2, run by `python -m pyfsr.connector_live`
+# (wrapped by `make live INSTANCE=<alias>`). Credentials come from the app registration on the
+# box configuration. The lab device, incidents, alerts and the test file hash come from
+# scratch/seed.json, written by `make seed`. No tenant value, device name or object id is here.
+connector: microsoft-365-defender-v2
+config: "M365 Lab"
+playbooks:
+  source: playbooks/playbooks.yaml
+  fsrpb_db: .cache/fsr_reference.db
+ops:
+  # ---- reads: machines, incidents, alerts, indicators, files, hunting, generic request ----------
+  - op: list_machines
+    params: {top: 50}
+  - op: get_machine
+    params: {id: "${seed:device_id}"}
+  - op: get_machine_options
+    params: {top: 5}
+    note: "dropdown"
+  - op: get_alert_options
+    params: {top: 5}
+    note: "dropdown"
+  - op: get_incident_options
+    params: {top: 5}
+    note: "dropdown"
+  - op: list_incidents
+    params: {top: 20}
+  - op: get_incident
+    params: {id: "${seed:incident_id}"}
+  - op: list_alerts
+    params: {top: 20}
+  - op: get_alert
+    params: {id: "${seed:alert_id}"}
+  - op: list_indicators
+    params: {}
+  - op: get_file_info
+    params: {sha1: "${seed:file_sha1}"}
+  - op: get_file_related_machines
+    params: {sha1: "${seed:file_sha1}"}
+  - op: get_file_related_alerts
+    params: {sha1: "${seed:file_sha1}"}
+  - op: advanced_hunting
+    params: {Query: "DeviceInfo | where DeviceName == '${seed:device_name}' | take 1"}
+    note: "device tables need Defender for Endpoint Plan 2 (README, known limits)"
+  - op: execute_api_request
+    params: {method: GET, endpoint: /api/machineactions, params: {"$top": 5}}
+
+  # ---- reversible writes: set a Resolved object to an open state, then put it back --------------
+  - op: update_incident
+    params: {id: "${seed:resolved_incident_id}", status: "In Progress"}
+    note: "set, then the revert below"
+  - op: update_incident
+    id: update_incident_revert
+    params: {id: "${seed:resolved_incident_id}", status: "Resolved"}
+    note: "revert"
+  - op: update_alert
+    params: {id: "${seed:resolved_alert_id}", status: "InProgress"}
+    note: "set, then the revert below"
+  - op: update_alert
+    id: update_alert_revert
+    params: {id: "${seed:resolved_alert_id}", status: "Resolved"}
+    note: "revert"
+
+  # ---- expected refusals ----------------------------------------------------------------------
+  - op: get_machine
+    id: get_machine_missing
+    params: {id: "00000000-0000-0000-0000-000000000000"}
+    expect: error
+    note: "404 for an unknown machine (null GUID) is an expected refusal"
+  - op: advanced_hunting
+    id: advanced_hunting_bad_table
+    params: {Query: "NotARealTable | take 1"}
+    expect: error
+    note: "400 for an unknown table is an expected refusal"
+
+branches:
+  # Triage playbook. Its List Incidents step reads Active incidents only, so this branch needs the
+  # tenant to hold no Active incident. With one, the approval gate is reached and cannot be answered live.
+  - name: triage_nothing_to_triage
+    playbook: "Triage Defender Incident to Response"
+    collection: "Sample - Microsoft 365 Defender v2 - 3.0.0"
+    expect_step: "Nothing To Triage"
+    expect_outcome: nothing_to_triage
+    timeout: 300
+  # Endpoint response playbook. Each branch answers the analyst gate, whose title is rendered from the
+  # incident and the device, so the answer key carries the same seed values.
+  - name: endpoint_close_no_device
+    playbook: "Respond to Defender Endpoint Incident"
+    collection: "Sample - Microsoft 365 Defender v2 - 3.0.0"
+    inputs: {incident_id: "${seed:no_device_incident_id}"}
+    expect_step: "Close No Device"
+    expect_outcome: no_device
+    timeout: 300
+  - name: endpoint_record_no_action
+    playbook: "Respond to Defender Endpoint Incident"
+    collection: "Sample - Microsoft 365 Defender v2 - 3.0.0"
+    inputs: {incident_id: "${seed:incident_id}"}
+    answers: {"Endpoint response for Defender incident ${seed:incident_id} on ${seed:device_name}": "no action"}
+    expect_step: "Record No Action"
+    expect_outcome: no_action
+    timeout: 300
+  - name: endpoint_run_av_scan
+    playbook: "Respond to Defender Endpoint Incident"
+    collection: "Sample - Microsoft 365 Defender v2 - 3.0.0"
+    inputs: {incident_id: "${seed:incident_id}"}
+    answers: {"Endpoint response for Defender incident ${seed:incident_id} on ${seed:device_name}": "av scan"}
+    expect_step: "Responded"
+    expect_outcome: responded
+    timeout: 900
+    note: "a Quick scan; the Defender scan can still settle Failed device-side (see the sweep record)"
+  - name: endpoint_collect_package
+    playbook: "Respond to Defender Endpoint Incident"
+    collection: "Sample - Microsoft 365 Defender v2 - 3.0.0"
+    inputs: {incident_id: "${seed:incident_id}"}
+    answers: {"Endpoint response for Defender incident ${seed:incident_id} on ${seed:device_name}": "collect package"}
+    expect_step: "Responded"
+    expect_outcome: responded
+    timeout: 900
+  # Isolation runs last. The release runs in `after`, which runs even when the branch fails.
+  - name: endpoint_isolate_device
+    playbook: "Respond to Defender Endpoint Incident"
+    collection: "Sample - Microsoft 365 Defender v2 - 3.0.0"
+    inputs: {incident_id: "${seed:incident_id}"}
+    answers: {"Endpoint response for Defender incident ${seed:incident_id} on ${seed:device_name}": "isolate"}
+    expect_step: "Responded"
+    expect_outcome: responded
+    timeout: 900
+    after:
+      - {op: unisolate_machine, id: endpoint_isolate_device_release, params: {id: "${seed:device_id}", comment: "FortiSOAR connector harness release"}}
+not_live_testable:
+  - item: "submit_indicator then delete_indicator"
+    reason: "create-then-delete chain: the indicator id from the submit feeds the delete. tools/live_sweep.py runs both and deletes the indicator in the same run"
+  - item: "get_machine_action"
+    reason: "needs the id of an action created earlier in the run. tools/live_sweep.py reads the isolate action it created"
+  - item: "isolate_machine and unisolate_machine as standalone operations"
+    reason: "the call returns an action id that must reach Succeeded before the release. tools/live_sweep.py waits for each action. The endpoint isolate branch covers the playbook path with a release in after"
+  - item: "cancel_machine_action"
+    reason: "needs an in-flight scan id from run_av_scan and a poll for Cancelled. tools/live_sweep.py cancels its own scan (cancel_machine_action)"
+  - item: "run_av_scan, collect_investigation_package, get_investigation_package_sas_uri as standalone operations"
+    reason: "the POST answers before the action settles, so a standalone op would pass on an action that Defender later fails (0x800710DD was seen). The package SAS read needs the collected action id. tools/live_sweep.py waits for Succeeded and chains the id"
+  - item: "restrict_app_execution and unrestrict_app_execution"
+    reason: "the API reports Failed while the device shows the restriction applied, and the release must run even on failure. tools/live_sweep.py restricts, verifies the device, and releases in a finally block. Not run from the harness"
+  - item: "stop_and_quarantine_file"
+    reason: "needs the file present on the lab device and an action that settles Succeeded. tools/live_sweep.py makes the call; the sweep record holds the last result (404 when the hash is not on the device)"
+  - item: "Respond to Defender Endpoint Incident: Close Not Onboarded branch"
+    reason: "the tenant has one onboarded machine, so no non-onboarded device can be produced (sweep record: blocked)"
+  - item: "Triage Defender Incident to Response: approve and reject branches"
+    reason: "the Approval gate is not resumable through the API; the run terminated with no change (sweep record: blocked). The approve path would also update the Defender incident and block an IP on Graph"
+  - item: "HTTP 401 and 429 from the connector"
+    reason: "needs a configuration with a wrong client secret, which is not on the box; the 401 and 429 fixtures in mocks/ are labelled synthetic and no live call produces a throttled 429"

@@ -35,9 +35,9 @@ investigation package, restrict and unrestrict app execution, stop and quarantin
    The hash must be on the device for `stop_and_quarantine_file`, which otherwise returns 404.
 7. Offline tests: `python3 -m venv .venv`, `uv pip install --python .venv/bin/python -r requirements-dev.txt`,
    then `.venv/bin/python -m pytest -q`. Models, mocks and the playbook stepper run without network access.
-8. Live runs: `tools/capture_m365_defender.py` captures fixtures through the installed connector;
-   `tools/live_sweep.py` runs every operation and records the results in `docs/live-record.json`. Run the
-   playbook branches on the box with the scenario playbooks in `playbooks/`.
+8. Live runs: `tools/capture_m365_defender.py` captures fixtures through the installed connector. The
+   harness runs `live.yaml` and records the results in `docs/live-record.json`; `tools/live_sweep.py` runs the
+   stateful operations and records them in `docs/live-sweep-record.json`. See "Make targets" below.
 9. Known limits. `restrict_app_execution` returned `Failed` (0x802A0001) on the API side while the device
    showed the restriction applied, so check the device and run `unrestrict_app_execution` afterwards.
    `run_av_scan` failed once device-side (0x800710DD). Advanced hunting over device tables returned
@@ -45,3 +45,15 @@ investigation package, restrict and unrestrict app execution, stop and quarantin
    Live response and other Plan 2 actions were not tested in the lab.
 
 If the framework pin in `requirements-dev.txt` cannot be fetched from git (the pinned `fsrpb` line failed in our check), install the other requirements, then the framework package from a local checkout: `uv pip install --python .venv/bin/python <framework-checkout>/packaging/fsr_playbooks`.
+
+## Make targets
+
+- `make test`: offline suite with the coverage gate (`COV_MIN`, default 80). No box or tenant call.
+- `make seed INSTANCE=<alias> LIVE_ENV=<envrun file>`: read-only. Resolves the lab device, one incident with the
+  device as its first evidence, one incident without device evidence, a Resolved incident and alert, and the test
+  file hash into `scratch/seed.json` (gitignored). It creates and deletes nothing on the tenant.
+- `make live INSTANCE=<alias> LIVE_ENV=<envrun file>`: runs `live.yaml` (reads, reversible incident and alert
+  updates, expected refusals, and the playbook branches). The harness writes `docs/live-record.json`. The stateful
+  operations (indicator create and delete, machine actions that must settle, restrict and release) stay in
+  `tools/live_sweep.py`, which writes `docs/live-sweep-record.json`. `live.yaml` lists each of them under
+  `not_live_testable`.
