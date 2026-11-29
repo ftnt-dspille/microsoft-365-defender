@@ -74,7 +74,9 @@ ops:
 
 branches:
   # Triage playbook. Its List Incidents step reads Active incidents only, so this branch needs the
-  # tenant to hold no Active incident. With one, the approval gate is reached and cannot be answered live.
+  # tenant to hold no Active incident. tools/reset_triage_precondition.py resolves the Active incidents that
+  # earlier runs left (make live runs it first), and this branch runs before the endpoint branches, which
+  # create new Active incidents.
   - name: triage_nothing_to_triage
     playbook: "Triage Defender Incident to Response"
     collection: "Sample - Microsoft 365 Defender v2 - 3.0.0"
@@ -86,14 +88,14 @@ branches:
   - name: endpoint_close_no_device
     playbook: "Respond to Defender Endpoint Incident"
     collection: "Sample - Microsoft 365 Defender v2 - 3.0.0"
-    inputs: {incident_id: "${seed:no_device_incident_id}"}
+    env: {incident_id: "${seed:no_device_incident_id}"}
     expect_step: "Close No Device"
     expect_outcome: no_device
     timeout: 300
   - name: endpoint_record_no_action
     playbook: "Respond to Defender Endpoint Incident"
     collection: "Sample - Microsoft 365 Defender v2 - 3.0.0"
-    inputs: {incident_id: "${seed:incident_id}"}
+    env: {incident_id: "${seed:incident_id}"}
     answers: {"Endpoint response for Defender incident ${seed:incident_id} on ${seed:device_name}": "no action"}
     expect_step: "Record No Action"
     expect_outcome: no_action
@@ -101,7 +103,7 @@ branches:
   - name: endpoint_run_av_scan
     playbook: "Respond to Defender Endpoint Incident"
     collection: "Sample - Microsoft 365 Defender v2 - 3.0.0"
-    inputs: {incident_id: "${seed:incident_id}"}
+    env: {incident_id: "${seed:incident_id}"}
     answers: {"Endpoint response for Defender incident ${seed:incident_id} on ${seed:device_name}": "av scan"}
     expect_step: "Responded"
     expect_outcome: responded
@@ -110,22 +112,25 @@ branches:
   - name: endpoint_collect_package
     playbook: "Respond to Defender Endpoint Incident"
     collection: "Sample - Microsoft 365 Defender v2 - 3.0.0"
-    inputs: {incident_id: "${seed:incident_id}"}
+    env: {incident_id: "${seed:incident_id}"}
     answers: {"Endpoint response for Defender incident ${seed:incident_id} on ${seed:device_name}": "collect package"}
     expect_step: "Responded"
     expect_outcome: responded
     timeout: 900
-  # Isolation runs last. The release runs in `after`, which runs even when the branch fails.
-  - name: endpoint_isolate_device
-    playbook: "Respond to Defender Endpoint Incident"
-    collection: "Sample - Microsoft 365 Defender v2 - 3.0.0"
-    inputs: {incident_id: "${seed:incident_id}"}
-    answers: {"Endpoint response for Defender incident ${seed:incident_id} on ${seed:device_name}": "isolate"}
-    expect_step: "Responded"
-    expect_outcome: responded
-    timeout: 900
-    after:
-      - {op: unisolate_machine, id: endpoint_isolate_device_release, params: {id: "${seed:device_id}", comment: "FortiSOAR connector harness release"}}
+  # SKIPPED for this run only: the lab device is mid-Windows-Update and about to enrol in Intune, so it must
+  # not be isolated now. To re-enable, restore the block below (commit 96bd585 has it as written) and remove
+  # the matching not_live_testable entry.
+  # # Isolation runs last. The release runs in `after`, which runs even when the branch fails.
+  # - name: endpoint_isolate_device
+  #   playbook: "Respond to Defender Endpoint Incident"
+  #   collection: "Sample - Microsoft 365 Defender v2 - 3.0.0"
+  #   env: {incident_id: "${seed:incident_id}"}
+  #   answers: {"Endpoint response for Defender incident ${seed:incident_id} on ${seed:device_name}": "isolate"}
+  #   expect_step: "Responded"
+  #   expect_outcome: responded
+  #   timeout: 900
+  #   after:
+  #     - {op: unisolate_machine, id: endpoint_isolate_device_release, params: {id: "${seed:device_id}", comment: "FortiSOAR connector harness release"}}
 not_live_testable:
   - item: "submit_indicator then delete_indicator"
     reason: "create-then-delete chain: the indicator id from the submit feeds the delete. tools/live_sweep.py runs both and deletes the indicator in the same run"
@@ -147,3 +152,5 @@ not_live_testable:
     reason: "the Approval gate is not resumable through the API; the run terminated with no change (sweep record: blocked). The approve path would also update the Defender incident and block an IP on Graph"
   - item: "HTTP 401 and 429 from the connector"
     reason: "needs a configuration with a wrong client secret, which is not on the box; the 401 and 429 fixtures in mocks/ are labelled synthetic and no live call produces a throttled 429"
+  - item: "endpoint_isolate_device branch (isolate, then unisolate in after) and its release"
+    reason: "skipped for this run: the lab device is mid-Windows-Update and about to enrol in Intune, so it is not isolated now. Re-enable by restoring the commented branch in live.yaml"

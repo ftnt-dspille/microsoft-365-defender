@@ -34,4 +34,5 @@ seed: setup
 
 live: setup
 	@test -n "$(INSTANCE)" || { echo "usage: make live INSTANCE=<pyfsr-alias>" >&2; exit 2; }
+	$(ENVRUN) $(PYTHON) tools/reset_triage_precondition.py --instance $(INSTANCE)
 	$(ENVRUN) $(PYTHON) -m pyfsr.connector_live --instance $(INSTANCE)
