@@ -2,12 +2,6 @@ import base64
 import binascii
 import json
 import re
-""" Copyright start
-  Copyright (C) 2008 - 2024 Fortinet Inc.
-  All rights reserved.
-  FORTINET CONFIDENTIAL & FORTINET PROPRIETARY SOURCE CODE
-  Copyright end """
-
 """One request layer for every Defender and Graph surface the connector calls.
 
 Each surface takes its own token scope:

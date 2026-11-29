@@ -1,9 +1,3 @@
-""" Copyright start
-  Copyright (C) 2008 - 2024 Fortinet Inc.
-  All rights reserved.
-  FORTINET CONFIDENTIAL & FORTINET PROPRIETARY SOURCE CODE
-  Copyright end """
-
 """Option lists behind the id dropdowns of the operations (hidden from the palette).
 
 Each returns plain ``"Name [id]"`` strings, newest first where the API sorts. The id

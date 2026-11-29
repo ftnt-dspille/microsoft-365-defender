@@ -1,9 +1,3 @@
-""" Copyright start
-  Copyright (C) 2008 - 2024 Fortinet Inc.
-  All rights reserved.
-  FORTINET CONFIDENTIAL & FORTINET PROPRIETARY SOURCE CODE
-  Copyright end """
-
 """Incident, advanced hunting and generic-request operations, plus the dispatch table."""
 import re
 

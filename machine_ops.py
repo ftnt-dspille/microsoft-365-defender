@@ -1,9 +1,3 @@
-""" Copyright start
-  Copyright (C) 2008 - 2024 Fortinet Inc.
-  All rights reserved.
-  FORTINET CONFIDENTIAL & FORTINET PROPRIETARY SOURCE CODE
-  Copyright end """
-
 """Machines, machine actions, alerts, indicators and files on the WindowsDefenderATP surface.
 
 Every call here uses the WindowsDefenderATP token (app-only) against the
