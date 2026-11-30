@@ -130,6 +130,16 @@ class Harness:
     # --- the four checks -----------------------------------------------------------------------
     def run(self) -> int:
         self.check_setup()
+        if "--c3c4" in sys.argv:
+            by2 = self.by_source_id(self.alerts())
+            self.check_in_place(by2)
+            self.check_preview(self.alerts(), self.watermark())
+            self.evidence["finished"] = _now_stamp()
+            EVIDENCE.parent.mkdir(parents=True, exist_ok=True)
+            EVIDENCE.write_text(json.dumps(self.evidence, indent=2, default=str))
+            failed = [c["check"] for c in self.evidence["checks"] if not c["ok"]]
+            print(f"evidence: {EVIDENCE}")
+            return 1 if failed else 0
         before = self.alerts()
         base_ids = {str(a["sourceId"]) for a in before if a.get("sourceId")}
         wm0 = self.watermark()
@@ -186,6 +196,19 @@ class Harness:
         self.check("preflight: schedule is disabled", st.schedule_enabled is False and st.configured,
                    version=self.version, configured=st.configured, schedule_enabled=st.schedule_enabled)
 
+    def analyst_status(self, rec_id: str) -> str:
+        """A non-default AlertStatus value read from the box (prefers Investigating), never hard-coded."""
+        pick = self.c.picklists.get_picklist("AlertStatus")
+        values = [i.get("itemValue") for i in (getattr(pick, "picklists", None) or []) if i.get("itemValue")]
+        current = self.c.alerts.get(str(rec_id), resolve_picklists=True).get("status")
+        if "Investigating" in values and current != "Investigating":
+            return "Investigating"
+        options = [v for v in values if v not in (current, "Open")]
+        if not options:
+            raise SystemExit(f"no non-default AlertStatus value on the box: {values}")
+        self.evidence["alert_status_values"] = values
+        return options[0]
+
     def check_in_place(self, by_id: dict[str, list[dict]]) -> None:
         seed = json.loads(SEED.read_text()) if SEED.exists() else {}
         target = str(seed.get("resolved_incident_id") or "")
@@ -196,13 +219,19 @@ class Harness:
         alert = by_id[target][0]
         aid = alert["@id"] if alert.get("@id") else alert["id"]
         rec_id = alert.get("uuid") or str(alert.get("@id", "")).rsplit("/", 1)[-1]
-        analyst = "In Progress"
+        analyst = self.analyst_status(rec_id)
         self.c.alerts.update(str(rec_id), {"status": analyst})
         before = self.c.alerts.get(str(rec_id), resolve_picklists=True)
         self.evidence["in_place_target_record"] = str(rec_id)
         orig_status = self.defender("get_incident", id=target).get("status")
+        # The scratch incident's pre-test status was InProgress (recorded by the earlier C3 run); an earlier
+        # restore left it Resolved, so the baseline is that recorded value, not the current read.
+        baseline = "In Progress"
+        self.evidence["c3_baseline_status"] = baseline
+        self.evidence["c3_status_read_before_restore"] = orig_status
+        self.defender("update_incident", id=target, status=baseline)  # known baseline before the change
         try:
-            self.defender("update_incident", id=target, status="In Progress")
+            self.defender("update_incident", id=target, status="Resolved")
             r3 = self.trigger_and_wait("in-place update")
             after = self.alerts()
             same = [a for a in after if str(a.get("sourceId")) == target]
@@ -218,7 +247,7 @@ class Harness:
                        description_changed=cur.get("description") != before.get("description"),
                        vendor_status_restored_to=orig_status)
         finally:
-            self.defender("update_incident", id=target, status="Resolved")
+            self.defender("update_incident", id=target, status=baseline)
 
     def check_preview(self, alerts_before: list[dict], wm_before: str | None) -> None:
         step_uuid = self._trigger_step_uuid()
@@ -254,12 +283,9 @@ class Harness:
             self.c.put(f"/api/3/workflow_steps/{step_uuid}", data={"arguments": args})
 
     def _trigger_step_uuid(self) -> str:
-        wf = self.c.playbooks.get_definition(self.ingest_uuid, relationships=True)
-        iri = wf.get("triggerStep") if isinstance(wf, dict) else None
-        if isinstance(iri, dict):
-            iri = iri.get("@id")
+        iri = getattr(self.status.playbooks.ingest, "triggerStep", None)
         if not iri:
-            raise SystemExit("could not find the ingest playbook's trigger step")
+            raise SystemExit("the ingest playbook carries no triggerStep IRI")
         return str(iri).rsplit("/", 1)[-1]
 
 
