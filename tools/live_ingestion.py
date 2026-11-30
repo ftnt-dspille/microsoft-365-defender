@@ -232,6 +232,11 @@ class Harness:
         self.defender("update_incident", id=target, status=baseline)  # known baseline before the change
         try:
             self.defender("update_incident", id=target, status="Resolved")
+            # The ingest must read the change: wait (bounded, six reads) until Defender answers Resolved.
+            for _ in range(6):
+                if self.defender("get_incident", id=target).get("status") == "Resolved":
+                    break
+                time.sleep(10)
             r3 = self.trigger_and_wait("in-place update")
             after = self.alerts()
             same = [a for a in after if str(a.get("sourceId")) == target]
@@ -239,48 +244,58 @@ class Harness:
             self.check("C3 in-place update keeps the record and the analyst status",
                        r3["status"] in OK_RUN and len(same) == 1 and same[0].get("uuid", same[0].get("@id", "").rsplit("/", 1)[-1]) == rec_id
                        and cur.get("status") == analyst and cur.get("state") == before.get("state")
-                       and cur.get("description") != before.get("description"),
+                       and "vendor status Resolved" in (cur.get("description") or ""),
                        run=r3["task_id"], run_status=r3["status"], matching_alerts=len(same),
                        record_id_same=same[0].get("uuid", same[0].get("@id", "").rsplit("/", 1)[-1]) == rec_id if same else None,
                        analyst_status_before=before.get("status"), analyst_status_after=cur.get("status"),
                        state_before=before.get("state"), state_after=cur.get("state"),
                        description_changed=cur.get("description") != before.get("description"),
+                       vendor_status_in_description="vendor status Resolved" in (cur.get("description") or ""),
                        vendor_status_restored_to=orig_status)
         finally:
             self.defender("update_incident", id=target, status=baseline)
+        # Independent re-read after the restore: the incident must be back at its baseline status.
+        api_baseline = "InProgress" if baseline == "In Progress" else baseline
+        # Defender can answer the read before the restore has propagated: poll, bounded to six reads.
+        reads = []
+        for attempt in range(6):
+            reread = self.defender("get_incident", id=target).get("status")
+            reads.append(reread)
+            if reread == api_baseline:
+                break
+            time.sleep(10)
+        self.check("C3 restore: Defender incident is back at its baseline status", reread == api_baseline,
+                   incident=target, baseline=api_baseline, reads=reads)
 
     def check_preview(self, alerts_before: list[dict], wm_before: str | None) -> None:
-        step_uuid = self._trigger_step_uuid()
-        original = self.c.get(f"/api/3/workflow_steps/{step_uuid}")
-        args = dict(original.get("arguments") or {})
-        had_request = "request" in args
-        original_request = args.get("request")
-        args["request"] = {"env_setup": True}
+        """Data Mapping preview: the ingest playbook fired with request.env_setup (the Sentinel method)."""
+        ing = self.ingest_uuid
+        resp = self.c.post(f"/api/triggers/1/notrigger/{ing}", data={"request": {"env_setup": True}})
+        tid = resp.get("task_id") or (resp.get("task_ids") or [None])[0]
+        node = self.c.playbooks.wait(tid, timeout=WAIT_S, interval=5)
+        tree = self.c.playbooks.run_tree(tid)
+        status = getattr(node, "status", None) or getattr(tree, "status", None)
+        self.evidence["runs"].append({"label": "mapping preview (env_setup)", "task_id": tid, "status": status,
+                                      "pk": getattr(tree, "pk", None)})
+        steps = {}
         try:
-            self.c.put(f"/api/3/workflow_steps/{step_uuid}", data={"arguments": args})
-            r4 = self.trigger_and_wait("mapping preview (env_setup)")
+            steps = self.c.playbooks.run_env(str(tree.pk)).steps
+        except Exception:  # noqa: BLE001 - step results need debug logging; the step names still come back
             steps = {}
-            try:
-                steps = self.c.playbooks.run_env(r4["pk"]).steps if r4.get("pk") else {}
-            except Exception:  # noqa: BLE001 - step results need debug logging; names still come back
-                steps = {}
-            names = set(steps)
-            after = self.alerts()
-            wm_after = self.watermark()
-            sample = (steps.get("Return Sample").result if steps.get("Return Sample") else None)
-            self.check("C4 mapping preview returns a sample and writes nothing",
-                       r4["status"] in OK_RUN and len(after) == len(alerts_before)
-                       and wm_after == wm_before and ("Return Sample" in names or sample is not None)
-                       and "Create Record" not in names,
-                       run=r4["task_id"], run_status=r4["status"], alerts_before=len(alerts_before),
-                       alerts_after=len(after), watermark_before=wm_before, watermark_after=wm_after,
-                       steps_seen=sorted(names), sample_returned=sample is not None)
-        finally:
-            if had_request:
-                args["request"] = original_request
-            else:
-                args.pop("request", None)
-            self.c.put(f"/api/3/workflow_steps/{step_uuid}", data={"arguments": args})
+        raw = steps.get("Return Sample").result if steps.get("Return Sample") else None
+        sample = raw.get("sample") if isinstance(raw, dict) else None
+        after = self.alerts()
+        wm_after = self.watermark()
+        names = set(steps)
+        create_status = steps.get("Create Record").status if steps.get("Create Record") else "not run"
+        create_skipped = create_status in ("not run", "skipped")
+        sample_ok = isinstance(sample, dict) and bool(sample.get("name") or sample.get("incidentId"))
+        self.check("C4 mapping preview returns a sample, skips Create Record, moves nothing",
+                   status in OK_RUN and sample_ok and create_skipped
+                   and len(after) == len(alerts_before) and wm_after == wm_before,
+                   run=tid, run_status=status, sample_returned=sample_ok, create_record_step=create_status,
+                   alerts_before=len(alerts_before), alerts_after=len(after),
+                   watermark_before=wm_before, watermark_after=wm_after, steps_seen=sorted(names))
 
     def _trigger_step_uuid(self) -> str:
         iri = getattr(self.status.playbooks.ingest, "triggerStep", None)
