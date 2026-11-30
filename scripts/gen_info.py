@@ -26,7 +26,7 @@ sys.path.insert(0, str(REPO))
 from typed.microsoft_365_defender import OPERATION_MODELS  # noqa: E402
 
 INFO = REPO / "info.json"
-VERSION = "3.0.2"
+VERSION = "3.0.4"
 NAME = "microsoft-365-defender-v2"
 LABEL = "Microsoft 365 Defender v2"
 

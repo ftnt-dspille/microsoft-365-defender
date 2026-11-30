@@ -46,12 +46,37 @@ investigation package, restrict and unrestrict app execution, stop and quarantin
 
 If the framework pin in `requirements-dev.txt` cannot be fetched from git (the pinned `fsrpb` line failed in our check), install the other requirements, then the framework package from a local checkout: `uv pip install --python .venv/bin/python <framework-checkout>/packaging/fsr_playbooks`.
 
+## Data ingestion (Data Ingestion Wizard)
+
+`playbooks/ingestion.yaml` is the wizard collection "Sample - Microsoft 365 Defender v2 Ingestion - 3.0.3". It
+pulls Defender incidents with the List Incidents operation (`lastUpdateTime` filter, all pages) and writes each one
+as a FortiSOAR alert keyed on `incidentId`:
+
+- the watermark (last pull time) advances only after the alerts are written, and a window of 500 or more incidents
+  fails the run instead of skipping records;
+- an incident updated later changes its alert in place (no duplicate); status and state are set on create and never
+  reset by a later pull, so analyst triage is kept;
+- severity maps Informational to Low, Low, Medium and High; anything else is Medium;
+- the schedule is created disabled.
+
+The collection is generated, not hand-edited: `playbooks/ingestion_spec.py` builds it from
+`fsr_playbooks.ingestion_template` in the framework repo, replacing the template's REST stand-in Fetch step with the
+List Incidents operation. Regenerate with the framework's interpreter, then `python3 playbooks/build.py`, which
+compiles both YAML sources into `playbooks/playbooks.json` and pins the connector's steps to `info.json`'s version
+with no box configuration IDs (`pyfsr.connector_live.pin_own_connector` and `strip_box_config_ids`).
+
+Setup on a box (idempotent, schedule left disabled): `make ingestion-setup INSTANCE=<alias> LIVE_ENV=<envrun file>`.
+Enable the schedule in the Data Ingestion screen when a poller is wanted. Run it once now: `make ingestion ...`.
+
 ## Make targets
 
 - `make test`: offline suite with the coverage gate (`COV_MIN`, default 80). No box or tenant call.
 - `make seed INSTANCE=<alias> LIVE_ENV=<envrun file>`: read-only. Resolves the lab device, one incident with the
   device as its first evidence, one incident without device evidence, a Resolved incident and alert, and the test
   file hash into `scratch/seed.json` (gitignored). It creates and deletes nothing on the tenant.
+- `make ingestion INSTANCE=<alias> LIVE_ENV=<envrun file>`: live proof of the ingestion playbooks. Runs one first
+  pull, a re-pull, an in-place update of an ingested incident (restored afterwards), and the mapping preview, and
+  checks each against Defender and the alerts module. Writes `scratch/ingestion-evidence.json` (gitignored).
 - `make live INSTANCE=<alias> LIVE_ENV=<envrun file>`: runs `live.yaml` (reads, reversible incident and alert
   updates, expected refusals, and the playbook branches). The harness writes `docs/live-record.json`. The stateful
   operations (indicator create and delete, machine actions that must settle, restrict and release) stay in

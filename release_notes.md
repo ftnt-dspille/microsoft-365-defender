@@ -1,5 +1,14 @@
 # Release notes
 
+## 3.0.4
+
+- Fixed: the watermark was never read. The window start was computed in the same set_variable step that sets the last pull time, so every pull fell back to the backfill window. The window is now its own step.
+
+## 3.0.3
+
+- New: Data Ingestion Wizard playbooks for incidents (collection "Sample - Microsoft 365 Defender v2 Ingestion - 3.0.3"). The Fetch step runs List Incidents on incidents updated since the last pull (get-all pages, 60-second lag). Each incident becomes a FortiSOAR alert keyed on its incident id, so a later update of the same incident changes that alert in place. Severity maps Informational to Low, Low, Medium and High; an unmapped value is Medium. Status and state are set when the alert is created and are not reset by later pulls, so triage in FortiSOAR is kept. A window of 500 or more incidents fails the run rather than advance the pull time past records it did not read (Maximum Records Per Run is editable).
+- The ingestion schedule is created disabled by the wizard setup; enable it in the Data Ingestion screen.
+
 ## 3.0.2
 
 - Known issue: Restrict App Execution can apply on the device while the MDE action status reports Failed (errorHResult 0x802A0001). The device-side SENSE log showed the restriction applied and PowerShell ran in ConstrainedLanguage. After a restrict, run Unrestrict App Execution to verify and clear it, even when the API reports Failed.

@@ -23,7 +23,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 RECORD = REPO / "docs" / "live-sweep-record.json"
 CONNECTOR = "microsoft-365-defender-v2"
-VERSION = "3.0.2"
+VERSION = "3.0.4"
 SCRATCH = Path.home() / "PycharmProjects" / "Miscellaneous" / "fortisoar" / "scratch"
 DEFAULT_PARAMS = SCRATCH / "live-params" / "microsoft-365-defender-v2.json"
 DEFAULT_RUNS = SCRATCH / "live-runs" / "microsoft-365-defender-v2-runs.json"

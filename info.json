@@ -1,7 +1,7 @@
 {
   "name": "microsoft-365-defender-v2",
   "label": "Microsoft 365 Defender v2",
-  "version": "3.0.2",
+  "version": "3.0.4",
   "description": "Microsoft 365 Defender For Endpoints is a unified platform for preventative protection, post-breach detection, automated investigation, and response. This connector facilitates the automated operations related to files, machines, IP, Domain, actor etc.",
   "publisher": "Fortinet",
   "cs_approved": true,
