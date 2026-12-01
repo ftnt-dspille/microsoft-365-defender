@@ -1,5 +1,9 @@
 # Release notes
 
+## 3.0.6
+
+- Fixed: the in-process token cache was keyed on tenant, client id and scope but not on the client secret, so a configuration with a wrong secret silently rode on the valid token another configuration with the same client id had cached. A wrong secret now mints its own token and is refused by the identity platform (AADSTS7000215).
+
 ## 3.0.5
 
 - Fixed: a 403 whose body names a missing permission (the marker set: "required scopes are missing", "does not contain valid permissions", "required roles are missing", "missing application roles", "requires the following permissions") now drops the cached token and retries once, like a 401 already did. This covers the token minted before a consent change: the app holds the permission, the cached token does not. A 403 without any marker is a real authorization denial - the app role is absent, so refreshing cannot help - and is not retried.

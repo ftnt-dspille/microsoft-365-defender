@@ -22,7 +22,7 @@
 #     revokeSignInSessions live on Graph, not on api.security.microsoft.com.
 #   - for the mock run: neither connector needs to be configured.
 
-collection: Sample - Microsoft 365 Defender v2 - 3.0.0
+collection: Sample - Microsoft 365 Defender v2 - 3.0.6
 description: >-
   Sample playbooks for the "Microsoft 365 Defender" connector. If you are
   planning to use the sample playbooks in your environment, ensure that you

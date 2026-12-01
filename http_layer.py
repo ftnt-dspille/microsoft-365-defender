@@ -45,11 +45,16 @@ _TOKENS = {}
 
 
 def _token_for(config, scope, refresh=False):
-    """App-only token for ``scope``, cached per (tenant, client, scope)."""
+    """App-only token for ``scope``, cached per (tenant, client, secret, scope).
+
+    The secret is part of the key: a configuration with a wrong secret must mint
+    and fail with the identity platform's error, not silently ride on the valid
+    token another configuration with the same client id already cached.
+    """
     if config.get('auth_type') == AUTH_BEHALF_OF_USER:
         raise ConnectorError('This operation needs the "Without a User - Application Permission" auth type')
     ms = MicrosoftAuth(config)
-    key = (ms.token_url, ms.client_id, scope)
+    key = (ms.token_url, ms.client_id, ms.client_secret, scope)
     cached = _TOKENS.get(key)
     if cached and cached[1] > time() and not refresh:
         return cached[0]
@@ -175,7 +180,8 @@ def call(method, base, path, config, connector_info, scope=MTP_SCOPE, params=Non
 
         if (response.status_code == 401 or _names_missing_scopes(response)) and not refreshed:
             refreshed = True
-            _TOKENS.pop((MicrosoftAuth(config).token_url, config.get('client_id'), scope), None)
+            ms = MicrosoftAuth(config)
+            _TOKENS.pop((ms.token_url, ms.client_id, ms.client_secret, scope), None)
             logger.info('Defender answered %s; refreshing the token once', response.status_code)
             continue
         if response.status_code == 429 and throttled < MAX_THROTTLE_RETRIES:

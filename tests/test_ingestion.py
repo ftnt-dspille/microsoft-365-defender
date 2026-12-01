@@ -20,7 +20,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "playbooks"))
 
 CONNECTOR = "microsoft-365-defender-v2"
-INGEST_COLLECTION = "Sample - Microsoft 365 Defender v2 Ingestion - 3.0.5"
+INGEST_COLLECTION = "Sample - Microsoft 365 Defender v2 Ingestion - 3.0.6"
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 INIT = ">> Microsoft 365 Defender v2 > Init Macros"
 FETCH = "> Microsoft 365 Defender v2 > Fetch"

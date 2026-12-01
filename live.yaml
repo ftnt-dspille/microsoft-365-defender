@@ -65,12 +65,23 @@ ops:
     id: get_machine_missing
     params: {id: "00000000-0000-0000-0000-000000000000"}
     expect: error
-    note: "404 for an unknown machine (null GUID) is an expected refusal"
+    expect_error: {status: 400, contains: "String should match pattern"}
+    note: "the connector refuses a non-40-hex machine id before any call (400 Invalid input)"
   - op: advanced_hunting
     id: advanced_hunting_bad_table
     params: {Query: "NotARealTable | take 1"}
     expect: error
+    expect_error: {status: 400, contains: "Failed to resolve table"}
     note: "400 for an unknown table is an expected refusal"
+
+  # ---- bad-secret configuration ----------------------------------------------------------------
+  - op: list_machines
+    id: bad_secret_refused
+    config: "M365 Lab bad secret"
+    params: {top: 1}
+    expect: error
+    expect_error: {status: 400, contains: "AADSTS7000215"}
+    note: "a wrong client secret must mint its own token and be refused, not ride on the cached one"
 
 branches:
   # Triage playbook. Its List Incidents step reads Active incidents only, so this branch needs the
@@ -79,7 +90,7 @@ branches:
   # create new Active incidents.
   - name: triage_nothing_to_triage
     playbook: "Triage Defender Incident to Response"
-    collection: "Sample - Microsoft 365 Defender v2 - 3.0.0"
+    collection: "Sample - Microsoft 365 Defender v2 - 3.0.6"
     expect_step: "Nothing To Triage"
     expect_outcome: nothing_to_triage
     timeout: 300
@@ -87,14 +98,14 @@ branches:
   # incident and the device, so the answer key carries the same seed values.
   - name: endpoint_close_no_device
     playbook: "Respond to Defender Endpoint Incident"
-    collection: "Sample - Microsoft 365 Defender v2 - 3.0.0"
+    collection: "Sample - Microsoft 365 Defender v2 - 3.0.6"
     env: {incident_id: "${seed:no_device_incident_id}"}
     expect_step: "Close No Device"
     expect_outcome: no_device
     timeout: 300
   - name: endpoint_record_no_action
     playbook: "Respond to Defender Endpoint Incident"
-    collection: "Sample - Microsoft 365 Defender v2 - 3.0.0"
+    collection: "Sample - Microsoft 365 Defender v2 - 3.0.6"
     env: {incident_id: "${seed:incident_id}"}
     answers: {"Endpoint response for Defender incident ${seed:incident_id} on ${seed:device_name}": "no action"}
     expect_step: "Record No Action"
@@ -102,7 +113,7 @@ branches:
     timeout: 300
   - name: endpoint_run_av_scan
     playbook: "Respond to Defender Endpoint Incident"
-    collection: "Sample - Microsoft 365 Defender v2 - 3.0.0"
+    collection: "Sample - Microsoft 365 Defender v2 - 3.0.6"
     env: {incident_id: "${seed:incident_id}"}
     answers: {"Endpoint response for Defender incident ${seed:incident_id} on ${seed:device_name}": "av scan"}
     expect_step: "Responded"
@@ -111,7 +122,7 @@ branches:
     note: "a Quick scan; the Defender scan can still settle Failed device-side (see the sweep record)"
   - name: endpoint_collect_package
     playbook: "Respond to Defender Endpoint Incident"
-    collection: "Sample - Microsoft 365 Defender v2 - 3.0.0"
+    collection: "Sample - Microsoft 365 Defender v2 - 3.0.6"
     env: {incident_id: "${seed:incident_id}"}
     answers: {"Endpoint response for Defender incident ${seed:incident_id} on ${seed:device_name}": "collect package"}
     expect_step: "Responded"
@@ -123,7 +134,7 @@ branches:
   # # Isolation runs last. The release runs in `after`, which runs even when the branch fails.
   # - name: endpoint_isolate_device
   #   playbook: "Respond to Defender Endpoint Incident"
-  #   collection: "Sample - Microsoft 365 Defender v2 - 3.0.0"
+  #   collection: "Sample - Microsoft 365 Defender v2 - 3.0.6"
   #   env: {incident_id: "${seed:incident_id}"}
   #   answers: {"Endpoint response for Defender incident ${seed:incident_id} on ${seed:device_name}": "isolate"}
   #   expect_step: "Responded"
@@ -150,7 +161,7 @@ not_live_testable:
     reason: "the tenant has one onboarded machine, so no non-onboarded device can be produced (sweep record: blocked)"
   - item: "Triage Defender Incident to Response: approve and reject branches"
     reason: "the Approval gate is not resumable through the API; the run terminated with no change (sweep record: blocked). The approve path would also update the Defender incident and block an IP on Graph"
-  - item: "HTTP 401 and 429 from the connector"
-    reason: "needs a configuration with a wrong client secret, which is not on the box; the 401 and 429 fixtures in mocks/ are labelled synthetic and no live call produces a throttled 429"
+  - item: "HTTP 429 from the connector"
+    reason: "no live call produces a throttled 429; the 429 fixture in mocks/ is labelled synthetic. The 401 refresh and the missing-permission 403 refresh are both exercised live (the appliance log shows the single refresh, and a consent change mid-run proves the retry)"
   - item: "endpoint_isolate_device branch (isolate, then unisolate in after) and its release"
     reason: "skipped for this run: the lab device is mid-Windows-Update and about to enrol in Intune, so it is not isolated now. Re-enable by restoring the commented branch in live.yaml"

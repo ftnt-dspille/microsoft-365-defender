@@ -252,6 +252,20 @@ def test_rejected_secret_is_reported_without_the_secret(fake, config, connector_
     assert "wrong-secret-value" not in str(err.value)
 
 
+def test_wrong_secret_config_does_not_ride_on_the_cached_token(fake, config, connector_info, ops):
+    # The token cache is keyed on the secret too: a configuration with a wrong secret must
+    # attempt its own mint and fail, never silently reuse the token a valid configuration
+    # with the same client id already cached.
+    ops.operations["list_machines"](config, {}, connector_info)
+    assert fake.tokens_by_scope.get("wdatp") == 1
+    bad = dict(config, client_secret="wrong-secret-value")
+    api_calls = len(fake.calls)
+    with pytest.raises(ConnectorError, match="AADSTS7000215"):
+        ops.operations["list_machines"](bad, {}, connector_info)
+    assert fake.tokens_by_scope.get("wdatp") == 2  # the mint was attempted, not skipped
+    assert len(fake.calls) == api_calls  # no API call went out with the good token
+
+
 # --- every operation, once, with valid parameters ------------------------------------
 
 VALID = {
