@@ -73,9 +73,9 @@ def build_spec() -> IngestionSpec:
         backfill_days=7,
         max_items=500,
         lag_seconds=60,
-        version="3.0.4",
+        version="3.0.5",
         # Distinct from the shipped sample collection: both are installed from one playbooks.json.
-        collection="Sample - Microsoft 365 Defender v2 Ingestion - 3.0.4",
+        collection="Sample - Microsoft 365 Defender v2 Ingestion - 3.0.5",
     )
 
 

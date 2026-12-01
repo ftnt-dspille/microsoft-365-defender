@@ -14,7 +14,9 @@ Each surface takes its own token scope:
 
 App-only tokens are minted per scope and cached in process until shortly
 before expiry. Delegated (on behalf of a user) auth is supported for the
-incident surface only. A 401 drops the cached token and retries once; a 429
+incident surface only. A 401 - or a 403 whose body names a missing permission (a
+token minted before a consent change) - drops the cached token and retries once;
+a 429
 is retried up to MAX_THROTTLE_RETRIES times, honouring Retry-After.
 """
 from time import sleep, time
@@ -64,6 +66,27 @@ def _bearer(config, connector_info, scope, refresh=False):
             raise ConnectorError('This operation needs the "Without a User - Application Permission" auth type')
         return MicrosoftAuth(config).validate_token(config, connector_info)
     return 'Bearer {0}'.format(_token_for(config, scope, refresh=refresh))
+
+
+# Marker strings a 403 body carries when the cached token predates a consent change: the
+# app holds the permission but the token was minted without it. A 403 without any marker
+# is a real authorization denial - the app role is absent, so refreshing cannot help -
+# and is not retried.
+_MISSING_SCOPE_MARKERS = (
+    'required scopes are missing',
+    'does not contain valid permissions',
+    'required roles are missing',
+    'missing application roles',
+    'requires the following permissions',
+)
+
+
+def _names_missing_scopes(response):
+    """True for a 403 whose body says the token lacks a permission the call needs."""
+    if response.status_code != 403:
+        return False
+    text = (response.text or '').lower()
+    return any(marker in text for marker in _MISSING_SCOPE_MARKERS)
 
 
 def _retry_after(response):
@@ -150,10 +173,10 @@ def call(method, base, path, config, connector_info, scope=MTP_SCOPE, params=Non
         except req_exceptions.RequestException:
             raise ConnectorError('There was an error while handling the request')
 
-        if response.status_code == 401 and not refreshed:
+        if (response.status_code == 401 or _names_missing_scopes(response)) and not refreshed:
             refreshed = True
             _TOKENS.pop((MicrosoftAuth(config).token_url, config.get('client_id'), scope), None)
-            logger.info('Defender answered 401; refreshing the token once')
+            logger.info('Defender answered %s; refreshing the token once', response.status_code)
             continue
         if response.status_code == 429 and throttled < MAX_THROTTLE_RETRIES:
             throttled += 1

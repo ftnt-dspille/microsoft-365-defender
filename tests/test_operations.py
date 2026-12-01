@@ -153,10 +153,18 @@ def test_file_lookups_use_the_sha1_paths(fake, config, connector_info, ops):
 
 
 def test_the_live_wrong_role_403_is_raised_with_the_graph_message(fake, config, connector_info, ops):
+    # The lab-captured body says "Missing application roles": the marker set treats it as a
+    # possibly-stale token, so the call refreshes once and retries. A genuinely missing role
+    # (the app holds other roles, not Alert.ReadWrite.All) answers the retry with the same
+    # 403 and only then raises - one wasted mint is the accepted cost of covering the
+    # stale-token case.
     fixture = load_error_fixture("defender-403-alert-write-role")
-    fake.queue(FakeResponse(403, {k: v for k, v in fixture.items() if not k.startswith("_")}))
+    body = {k: v for k, v in fixture.items() if not k.startswith("_")}
+    fake.queue(FakeResponse(403, body))
+    fake.queue(FakeResponse(403, body))
     with pytest.raises(ConnectorError, match="Status=403"):
         ops.operations["update_alert"](config, {"id": "a", "status": "New"}, connector_info)
+    assert fake.tokens_by_scope.get("wdatp") == 2
 
 
 # --- incidents: paging, updates ----------------------------------------------------
@@ -192,6 +200,27 @@ def test_401_refreshes_the_token_once_and_retries(fake, config, connector_info, 
     out = ops.operations["list_machines"](config, {}, connector_info)
     assert out["value"]
     assert fake.tokens_by_scope.get("wdatp") == 2
+
+
+def test_missing_scope_403_refreshes_the_token_once_and_retries(fake, config, connector_info, ops):
+    # A token minted before a consent change: the app holds the permission but the cached
+    # token lacks it, and the body names the missing permission.
+    ops.operations["list_machines"](config, {}, connector_info)
+    fake.queue(FakeResponse(403, {"error": {"code": "InvalidPermissions", "message":
+              "Provided authorization token does not contain valid permissions for the API"}}))
+    out = ops.operations["list_machines"](config, {}, connector_info)
+    assert out["value"]
+    assert fake.tokens_by_scope.get("wdatp") == 2
+
+
+def test_plain_403_is_not_retried_with_a_refresh(fake, config, connector_info, ops):
+    # A 403 without the permission marker is a real denial: the app role is absent, so
+    # refreshing the token cannot help.
+    ops.operations["list_machines"](config, {}, connector_info)
+    fake.queue(FakeResponse(403, {"error": {"code": "Forbidden", "message": "Insufficient privileges"}}))
+    with pytest.raises(ConnectorError, match="Status=403"):
+        ops.operations["list_machines"](config, {}, connector_info)
+    assert fake.tokens_by_scope.get("wdatp") == 1
 
 
 def test_429_is_retried_after_retry_after(fake, config, connector_info, ops, no_sleep):
@@ -331,7 +360,8 @@ def test_action_read_gives_up_on_a_404_that_lasts(fake, config, connector_info, 
 
 
 def test_action_read_does_not_retry_other_errors(fake, config, connector_info, ops, action_sleeps):
-    fake.queue_error("defender-403-no-ti-roles", 403)
+    # A markerless 403 is a real denial: no refresh retry and no action-polling sleeps.
+    fake.queue(FakeResponse(403, {"error": {"code": "Forbidden", "message": "Insufficient privileges"}}))
     with pytest.raises(ConnectorError):
         ops.operations["get_machine_action"](config, {"id": ACTION}, connector_info)
     assert len(fake.calls) == 1 and action_sleeps == []

@@ -1,5 +1,9 @@
 # Release notes
 
+## 3.0.5
+
+- Fixed: a 403 whose body names a missing permission (the marker set: "required scopes are missing", "does not contain valid permissions", "required roles are missing", "missing application roles", "requires the following permissions") now drops the cached token and retries once, like a 401 already did. This covers the token minted before a consent change: the app holds the permission, the cached token does not. A 403 without any marker is a real authorization denial - the app role is absent, so refreshing cannot help - and is not retried.
+
 ## 3.0.4
 
 - Fixed: the watermark was never read. The window start was computed in the same set_variable step that sets the last pull time, so every pull fell back to the backfill window. The window is now its own step.
