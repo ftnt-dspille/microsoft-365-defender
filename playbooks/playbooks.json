@@ -1,4 +1,11 @@
 {
+  "type": "workflow_collections",
+  "macros": [],
+  "exported_tags": [
+    "Microsoft",
+    "microsoft-365-defender-v2",
+    "security"
+  ],
   "data": [
     {
       "@type": "WorkflowCollection",

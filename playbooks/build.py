@@ -131,14 +131,19 @@ def main():
         return proc.returncode
 
     # Both sources compile to one playbooks.json: the sample playbooks and the ingestion collection.
+    # The sample collection's top-level keys (type, macros, exported_tags) are kept as the compiler
+    # wrote them; ``data`` holds both collections (the push tool validates the full envelope).
     with tempfile.TemporaryDirectory() as tmp:
+        head = None
         collections = []
         for src in (YAML_IN, INGESTION_YAML):
             out = pathlib.Path(tmp) / (src.stem + ".json")
             if _compile_source(src, out) != 0:
                 return 1
-            collections.extend(json.loads(out.read_text()).get("data", []))
-    doc = {"data": collections}
+            compiled = json.loads(out.read_text())
+            head = head or compiled
+            collections.extend(compiled.get("data", []))
+    doc = dict(head, data=collections)
     doc = _sync_collection_version(doc, args.info)
     doc = _freeze_timestamps(doc)
 
