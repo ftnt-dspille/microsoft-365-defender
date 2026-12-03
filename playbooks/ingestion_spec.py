@@ -69,6 +69,20 @@ def build_spec() -> IngestionSpec:
         severity_field="severity",
         severity_map={"informational": "Low", "low": "Low", "medium": "Medium", "high": "High"},
         default_severity="Medium",
+        # Incidents carry no top-level category; it lives on the nested alerts[] items. The
+        # first alert's category routes the type: Malware onto its own AlertType item, any
+        # MITRE stage name onto the generic MITRE ATT&CK item, and an incident with no
+        # alerts onto the platform default (Other / Unknown).
+        type_expr="(vars.item.alerts or [{}])[0].get('category') or 'none'",
+        type_map={"malware": "Malware", "none": "Other / Unknown"},
+        default_type="MITRE ATT&CK",
+        # The vendor incident lifecycle moves (New, InProgress, Resolved); status follows it
+        # on update and the analyst state stays create-only, so triage is never reset.
+        status_field="status",
+        status_map={"new": "Open", "inprogress": "Investigating", "resolved": "Closed"},
+        # Incident ids are small integers another source could emit too; the m365d- prefix
+        # keeps these sourceIds distinct (FortiSOAR alerts.sourceId is unique across sources).
+        source_id_prefix="m365d-",
         sample_record=SAMPLE_INCIDENT,
         backfill_days=7,
         max_items=500,

@@ -98,12 +98,17 @@ def _sync_collection_version(doc, info_path):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--fsrpb", default="fsrpb", help="path to the fsrpb executable")
+    ap.add_argument("--instance", default="",
+                    help="FortiSOAR box alias whose warmed catalog the compile checks against")
     ap.add_argument("--info", default=str(HERE.parent / "info.json"),
                     help="path to the connector's info.json (default: ../info.json)")
     args = ap.parse_args()
 
     def _compile(src, out, lax):
-        cmd = [args.fsrpb, "compile", str(src), "-o", str(out)]
+        cmd = [args.fsrpb, "compile"]
+        if args.instance:
+            cmd += ["--instance", args.instance]
+        cmd += [str(src), "-o", str(out)]
         if lax:
             cmd.insert(3, "--lax")
         return subprocess.run(cmd, capture_output=True, text=True)

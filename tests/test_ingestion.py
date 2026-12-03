@@ -109,14 +109,17 @@ def _spec_cache() -> dict:
     return _CACHE
 
 
-def test_create_record_upserts_alerts_on_incident_id_and_keeps_triage_fields_create_only():
+def test_create_record_upserts_alerts_on_the_prefixed_incident_id_and_keeps_state_create_only():
     step = _step(_spec_cache(), INGEST, "Create Record")
     assert step["module"] == "alerts"
     assert step["is_upsert"] is True
     fields = step["fields"]
-    assert fields["sourceId"] == "{{ vars.item.incidentId | string }}"
+    # Incident ids are small integers another source could emit too; the m365d- prefix
+    # keeps these sourceIds distinct across sources.
+    assert fields["sourceId"] == "m365d-{{ vars.item.incidentId | string }}"
     update = ast.literal_eval(fields["__fieldsToUpdate"].strip()[2:-2].strip())
-    assert "state" not in update and "status" not in update
+    assert "state" not in update  # the analyst's triage state is never reset
+    assert "status" in update  # the vendor incident lifecycle follows the source
     assert {"name", "severity", "description"} <= set(update)
     assert "__bulk" not in (step.get("for_each") or {})
 
@@ -148,6 +151,12 @@ def _env() -> jinja2.Environment:
     env.filters["picklist"] = lambda _list, item: item
     env.filters["resolveRange"] = lambda value, mapping: mapping.get(value)
     env.filters["toJSON"] = json.dumps
+    # arrow.utcnow().shift(...).format(...): the cold-start backfill, rendered as a marker
+    # so the branch choice is observable offline.
+    env.globals["arrow"] = type("_FakeArrow", (), {
+        "utcnow": lambda self: self, "shift": lambda self, **_: self,
+        "format": lambda self, _fmt: "BACKFILL",
+    })()
     return env
 
 
@@ -207,9 +216,9 @@ def test_missing_severity_falls_back_to_medium():
     assert _render(raw, vars={"item": {"incidentId": 2}, "severity_map": _severity_map(spec_)}) == "Medium"
 
 
-def test_source_id_is_the_incident_id_as_text():
+def test_source_id_is_the_prefixed_incident_id():
     raw = _step(_spec_cache(), INGEST, "Create Record")["fields"]["sourceId"]
-    assert _render(raw, vars={"item": SAMPLE}) == "1001"
+    assert _render(raw, vars={"item": SAMPLE}) == "m365d-1001"
 
 
 def test_name_is_truncated_and_description_names_the_incident():
@@ -258,15 +267,19 @@ def test_no_dashes_that_break_latin1_loading():
     assert "\u2013" not in text and "\u2014" not in text
 
 
-def test_window_from_is_computed_after_last_pull_time_is_set():
-    """A set_variable step does not see its own vars: window_from must come from a later step."""
+def test_window_reads_the_watermark_or_the_backfill():
+    """The watermark macro lookup is read directly (a set_variable step's sibling vars are
+    not visible to each other, so reading the last_pull_time var here fell back to the
+    backfill on every run)."""
     steps = _spec_cache()[FETCH]["steps"]
-    names = [s["name"] for s in steps]
-    setter = next(s for s in steps if "last_pull_time" in s.get("vars", {}))
     window = next(s for s in steps if "window_from" in s.get("vars", {}))
-    assert "last_pull_time" not in window["vars"]
-    assert names.index(setter["name"]) < names.index(window["name"]) < names.index("Fetch")
-    # Rendering the window with a stored watermark returns the watermark, not the backfill.
-    out = _render(window["vars"]["window_from"], vars={"last_pull_time": "2026-11-30T13:57:33Z",
-                                                       "backfill_days": "7"})
+    # Warm: the macro holds a timestamp.
+    macro = {"steps": {"Get_Macro_Value": {"data": {"hydra:member": [{"value": "2026-11-30T13:57:33Z"}]}}},
+             "request": {}}
+    out = _render(window["vars"]["window_from"], vars={**macro, "backfill_days": "7"})
     assert out == "2026-11-30T13:57:33Z"
+    # Cold: the macro is missing or primed to '0'; the fake arrow renders BACKFILL.
+    cold = {"steps": {"Get_Macro_Value": {"data": {"hydra:member": []}}}, "request": {}}
+    assert _render(window["vars"]["window_from"], vars={**cold, "backfill_days": "7"}) == "BACKFILL"
+    zero = {"steps": {"Get_Macro_Value": {"data": {"hydra:member": [{"value": "0"}]}}}, "request": {}}
+    assert _render(window["vars"]["window_from"], vars={**zero, "backfill_days": "7"}) == "BACKFILL"

@@ -158,8 +158,9 @@ playbooks:
     comment: 'window_from: the watermark when one exists, else now minus the backfill. A separate step
       so it can read last_pull_time set by Set Time Configuration.'
     vars:
-      window_from: '{% if vars.last_pull_time %}{{ vars.last_pull_time }}{% else %}{{ arrow.utcnow().shift(days=-(vars.backfill_days|int)).format(''YYYY-MM-DDTHH:mm:ss[Z]'')
-        }}{% endif %}'
+      window_from: '{% if vars.request.env_setup or not vars.steps.Get_Macro_Value.data[''hydra:member'']
+        or vars.steps.Get_Macro_Value.data[''hydra:member''][0].value == ''0'' %}{{ arrow.utcnow().shift(days=-(vars.backfill_days|int)).format(''YYYY-MM-DDTHH:mm:ss[Z]'')
+        }}{% else %}{{ vars.steps.Get_Macro_Value.data[''hydra:member''][0].value }}{% endif %}'
     next: Fetch
   - name: Fetch
     type: connector
@@ -278,6 +279,10 @@ playbooks:
       severity_map: '{''informational'': {{ ''Severity'' | picklist(''Low'') }}, ''low'': {{ ''Severity''
         | picklist(''Low'') }}, ''medium'': {{ ''Severity'' | picklist(''Medium'') }}, ''high'': {{ ''Severity''
         | picklist(''High'') }}}'
+      type_map: '{''malware'': {{ ''AlertType'' | picklist(''Malware'') }}, ''none'': {{ ''AlertType''
+        | picklist(''Other / Unknown'') }}}'
+      status_map: '{''new'': {{ ''AlertStatus'' | picklist(''Open'') }}, ''inprogress'': {{ ''AlertStatus''
+        | picklist(''Investigating'') }}, ''resolved'': {{ ''AlertStatus'' | picklist(''Closed'') }}}'
     next: Create Record
   - name: Create Record
     type: create_record
@@ -293,18 +298,21 @@ playbooks:
     fields:
       name: '{{ vars.item.incidentName | default(''Untitled incident'') | truncate(250) }}'
       source: Microsoft 365 Defender v2
-      sourceId: '{{ vars.item.incidentId | string }}'
+      sourceId: m365d-{{ vars.item.incidentId | string }}
       severity: '{{ ((vars.item.severity) | default('''') | string | lower | resolveRange(vars.severity_map))
         or (''Severity'' | picklist(''Medium'')) }}'
       description: Microsoft 365 Defender incident {{ vars.item.incidentId }} with {{ vars.item.alerts
         | default([]) | length }} alert(s), vendor status {{ vars.item.status | default('unknown') | e
         }}.
       sourcedata: '{{ vars.item | toJSON }}'
+      type: '{{ (((vars.item.alerts or [{}])[0].get(''category'') or ''none'') | default('''') | string
+        | lower | resolveRange(vars.type_map)) or (''AlertType'' | picklist(''MITRE ATT&CK'')) }}'
+      status: '{{ ((vars.item.status) | default('''') | string | lower | resolveRange(vars.status_map))
+        or (''AlertStatus'' | picklist(''Open'')) }}'
       state: '{{ "AlertState" | picklist("New") }}'
-      status: '{{ "AlertStatus" | picklist("Open") }}'
       __replace: 'true'
-      __fieldsToUpdate: '{{ [''name'', ''source'', ''sourceId'', ''severity'', ''description'', ''sourcedata'']
-        }}'
+      __fieldsToUpdate: '{{ [''name'', ''source'', ''sourceId'', ''severity'', ''description'', ''sourcedata'',
+        ''type'', ''status''] }}'
     next: Update Last Pull Time
   - name: Update Last Pull Time
     type: connector
