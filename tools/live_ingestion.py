@@ -181,9 +181,10 @@ class Harness:
         # C3 in-place update of an ingested incident
         self.check_in_place(by2)
 
-        # C4 mapping preview. The watermark is re-read here: C3's own ingest run advanced it,
-        # and the preview must leave whatever the last real pull wrote untouched.
-        self.check_preview(after2, self.watermark())
+        # C4 mapping preview. Both baselines are re-read here: C3's own ingest run advanced the
+        # watermark, and a stale alert count or watermark would blame C3's real runs for the
+        # preview's (non-)movement.
+        self.check_preview(self.alerts(), self.watermark())
 
         self.evidence["finished"] = _now_stamp()
         EVIDENCE.parent.mkdir(parents=True, exist_ok=True)
