@@ -13,14 +13,14 @@ the nested `alerts[]` items); the ingestion spec is
 | SOAR field | Vendor source | Notes |
 |---|---|---|
 | `name` | `incidentName` | truncated to 250 chars; "Untitled incident" when absent |
-| `sourceId` | `incidentId` | natural upsert key. **No source prefix** — bare numeric id (the same admin-confirm event can appear as both an Entra detection and an M365 incident; a `source_id_prefix` template field is pending) |
+| `sourceId` | `incidentId` | natural upsert key. **No source prefix**: bare numeric id (the same admin-confirm event can appear as both an Entra detection and an M365 incident; a `source_id_prefix` template field is pending) |
 | `source` | connector label | "Microsoft 365 Defender v2" |
 | `severity` | `severity` | resolveRange picklist map: `informational→Low, low→Low, medium→Medium, high→High`; unmapped → Medium. The vendor API uses Title case ("Medium"); the mapping lower-cases before lookup |
 | `description` | composed | `incidentId`, alert count, vendor `status` |
 | `sourcedata` | full incident JSON | includes the nested `alerts[]` with their entities/evidence |
-| `state` | — | create-only `New` (AlertState); never reset on update. Live-verified: C3's in-place update preserved an analyst-set Re-Opened status |
-| `status` | — | create-only `Open`. **Vendor `status` is NOT mapped** — see decisions |
-| `type` | — | **NOT mapped** — lands on the platform default "Other / Unknown". See decisions |
+| `state` | (none) | create-only `New` (AlertState); never reset on update. Live-verified: C3's in-place update preserved an analyst-set Re-Opened status |
+| `status` | (none) | create-only `Open`. **Vendor `status` is NOT mapped**: see decisions |
+| `type` | (none) | **NOT mapped**: lands on the platform default "Other / Unknown". See decisions |
 
 ## Unmapped vendor fields (all preserved in `sourcedata`)
 
@@ -36,7 +36,7 @@ direction, not to this mapping.
 
 ## Decisions pending
 
-1. **`type`**: incidents carry no top-level `category` — it lives on the nested
+1. **`type`**: incidents carry no top-level `category`: it lives on the nested
    `alerts[]` items. A `type_expr` over the first alert
    (`(vars.item.alerts or [{}])[0].get('category')`) needs no template change;
    the MITRE-stage values then need the same mapping decision as
