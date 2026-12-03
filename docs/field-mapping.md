@@ -1,3 +1,20 @@
+---
+title: 'Field mapping: m365-defender ingestion to SOAR alerts'
+category: connectors
+status: reference
+source: hand-written
+topics:
+- field-mapping
+- ingestion
+- data-ingestion
+- alerts
+- m365-defender
+summary: 'What the m365-defender ingestion playbook maps into the FortiSOAR alerts
+  module: mapped fields with the approved type/status maps and sourceId prefixes,
+  the full unmapped vendor-field inventory preserved in sourcedata, and the mapping
+  decisions.'
+---
+
 # Field mapping: Microsoft 365 Defender v2 → SOAR alerts
 
 What the data-ingestion playbook maps from M365 Defender incidents
