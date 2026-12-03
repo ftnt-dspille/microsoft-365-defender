@@ -13,18 +13,18 @@ the nested `alerts[]` items); the ingestion spec is
 | SOAR field | Vendor source | Notes |
 |---|---|---|
 | `name` | `incidentName` | truncated to 250 chars; "Untitled incident" when absent |
-| `sourceId` | `incidentId` | natural upsert key. **No source prefix**: bare numeric id (the same admin-confirm event can appear as both an Entra detection and an M365 incident; a `source_id_prefix` template field is pending) |
+| `sourceId` | `m365d-` ~ `incidentId` | natural upsert key with an explicit `m365d-` prefix (incident ids are small integers another source could emit too; the same admin-confirm event can appear as both an Entra detection and an M365 incident), via the template's first-class `source_id_prefix` field |
 | `source` | connector label | "Microsoft 365 Defender v2" |
 | `severity` | `severity` | resolveRange picklist map: `informational→Low, low→Low, medium→Medium, high→High`; unmapped → Medium. The vendor API uses Title case ("Medium"); the mapping lower-cases before lookup |
 | `description` | composed | `incidentId`, alert count, vendor `status` |
 | `sourcedata` | full incident JSON | includes the nested `alerts[]` with their entities/evidence |
 | `state` | (none) | create-only `New` (AlertState); never reset on update. Live-verified: C3's in-place update preserved an analyst-set Re-Opened status |
-| `status` | (none) | create-only `Open`. **Vendor `status` is NOT mapped**: see decisions |
-| `type` | (none) | **NOT mapped**: lands on the platform default "Other / Unknown". See decisions |
+| `status` | `status` | resolveRange picklist map: `New→Open, InProgress→Investigating, Resolved→Closed`; unmapped values → Open. In `__fieldsToUpdate`, so every re-pull refreshes it |
+| `type` | first `alerts[].category` | `type_expr` over the nested alert list: `malware→Malware`; any MITRE stage name → `MITRE ATT&CK` (the map default); an incident with no alerts → "Other / Unknown" |
 
 ## Unmapped vendor fields (all preserved in `sourcedata`)
 
-- **Incident lifecycle**: `status` (every stored incident reads Resolved), `classification` (Unknown / TruePositive), `determination`, `assignedTo`, `resolvedTime`, `comments[]`, `redirectIncidentId`
+- **Incident lifecycle**: `classification` (Unknown / TruePositive), `determination`, `assignedTo`, `resolvedTime`, `comments[]`, `redirectIncidentId`. `status` is mapped (see above); the rest stay here
 - **Nested alerts** (`alerts[]` items): `alertId`, `title`, `category`, `providerAlertId`, `serviceSource`, `detectionSource`, `detectionStatus`, `detectorId`, `firstSeen`/`lastActivity`, `severity`, `status`, `verdict`, `threatFamilyName`, `actorDisplayName`, `mitreTechniques[]`
 - **Entities / evidence** (per nested alert): `fileName`, `filePath`, `sha1`, `sha256`, `ipAddress`, `deviceDnsName`, `deviceId`, `aadDeviceId`, `mdatpDeviceId`, `osPlatform`/`osBuild`/`osProcessor`, `healthStatus`, `onboardingStatus`, `rbacGroupName`, `loggedOnUsers[]`, `accountName`, `aadUserId`, `userPrincipalName`, `userSid`, `riskScore`
 - **Context / navigation**: `incidentUri`, `incidentId`, `investigationId`, `investigationState`, `tags[]`, `comment`, `createdTime`/`creationTime`, `lastUpdateTime`/`lastUpdatedTime`, `version`
@@ -34,13 +34,19 @@ The alerts module on this schema has no columns for any of these; they ride in
 incident URI) into `description` belongs to the enrichment-before-create
 direction, not to this mapping.
 
-## Decisions pending
+## Mapping decisions (approved 2026-12-03)
 
-1. **`type`**: incidents carry no top-level `category`: it lives on the nested
-   `alerts[]` items. A `type_expr` over the first alert
-   (`(vars.item.alerts or [{}])[0].get('category')`) needs no template change;
-   the MITRE-stage values then need the same mapping decision as
-   graph-api-security (Persistence / CredentialAccess / Malware).
-2. **`status`**: 37/37 stored incidents are vendor-Resolved while every SOAR copy
-   sits Open. Mapping `status` (Resolved → Resolved/Closed on the AlertStatus
-   picklist) would propagate vendor closures; analyst `state` stays create-only.
+1. **`type`** maps from the first nested alert's `category` (`type_expr`; incidents
+   carry no top-level category, and the stored sample has `alerts: []`): `Malware`
+   → the `Malware` AlertType item, any MITRE stage name → the generic
+   `MITRE ATT&CK` item (the map default), an incident with no alerts →
+   `Other / Unknown` (an explicit `none` map entry). In `__fieldsToUpdate`, so
+   re-pulls refresh it.
+2. **`status`** follows the vendor incident lifecycle (37/37 stored incidents are
+   vendor-`Resolved` while their SOAR copies sat `Open`): `New→Open`,
+   `InProgress→Investigating`, `Resolved→Closed`, refreshed on every re-pull.
+   Analyst `state` stays create-only, so triage is never reset.
+3. **`sourceId` prefix**: `m365d-`, via the template's first-class
+   `source_id_prefix` spec field. Stored alerts whose sourceId is still the bare
+   incident id are migrated in place on the appliance; the next ingest run upserts
+   on the prefixed key instead of duplicating them.
