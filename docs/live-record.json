@@ -1,123 +1,123 @@
 {
   "connector": "microsoft-365-defender-v2",
-  "version": "3.0.6",
+  "version": "3.0.7",
   "ops_total": 22,
   "ops": [
     {
       "op": "list_machines",
-      "version": "3.0.6",
+      "version": "3.0.7",
       "status": "ok",
       "note": null,
       "ref": "op:1"
     },
     {
       "op": "get_machine",
-      "version": "3.0.6",
+      "version": "3.0.7",
       "status": "ok",
       "note": null,
       "ref": "op:2"
     },
     {
       "op": "get_machine_options",
-      "version": "3.0.6",
+      "version": "3.0.7",
       "status": "ok",
       "note": "dropdown",
       "ref": "op:3"
     },
     {
       "op": "get_alert_options",
-      "version": "3.0.6",
+      "version": "3.0.7",
       "status": "ok",
       "note": "dropdown",
       "ref": "op:4"
     },
     {
       "op": "get_incident_options",
-      "version": "3.0.6",
+      "version": "3.0.7",
       "status": "ok",
       "note": "dropdown",
       "ref": "op:5"
     },
     {
       "op": "list_incidents",
-      "version": "3.0.6",
+      "version": "3.0.7",
       "status": "ok",
       "note": null,
       "ref": "op:6"
     },
     {
       "op": "get_incident",
-      "version": "3.0.6",
+      "version": "3.0.7",
       "status": "ok",
       "note": null,
       "ref": "op:7"
     },
     {
       "op": "list_alerts",
-      "version": "3.0.6",
+      "version": "3.0.7",
       "status": "ok",
       "note": null,
       "ref": "op:8"
     },
     {
       "op": "get_alert",
-      "version": "3.0.6",
+      "version": "3.0.7",
       "status": "ok",
       "note": null,
       "ref": "op:9"
     },
     {
       "op": "list_indicators",
-      "version": "3.0.6",
+      "version": "3.0.7",
       "status": "ok",
       "note": null,
       "ref": "op:10"
     },
     {
       "op": "get_file_info",
-      "version": "3.0.6",
+      "version": "3.0.7",
       "status": "ok",
       "note": null,
       "ref": "op:11"
     },
     {
       "op": "get_file_related_machines",
-      "version": "3.0.6",
+      "version": "3.0.7",
       "status": "ok",
       "note": null,
       "ref": "op:12"
     },
     {
       "op": "get_file_related_alerts",
-      "version": "3.0.6",
+      "version": "3.0.7",
       "status": "ok",
       "note": null,
       "ref": "op:13"
     },
     {
       "op": "advanced_hunting",
-      "version": "3.0.6",
+      "version": "3.0.7",
       "status": "ok",
       "note": "device tables need Defender for Endpoint Plan 2 (README, known limits)",
       "ref": "op:14"
     },
     {
       "op": "execute_api_request",
-      "version": "3.0.6",
+      "version": "3.0.7",
       "status": "ok",
       "note": null,
       "ref": "op:15"
     },
     {
       "op": "update_incident",
-      "version": "3.0.6",
+      "version": "3.0.7",
       "status": "ok",
       "note": "set, then the revert below",
       "ref": "op:16"
     },
     {
       "op": "update_incident",
-      "version": "3.0.6",
+      "version": "3.0.7",
       "status": "ok",
       "note": "revert",
       "ref": "op:17",
@@ -125,14 +125,14 @@
     },
     {
       "op": "update_alert",
-      "version": "3.0.6",
+      "version": "3.0.7",
       "status": "ok",
       "note": "set, then the revert below",
       "ref": "op:18"
     },
     {
       "op": "update_alert",
-      "version": "3.0.6",
+      "version": "3.0.7",
       "status": "ok",
       "note": "revert",
       "ref": "op:19",
@@ -140,17 +140,17 @@
     },
     {
       "op": "get_machine",
-      "version": "3.0.6",
+      "version": "3.0.7",
       "status": "expected-error",
       "note": "the connector refuses a non-40-hex machine id before any call (400 Invalid input)",
       "ref": "op:20",
       "id": "get_machine_missing",
       "error_match": "typed",
-      "error": "HTTP 400 APIError: Invalid input: id: String should match pattern '^[0-9a-fA-F]{40}$' Connector :: microsoft-365-defender-v2V3.0.6"
+      "error": "HTTP 400 APIError: Invalid input: id: String should match pattern '^[0-9a-fA-F]{40}$' Connector :: microsoft-365-defender-v2V3.0.7"
     },
     {
       "op": "advanced_hunting",
-      "version": "3.0.6",
+      "version": "3.0.7",
       "status": "expected-error",
       "note": "400 for an unknown table is an expected refusal",
       "ref": "op:21",
@@ -160,7 +160,7 @@
     },
     {
       "op": "list_machines",
-      "version": "3.0.6",
+      "version": "3.0.7",
       "status": "expected-error",
       "note": "a wrong client secret must mint its own token and be refused, not ride on the cached one",
       "ref": "op:22",
@@ -172,7 +172,7 @@
   "branches": [
     {
       "branch": "triage_nothing_to_triage",
-      "version": "3.0.6",
+      "version": "3.0.7",
       "status": "finished",
       "expected_outcome": "nothing_to_triage",
       "result": "live",
@@ -180,7 +180,7 @@
     },
     {
       "branch": "endpoint_close_no_device",
-      "version": "3.0.6",
+      "version": "3.0.7",
       "status": "finished",
       "expected_outcome": "no_device",
       "result": "live",
@@ -188,7 +188,7 @@
     },
     {
       "branch": "endpoint_record_no_action",
-      "version": "3.0.6",
+      "version": "3.0.7",
       "status": "finished",
       "expected_outcome": "no_action",
       "result": "live",
@@ -199,7 +199,7 @@
     },
     {
       "branch": "endpoint_run_av_scan",
-      "version": "3.0.6",
+      "version": "3.0.7",
       "status": "finished",
       "expected_outcome": "responded",
       "result": "live",
@@ -210,7 +210,7 @@
     },
     {
       "branch": "endpoint_collect_package",
-      "version": "3.0.6",
+      "version": "3.0.7",
       "status": "finished",
       "expected_outcome": "responded",
       "result": "live",
