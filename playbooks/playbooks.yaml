@@ -16,10 +16,12 @@
 # block unchanged.
 #
 # Requires alongside this connector on the appliance:
-#   - microsoft-graph-v2 in its default config - the response actions
-#     (block_new_ips, revoke_user_sessions) and the reject-branch comment run
-#     through it, because Conditional Access named locations and
-#     revokeSignInSessions live on Graph, not on api.security.microsoft.com.
+#   - microsoft-entra-id-v2 in its default config - the response actions
+#     (block_new_ips, revoke_user_sessions) run through it, because Conditional
+#     Access named locations and revokeSignInSessions live on Graph, not on
+#     api.security.microsoft.com;
+#   - microsoft-graph-api-security-v2 in its default config - the
+#     reject-branch alert comment (add_alert_comment).
 #   - for the mock run: neither connector needs to be configured.
 
 collection: Sample - Microsoft 365 Defender v2 - 3.0.7
@@ -76,9 +78,10 @@ playbooks:
       revoked, named_location.
 
       Live prerequisites: the Defender connector configured against a tenant
-      with the M365 Defender plane licensed, the microsoft-graph-v2 connector
-      configured (User.RevokeSessions.All, Policy.Read.All, SecurityAlert.Read.
-      .. for the comment), and an existing IP named location for the block.
+      with the M365 Defender plane licensed, microsoft-entra-id-v2 configured
+      (User.RevokeSessions.All, Policy.Read.All) and
+      microsoft-graph-api-security-v2 configured (SecurityAlert.ReadWrite.All
+      for the comment), and an existing IP named location for the block.
       The advanced_hunting query is read-only KQL over DeviceNetworkEvents.
     is_active: true
     debug: true
@@ -548,13 +551,13 @@ playbooks:
           ranges are preserved). The named location must exist - create it once
           per tenant and pass its id; block_new_ips refuses trusted locations
           and non-IP locations by design.
-        connector: microsoft-graph-v2
+        connector: microsoft-entra-id-v2
         operation: block_new_ips
         config: ''
         params:
-          namedLocationUuid: '{{ vars.named_location_id }}'
-          ipv4_ips: "{{ vars.reported_ip if '/' in vars.reported_ip else vars.reported_ip ~ '/32' }}"
-          ipv6_ips: ''
+          namedLocationID: '{{ vars.named_location_id }}'
+          ipv4Ranges: "{{ vars.reported_ip if '/' in vars.reported_ip else vars.reported_ip ~ '/32' }}"
+          ipv6Ranges: ''
         mock_result:
           data:
             "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#identity/conditionalAccess/namedLocations/$entity"
@@ -590,7 +593,7 @@ playbooks:
           revokeSignInSessions kills every token issued so far for the
           compromised account - the user re-authenticates, an attacker holding
           a stolen session cookie is out.
-        connector: microsoft-graph-v2
+        connector: microsoft-entra-id-v2
         operation: revoke_user_sessions
         config: ''
         params:
@@ -613,11 +616,11 @@ playbooks:
           alertIds, so the caller passes the Graph-side alert to annotate
           (graph_alert_id); on a live tenant that id comes from the matching
           alert in the Graph security API.
-        connector: microsoft-graph-v2
-        operation: add_comment_on_security_alert
+        connector: microsoft-graph-api-security-v2
+        operation: add_alert_comment
         config: ''
         params:
-          alert_id: '{{ vars.graph_alert_id }}'
+          alertID: '{{ vars.graph_alert_id }}'
           comment: >-
             Defender incident {{ vars.steps.Get_Incident.data.incidentId }}
             ({{ vars.steps.Get_Incident.data.incidentName }}): response
@@ -637,7 +640,7 @@ playbooks:
                 createdDateTime: '2025-06-15T09:42:00Z'
           status: success
           message: ''
-          operation: add_comment_on_security_alert
+          operation: add_alert_comment
 
       - name: Responded
         type: set_variable
