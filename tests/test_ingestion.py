@@ -20,10 +20,11 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "playbooks"))
 
 CONNECTOR = "microsoft-365-defender-v2"
-INGEST_COLLECTION = "Sample - Microsoft 365 Defender v2 Ingestion - 3.0.6"
+INGEST_COLLECTION = "Sample - Microsoft 365 Defender v2 Ingestion - 3.0.7"
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 INIT = ">> Microsoft 365 Defender v2 > Init Macros"
 FETCH = "> Microsoft 365 Defender v2 > Fetch"
+ENRICH = "> Microsoft 365 Defender v2 > Enrich"
 INGEST = "Microsoft 365 Defender v2 > Ingest"
 
 
@@ -64,8 +65,9 @@ def test_ingestion_collection_is_discoverable_by_tag():
     coll = _compiled_ingestion()
     assert "dataingestion" in coll.get("recordTags", [])
     tags = {w["name"]: w.get("recordTags", []) for w in coll["workflows"]}
-    assert set(tags) == {INIT, FETCH, INGEST}
+    assert set(tags) == {INIT, FETCH, ENRICH, INGEST}
     assert {"fetch", "dataingestion", CONNECTOR} <= set(tags[FETCH])
+    assert {"dataingestion", "enrich", CONNECTOR} <= set(tags[ENRICH])
     assert {"ingest", "create", "dataingestion", CONNECTOR} <= set(tags[INGEST])
 
 
@@ -283,3 +285,132 @@ def test_window_reads_the_watermark_or_the_backfill():
     assert _render(window["vars"]["window_from"], vars={**cold, "backfill_days": "7"}) == "BACKFILL"
     zero = {"steps": {"Get_Macro_Value": {"data": {"hydra:member": [{"value": "0"}]}}}, "request": {}}
     assert _render(window["vars"]["window_from"], vars={**zero, "backfill_days": "7"}) == "BACKFILL"
+
+
+# --- enrichment: the pre-create machine-context join ------------------------------------------------
+
+
+def _do_env() -> jinja2.Environment:
+    """The join's Jinja needs the do-statement and the combine filter the engine provides."""
+    env = _env()
+    env.add_extension("jinja2.ext.do")
+    env.filters["combine"] = lambda value, other: {**value, **other}
+    return env
+
+
+def _enrich_step(name: str) -> dict:
+    return next(s for s in _spec_cache()[ENRICH]["steps"] if s["name"] == name)
+
+
+def test_enrichment_playbook_and_its_wiring_exist():
+    spec_ = _spec_cache()
+    assert spec_[ENRICH]["parameters"] == ["drafts"]
+    assert [s["name"] for s in spec_[ENRICH]["steps"]] == [
+        "Start", "Skip When No Drafts", "List Machines",
+        "Decorate With Machine Context", "Return Enriched Records",
+    ]
+    start = spec_[ENRICH]["steps"][0]
+    assert start["module"] == "alerts" and start["requires_record"] is False
+    assert start["inputVariables"] == [{"name": "drafts"}]
+    lookup = _enrich_step("List Machines")
+    assert lookup["type"] == "connector"
+    assert lookup["connector"] == CONNECTOR and lookup["operation"] == "list_machines"
+    assert lookup["ignore_errors"] is True
+
+    # Ingest calls the child between Configuration and Create Record, adopt falls back
+    # to the unenriched drafts when the child returns nothing.
+    by_name = {s["name"]: s for s in spec_[INGEST]["steps"]}
+    assert by_name["Configuration"]["next"] == "Enrich Records"
+    ref = by_name["Enrich Records"]
+    assert ref["type"] == "workflow_reference" and ref["target"] == ENRICH
+    assert ref["apply_async"] is False and ref["pass_input_record"] is False
+    assert ref["child_args"] == {"drafts": "{{ vars.incident_source_data }}"}
+    fallback = by_name["Adopt Enriched Records"]["vars"]["incident_source_data"]
+    assert "vars.steps.Enrich_Records.records" in fallback
+    assert "vars.incident_source_data" in fallback and "{% else %}" in fallback
+    assert by_name["Adopt Enriched Records"]["next"] == "Create Record"
+    # Create Record itself is untouched: the adopt step overwrites the very var it reads.
+    assert by_name["Create Record"]["for_each"]["item"] == "{{ vars.incident_source_data }}"
+
+
+def test_enrichment_skips_the_lookup_on_an_empty_window():
+    decision = _enrich_step("Skip When No Drafts")
+    no_drafts, enrich = decision["conditions"][0], decision["conditions"][1]
+    assert no_drafts["display"] == "No Drafts" and no_drafts["next"] == "Return Enriched Records"
+    assert enrich.get("default") is True and enrich["next"] == "List Machines"
+    empty = _render(f"{{{{ {_expr(no_drafts['when'])} }}}}", vars={"input": {"params": {"drafts": []}}})
+    full = _render(f"{{{{ {_expr(no_drafts['when'])} }}}}", vars={"input": {"params": {"drafts": [{}]}}})
+    assert empty == "True" and full == "False"
+
+
+def test_enrichment_join_decorates_matched_drafts():
+    machines = json.loads(_enrich_step("List Machines")["mock_result"])["data"]
+    decorate = _enrich_step("Decorate With Machine Context")
+    jinja = decorate["vars"]["enriched_records"]
+    fixture_machine = machines["value"][0]
+    drafts = [
+        # a device carrying the machine's mdatpDeviceId (the primary key match)
+        {"incidentId": 31, "alerts": [{"devices": [{"mdatpDeviceId": fixture_machine["id"]}]}]},
+        # two alerts with the same (upper-cased) DNS name plus a non-matching device: one
+        # context entry after the dedupe, and the DNS match is case-insensitive
+        {"incidentId": 30,
+         "alerts": [{"devices": [{"deviceDnsName": "HOST01.CONTOSO.EXAMPLE"}]},
+                    {"devices": [{"deviceDnsName": "HOST01.CONTOSO.EXAMPLE"},
+                                 {"deviceDnsName": "nope.example"}]}]},
+        # no devices at all: passes through untouched
+        {"incidentId": 29, "alerts": []},
+    ]
+    rendered = _do_env().from_string(jinja).render(
+        vars={"input": {"params": {"drafts": drafts}},
+              "steps": {"List_Machines": {"data": machines}}})
+    out = ast.literal_eval(rendered)
+    assert out[0]["incidentId"] == 31
+    assert out[0]["machineContext"] == [{
+        "deviceDnsName": fixture_machine["computerDnsName"],
+        "riskScore": fixture_machine["riskScore"],
+        "healthStatus": fixture_machine["healthStatus"],
+        "exposureLevel": fixture_machine["exposureLevel"],
+        "lastSeen": fixture_machine["lastSeen"],
+        "machineTags": fixture_machine["machineTags"],
+    }]
+    assert len(out[1]["machineContext"]) == 1
+    assert out[1]["machineContext"][0]["deviceDnsName"] == fixture_machine["computerDnsName"]
+    assert "machineContext" not in out[2] and out[2] == drafts[2]
+
+
+def test_enrichment_join_passes_through_when_the_lookup_failed():
+    # ignore_errors on the lookup: no step result at all means no machines, not a crash.
+    decorate = _enrich_step("Decorate With Machine Context")
+    drafts = [{"incidentId": 5, "alerts": [{"devices": [{"deviceDnsName": "h1.example"}]}]}]
+    rendered = _do_env().from_string(decorate["vars"]["enriched_records"]).render(
+        vars={"input": {"params": {"drafts": drafts}}, "steps": {}})
+    assert ast.literal_eval(rendered) == drafts
+
+
+def test_enrichment_return_and_adopt_passthrough_shapes():
+    ret = _enrich_step("Return Enriched Records")["vars"]["records"]
+    # unset (or empty): the drafts themselves; set and non-empty: the decorated list.
+    out = _render(ret, vars={"input": {"params": {"drafts": [1, 2]}}})
+    assert ast.literal_eval(out) == [1, 2]
+    out = _do_env().from_string(ret).render(
+        vars={"enriched_records": [{"incidentId": 3}], "input": {"params": {"drafts": [1, 2]}}})
+    assert ast.literal_eval(out) == [{"incidentId": 3}]
+    adopt = next(s for s in _spec_cache()[INGEST]["steps"]
+                 if s["name"] == "Adopt Enriched Records")["vars"]["incident_source_data"]
+    keep = _do_env().from_string(adopt).render(
+        vars={"steps": {"Enrich_Records": {"records": [{"incidentId": 3}]}},
+              "incident_source_data": [1]})
+    assert ast.literal_eval(keep) == [{"incidentId": 3}]
+    fell_back = _do_env().from_string(adopt).render(
+        vars={"steps": {"Enrich_Records": {"records": []}}, "incident_source_data": [1]})
+    assert ast.literal_eval(fell_back) == [1]
+
+
+def test_description_gains_the_devices_line_only_when_enriched():
+    fields = _step(_spec_cache(), INGEST, "Create Record")["fields"]
+    ctx = [{"deviceDnsName": "host01.contoso.example", "riskScore": "High", "healthStatus": "Active"}]
+    plain = _render(fields["description"], vars={"item": SAMPLE})
+    assert "Affected devices" not in plain          # the raw draft (and the preview) is unchanged
+    assert "1001" in plain and "2 alert(s)" in plain
+    enriched = _render(fields["description"], vars={"item": dict(SAMPLE, machineContext=ctx)})
+    assert "Affected devices (1): host01.contoso.example (risk High, health Active)." in enriched

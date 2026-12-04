@@ -90,7 +90,7 @@ branches:
   # create new Active incidents.
   - name: triage_nothing_to_triage
     playbook: "Triage Defender Incident to Response"
-    collection: "Sample - Microsoft 365 Defender v2 - 3.0.6"
+    collection: "Sample - Microsoft 365 Defender v2 - 3.0.7"
     expect_step: "Nothing To Triage"
     expect_outcome: nothing_to_triage
     timeout: 300
@@ -98,14 +98,14 @@ branches:
   # incident and the device, so the answer key carries the same seed values.
   - name: endpoint_close_no_device
     playbook: "Respond to Defender Endpoint Incident"
-    collection: "Sample - Microsoft 365 Defender v2 - 3.0.6"
+    collection: "Sample - Microsoft 365 Defender v2 - 3.0.7"
     env: {incident_id: "${seed:no_device_incident_id}"}
     expect_step: "Close No Device"
     expect_outcome: no_device
     timeout: 300
   - name: endpoint_record_no_action
     playbook: "Respond to Defender Endpoint Incident"
-    collection: "Sample - Microsoft 365 Defender v2 - 3.0.6"
+    collection: "Sample - Microsoft 365 Defender v2 - 3.0.7"
     env: {incident_id: "${seed:incident_id}"}
     answers: {"Endpoint response for Defender incident ${seed:incident_id} on ${seed:device_name}": "no action"}
     expect_step: "Record No Action"
@@ -113,7 +113,7 @@ branches:
     timeout: 300
   - name: endpoint_run_av_scan
     playbook: "Respond to Defender Endpoint Incident"
-    collection: "Sample - Microsoft 365 Defender v2 - 3.0.6"
+    collection: "Sample - Microsoft 365 Defender v2 - 3.0.7"
     env: {incident_id: "${seed:incident_id}"}
     answers: {"Endpoint response for Defender incident ${seed:incident_id} on ${seed:device_name}": "av scan"}
     expect_step: "Responded"
@@ -122,7 +122,7 @@ branches:
     note: "a Quick scan; the Defender scan can still settle Failed device-side (see the sweep record)"
   - name: endpoint_collect_package
     playbook: "Respond to Defender Endpoint Incident"
-    collection: "Sample - Microsoft 365 Defender v2 - 3.0.6"
+    collection: "Sample - Microsoft 365 Defender v2 - 3.0.7"
     env: {incident_id: "${seed:incident_id}"}
     answers: {"Endpoint response for Defender incident ${seed:incident_id} on ${seed:device_name}": "collect package"}
     expect_step: "Responded"
@@ -134,7 +134,7 @@ branches:
   # # Isolation runs last. The release runs in `after`, which runs even when the branch fails.
   # - name: endpoint_isolate_device
   #   playbook: "Respond to Defender Endpoint Incident"
-  #   collection: "Sample - Microsoft 365 Defender v2 - 3.0.6"
+  #   collection: "Sample - Microsoft 365 Defender v2 - 3.0.7"
   #   env: {incident_id: "${seed:incident_id}"}
   #   answers: {"Endpoint response for Defender incident ${seed:incident_id} on ${seed:device_name}": "isolate"}
   #   expect_step: "Responded"

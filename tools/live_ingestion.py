@@ -8,7 +8,8 @@ and checks the outcome against Defender itself and against the alerts module:
                       last-pull-time watermark advances
   C2 re-pull          nothing new: no new alert records, no duplicates, the watermark still advances
   C3 in-place update  an already-ingested incident changes its alert in place (same record id, no
-                      duplicate), and the analyst's own alert status is left alone
+                      duplicate): the alert status follows the vendor lifecycle (the 2026-12-03
+                      mapping decision) while the analyst's own alert STATE is left alone
   C4 mapping preview  the Data Mapping preview (env_setup) runs Return Sample and writes no alerts
                       and does not move the watermark
 
@@ -39,6 +40,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import live_common as lc  # noqa: E402
 
 LABEL = "Microsoft 365 Defender v2"
+# The spec's source_id_prefix (playbooks/ingestion_spec.py): alert sourceIds are
+# "m365d-<incidentId>", so every window/C3 lookup joins on the prefixed key while
+# the connector's own incident ids stay bare.
+SOURCE_ID_PREFIX = "m365d-"
+# The spec's status_map (playbooks/ingestion_spec.py): the vendor incident lifecycle
+# drives the alert status on update (the 2026-12-03 mapping decision); the analyst's
+# state, not status, is what a re-read must preserve.
+VENDOR_STATUS_TO_ALERT = {"new": "Open", "inprogress": "Investigating", "resolved": "Closed"}
 OK_RUN = {"Succeeded", "finished"}
 FETCH = "> Microsoft 365 Defender v2 > Fetch"
 INGEST = "Microsoft 365 Defender v2 > Ingest"
@@ -151,7 +160,7 @@ class Harness:
         after1 = self.alerts()
         by1 = self.by_source_id(after1)
         new1 = {k for k in by1} - base_ids
-        ids_expected = {str(i) for i in expected1}
+        ids_expected = {f"{SOURCE_ID_PREFIX}{i}" for i in expected1}
         dups1 = sum(1 for v in by1.values() if len(v) > 1)
         wm1 = self.watermark()
         self.check("C1 pull creates one alert per incident in the window", r1["status"] in OK_RUN
@@ -168,7 +177,7 @@ class Harness:
         r2 = self.trigger_and_wait("re-pull")
         after2 = self.alerts()
         by2 = self.by_source_id(after2)
-        new_defender = {str(i) for i in expected2} - set(by1)
+        new_defender = {f"{SOURCE_ID_PREFIX}{i}" for i in expected2} - set(by1)
         wm2 = self.watermark()
         self.check("C2 re-pull creates only genuinely new incidents, no duplicates",
                    r2["status"] in OK_RUN and len(after2) - n_before2 == len(new_defender)
@@ -214,11 +223,12 @@ class Harness:
     def check_in_place(self, by_id: dict[str, list[dict]]) -> None:
         seed = json.loads(SEED.read_text()) if SEED.exists() else {}
         target = str(seed.get("resolved_incident_id") or "")
-        if not target or target not in by_id:
+        source_id = f"{SOURCE_ID_PREFIX}{target}"
+        if not target or source_id not in by_id:
             self.check("C3 in-place update", False, reason="no ingested seed incident to update",
                        seed_key_present=bool(target))
             return
-        alert = by_id[target][0]
+        alert = by_id[source_id][0]
         aid = alert["@id"] if alert.get("@id") else alert["id"]
         rec_id = alert.get("uuid") or str(alert.get("@id", "")).rsplit("/", 1)[-1]
         analyst = self.analyst_status(rec_id)
@@ -241,15 +251,21 @@ class Harness:
                 time.sleep(10)
             r3 = self.trigger_and_wait("in-place update")
             after = self.alerts()
-            same = [a for a in after if str(a.get("sourceId")) == target]
+            same = [a for a in after if str(a.get("sourceId")) == source_id]
             cur = self.c.alerts.get(str(rec_id), resolve_picklists=True)
-            self.check("C3 in-place update keeps the record and the analyst status",
+            # The 2026-12-03 mapping decision: alert status follows the vendor incident
+            # lifecycle (the offline suite pins status in __fieldsToUpdate) and the
+            # analyst's own STATE is the create-only field a re-read must not reset.
+            # Incident 42 went to Resolved, so the vendor-mapped status is Closed.
+            self.check("C3 in-place update keeps the record, follows the vendor status, keeps the state",
                        r3["status"] in OK_RUN and len(same) == 1 and same[0].get("uuid", same[0].get("@id", "").rsplit("/", 1)[-1]) == rec_id
-                       and cur.get("status") == analyst and cur.get("state") == before.get("state")
+                       and cur.get("status") == VENDOR_STATUS_TO_ALERT["resolved"]
+                       and cur.get("status") != analyst
+                       and cur.get("state") == before.get("state")
                        and "vendor status Resolved" in (cur.get("description") or ""),
                        run=r3["task_id"], run_status=r3["status"], matching_alerts=len(same),
                        record_id_same=same[0].get("uuid", same[0].get("@id", "").rsplit("/", 1)[-1]) == rec_id if same else None,
-                       analyst_status_before=before.get("status"), analyst_status_after=cur.get("status"),
+                       analyst_status_before=analyst, analyst_status_after=cur.get("status"),
                        state_before=before.get("state"), state_after=cur.get("state"),
                        description_changed=cur.get("description") != before.get("description"),
                        vendor_status_in_description="vendor status Resolved" in (cur.get("description") or ""),

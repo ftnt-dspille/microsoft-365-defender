@@ -1,5 +1,11 @@
 # Release notes
 
+## 3.0.7
+
+- The ingestion collection gained a pre-create enrichment pass. After fetching incidents and before creating the alerts, the new "Microsoft 365 Defender v2 > Enrich" playbook joins each incident's alerts[].devices[] entries onto the Defender machines list (List Machines, one lookup per run) by mdatpDeviceId, falling back to the lower-cased deviceDnsName. A match carries the machine's riskScore, healthStatus, exposureLevel, lastSeen and machineTags onto the incident as machineContext (visible in the alert's sourcedata) and the alert description gains an affected-devices line. A window with no incidents skips the lookup; a lookup that fails (per-step ignore_errors) or matches nothing passes the drafts through unenriched, so enrichment never blocks the record write.
+- The ingestion generator migrated to the current fsr_playbooks template: fetch_connector/fetch_operation emit the real list_incidents Fetch step and the template owns the window computation natively (the per-repo REST stand-in swap is gone).
+
+## 3.0.6
 ## 3.0.6
 
 - Fixed: the in-process token cache was keyed on tenant, client id and scope but not on the client secret, so a configuration with a wrong secret silently rode on the valid token another configuration with the same client id had cached. A wrong secret now mints its own token and is refused by the identity platform (AADSTS7000215).

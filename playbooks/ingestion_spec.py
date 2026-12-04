@@ -1,18 +1,29 @@
 #!/usr/bin/env python3
 """Generate playbooks/ingestion.yaml: the Data Ingestion Wizard collection for Defender incidents.
 
-Built from fsr_playbooks.ingestion_template (the framework's three-playbook chain: Init Macros,
-Fetch, Ingest). The template's Fetch step is a Utilities REST stand-in; this script swaps that one
-step for the connector's own ``list_incidents`` operation and keeps the step name, so the template's
-wiring (watermark, lagged window, cap, Save Result, Create Record upsert) stays exactly as shipped.
+Built from fsr_playbooks.ingestion_template (the framework's wizard chain: Init Macros, Fetch,
+Enrich, Ingest). The spec is fully declarative:
 
-Incidents land in the FortiSOAR ``alerts`` module, keyed on ``incidentId`` (the sourceId).
+* fetch_connector / fetch_operation / fetch_params make the template emit the real
+  ``list_incidents`` Fetch step (no REST stand-in, no post-build swaps), fetch_comment carries
+  the connector's prose, and the template owns the Set Window split natively.
+* enrichment_steps emit the fourth playbook, ``> Microsoft 365 Defender v2 > Enrich``: the
+  pre-create pass that decorates each incident draft with machine context before Ingest creates
+  the alert (see ENRICHMENT_STEPS).
 
-Regenerate with the framework's interpreter (it owns the template):
+The use case: Defender incidents become FortiSOAR alerts, one per incident, and every incident
+carrying a device in its alerts gains that device's Defender risk, health, exposure and last
+seen time both in the record's sourcedata (machineContext) and in the description's
+affected-devices line.
+
+Incidents land in the FortiSOAR ``alerts`` module, keyed on ``incidentId`` (the sourceId,
+prefixed ``m365d-``).
+
+Regenerate with the framework's interpreter (it owns the template and the yaml dumper):
 
     ~/PycharmProjects/fsr-playbook-framework/.venv/bin/python playbooks/ingestion_spec.py
 
-Then run ``python3 playbooks/build.py`` to compile both YAML sources into playbooks.json.
+Then run ``playbooks/build.py`` to compile both YAML sources into playbooks.json.
 """
 from __future__ import annotations
 
@@ -24,11 +35,30 @@ from fsr_playbooks.ingestion_template import IngestionSpec, _Dumper, _Literal, i
 import yaml
 
 HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parent
 OUT = HERE / "ingestion.yaml"
 CONNECTOR = "microsoft-365-defender-v2"
+VERSION = "3.0.7"
+
+# One source of truth for the machines lookup the enrichment joins against: the connector's own
+# sanitised live capture (test_fixtures validates it against the typed output model). The Enrich
+# playbook's List Machines step replays a SLIM PROJECTION of it as its mock -- the fields the
+# join and machineContext actually carry -- so the generated YAML stays reviewable; a fixture that
+# drops one of these keys fails generation loudly instead of silently shrinking the enrichment.
+MACHINES_MOCK = json.loads(
+    (ROOT / "mocks" / "microsoft_365_defender" / "list_machines.json").read_text(encoding="utf-8")
+)
+_M = MACHINES_MOCK["value"][0]
+MACHINES_MOCK_SLIM = {
+    "@odata.context": MACHINES_MOCK.get("@odata.context"),
+    "value": [{k: _M[k] for k in ("id", "computerDnsName", "riskScore", "healthStatus",
+                                   "exposureLevel", "firstSeen", "lastSeen", "machineTags",
+                                   "onboardingStatus")}],
+}
 
 # Synthetic record: the Data Mapping preview and the offline mock both read it. No nulls or
-# booleans (Jinja would render them wrong inside the preview's literal).
+# booleans (Jinja would render them wrong inside the preview's literal). It carries no devices:
+# the preview renders the UNenriched description, and enrichment tests feed crafted drafts.
 SAMPLE_INCIDENT = {
     "incidentId": 1001,
     "incidentName": "Sample incident (preview)",
@@ -50,13 +80,95 @@ FETCH_COMMENT = (
     "watermark is the lagged clock read before the fetch, so nothing updated after it is skipped."
 )
 
+# The join: one machines lookup per run, then a Jinja pass that walks each draft's
+# alerts[].devices[] and looks the machine up by mdatpDeviceId first, then by the lower-cased
+# deviceDnsName. A match decorates the draft with machineContext (risk, health, exposure,
+# last seen, tags); a draft with no matching device passes through unchanged. The list_machines
+# step carries ignore_errors (a failed lookup passes every draft through unenriched rather than
+# failing the whole ingest), so the machine read tolerates a missing step result at every hop:
+# each | default() materialises a real object before the next attribute access, the one chain
+# shape that is safe under both lenient and strict undefined semantics.
+MACHINE_CONTEXT_JINJA = (
+    "{%- set lm = vars.steps.List_Machines | default({}) -%}\n"
+    "{%- set machines = (lm.data | default({}, true)).value | default([], true) -%}\n"
+    "{%- set by_id = {} -%}\n"
+    "{%- set by_dns = {} -%}\n"
+    "{%- for m in machines -%}\n"
+    "  {%- do by_id.update({(m.id | string): m}) -%}\n"
+    "  {%- if m.computerDnsName -%}{%- do by_dns.update({(m.computerDnsName | string | trim | lower): m}) -%}{%- endif -%}\n"
+    "{%- endfor -%}\n"
+    "{%- set out = [] -%}\n"
+    "{%- for inc in vars.input.params.drafts -%}\n"
+    "  {%- set context = [] -%}\n"
+    "  {%- set seen = [] -%}\n"
+    "  {%- for alert in (inc.alerts or []) -%}\n"
+    "    {%- for device in (alert.devices or []) -%}\n"
+    "      {%- set m = by_id.get((device.mdatpDeviceId or '') | string) or by_dns.get((device.deviceDnsName or '') | string | trim | lower) -%}\n"
+    "      {%- if m and (m.id | string) not in seen -%}\n"
+    "        {%- do seen.append(m.id | string) -%}\n"
+    "        {%- do context.append({'deviceDnsName': m.computerDnsName, 'riskScore': m.riskScore, 'healthStatus': m.healthStatus, 'exposureLevel': m.exposureLevel, 'lastSeen': m.lastSeen, 'machineTags': (m.machineTags or [])}) -%}\n"
+    "      {%- endif -%}\n"
+    "    {%- endfor -%}\n"
+    "  {%- endfor -%}\n"
+    "  {%- if context -%}{%- do out.append(inc | combine({'machineContext': context})) -%}\n"
+    "  {%- else -%}{%- do out.append(inc) -%}{%- endif -%}\n"
+    "{%- endfor -%}\n"
+    "{{ out }}"
+)
+
+ENRICHMENT_DESCRIPTION = (
+    "Pre-create enrichment for Microsoft 365 Defender v2: joins machine context from the Defender "
+    "machines API onto each incident draft before Ingest creates the alert. Each draft's "
+    "alerts[].devices[] entry looks its machine up by mdatpDeviceId, falling back to the "
+    "lower-cased deviceDnsName; the match's riskScore, healthStatus, exposureLevel, lastSeen and "
+    "machineTags travel onto the draft as machineContext, and Create Record renders them into the "
+    "alert description's affected-devices line. A lookup that fails (per-step ignore_errors) or "
+    "matches nothing passes drafts through unenriched, so enrichment never blocks the record "
+    "write."
+)
+
+ENRICHMENT_STEPS = [
+    {
+        "name": "Skip When No Drafts",
+        "type": "decision",
+        "comment": "An empty window needs no machine context; skip the lookup instead of "
+                   "spending an API call that cannot decorate anything.",
+        "conditions": [
+            {"display": "No Drafts",
+             "when": "{{ (vars.input.params.drafts | default([], true)) | length == 0 }}",
+             "next": "Return Enriched Records"},
+            {"display": "Enrich", "default": True, "next": "List Machines"},
+        ],
+    },
+    {
+        "name": "List Machines",
+        "type": "connector",
+        "connector": CONNECTOR,
+        "operation": "list_machines",
+        "config": "",
+        "comment": "Onboarded devices from the Defender machines API, one lookup per run. "
+                   "ignore_errors: a failed lookup hands the Decorate step an empty machine "
+                   "list (drafts pass through unenriched) instead of failing the whole ingest.",
+        "params": {},
+        "ignore_errors": True,
+        "mock_result": _Literal(json.dumps({"data": MACHINES_MOCK_SLIM}, indent=2) + "\n"),
+        "next": "Decorate With Machine Context",
+    },
+    {
+        "name": "Decorate With Machine Context",
+        "type": "set_variable",
+        "comment": "machineContext per incident: deviceDnsName, riskScore, healthStatus, "
+                   "exposureLevel, lastSeen, machineTags from the matched machine. A draft "
+                   "with no matching device passes through unchanged.",
+        "vars": {"enriched_records": _Literal(MACHINE_CONTEXT_JINJA)},
+    },
+]
+
 
 def build_spec() -> IngestionSpec:
     return IngestionSpec(
         slug=CONNECTOR,
         label="Microsoft 365 Defender v2",
-        # Stand-in URL: replaced by the connector step below. Kept so the template validates.
-        url="https://unused.invalid/",
         module="alerts",
         source_id_field="incidentId",
         records_path="value",
@@ -65,6 +177,15 @@ def build_spec() -> IngestionSpec:
             "Microsoft 365 Defender incident {{ vars.item.incidentId }} with "
             "{{ vars.item.alerts | default([]) | length }} alert(s), vendor status "
             "{{ vars.item.status | default('unknown') | e }}."
+            "{% set ctx = vars.item.machineContext or [] %}"
+            "{% if ctx %} Affected devices ({{ ctx | length }}): "
+            "{% for m in ctx %}"
+            "{{ m.deviceDnsName | default('unknown device', true) | e }} "
+            "(risk {{ m.riskScore | default('unknown', true) | e }}, "
+            "health {{ m.healthStatus | default('unknown', true) | e }})"
+            "{% if not loop.last %}; {% else %}.{% endif %}"
+            "{% endfor %}"
+            "{% endif %}"
         ),
         severity_field="severity",
         severity_map={"informational": "Low", "low": "Low", "medium": "Medium", "high": "High"},
@@ -84,61 +205,29 @@ def build_spec() -> IngestionSpec:
         # keeps these sourceIds distinct (FortiSOAR alerts.sourceId is unique across sources).
         source_id_prefix="m365d-",
         sample_record=SAMPLE_INCIDENT,
+        fetch_connector=CONNECTOR,
+        fetch_operation="list_incidents",
+        fetch_params={"lastUpdateTime": "{{ vars.window_from }}", "get_all_records": True},
+        fetch_comment=FETCH_COMMENT,
+        enrichment_steps=ENRICHMENT_STEPS,
+        enrichment_description=ENRICHMENT_DESCRIPTION,
         backfill_days=7,
         max_items=500,
         lag_seconds=60,
-        version="3.0.6",
+        version=VERSION,
         # Distinct from the shipped sample collection: both are installed from one playbooks.json.
-        collection="Sample - Microsoft 365 Defender v2 Ingestion - 3.0.6",
+        collection=f"Sample - Microsoft 365 Defender v2 Ingestion - {VERSION}",
     )
-
-
-def connector_fetch(doc: dict) -> dict:
-    """Replace the template's REST stand-in in the Fetch playbook with list_incidents."""
-    fetch_pb = next(p for p in doc["playbooks"] if p["name"].startswith("> ") and p["name"].endswith(" > Fetch"))
-    # The template's Set Time Configuration step computes window_from from last_pull_time in the same
-    # set_variable step. A set_variable step does not see its own vars, so every run fell back to the
-    # backfill. Split the window out into its own step that reads last_pull_time from the step before.
-    steps = fetch_pb["steps"]
-    tc = next(i for i, st in enumerate(steps) if st["name"] == "Set Time Configuration")
-    tc_step = steps[tc]
-    window_expr = tc_step["vars"].pop("window_from")
-    tc_step["next"] = "Set Window"
-    steps.insert(tc + 1, {
-        "name": "Set Window",
-        "type": "set_variable",
-        "comment": "window_from: the watermark when one exists, else now minus the backfill. A separate step "
-                   "so it can read last_pull_time set by Set Time Configuration.",
-        "vars": {"window_from": window_expr},
-        "next": "Fetch",
-    })
-    idx = next(i for i, s in enumerate(fetch_pb["steps"]) if s["name"] == "Fetch")
-    mock = {"data": {"@odata.context": "https://api.security.microsoft.com/$metadata#Incidents",
-                     "value": [SAMPLE_INCIDENT]}}
-    fetch_pb["steps"][idx] = {
-        "name": "Fetch",
-        "type": "connector",
-        "connector": CONNECTOR,
-        "operation": "list_incidents",
-        "config": "",
-        "comment": FETCH_COMMENT,
-        "params": {
-            "lastUpdateTime": "{{ vars.window_from }}",
-            "get_all_records": True,
-        },
-        "mock_result": _Literal(json.dumps(mock, indent=2) + "\n"),
-        "next": "Within Cap",
-    }
-    return doc
 
 
 def render() -> str:
     """The ingestion collection as YAML text (what ingestion.yaml holds)."""
-    doc = connector_fetch(ingestion_template(build_spec()))
+    doc = ingestion_template(build_spec())
     header = (
         "# Data ingestion playbooks for Microsoft 365 Defender v2 (microsoft-365-defender-v2).\n"
         "# Generated by playbooks/ingestion_spec.py from fsr_playbooks.ingestion_template.\n"
-        "# Fetch is the connector's list_incidents operation; Create Record upserts alerts on incidentId.\n\n"
+        "# Fetch is the connector's list_incidents operation; Enrich joins machine context from\n"
+        "# list_machines onto each draft; Create Record upserts alerts on incidentId.\n\n"
     )
     return header + yaml.dump(doc, Dumper=_Dumper, sort_keys=False, allow_unicode=True, width=100)
 
