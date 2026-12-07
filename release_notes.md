@@ -1,5 +1,11 @@
 # Release notes
 
+## 3.0.8
+
+Sample playbooks now cover every operation: 17 per-operation playbooks were added beside the existing use-case playbooks. Each one takes its operation's parameters as typed inputs, makes one connector call and returns a summary. The sample collection is renamed to "Sample - Microsoft 365 Defender v2 - 3.0.8".
+
+No connector code changed. Verification: offline tests and compile/validate. The generated per-operation playbooks carry no mock_result, so the mock checks skip them. The new playbooks have not been run against a live box.
+
 ## 3.0.7
 
 - The ingestion collection gained a pre-create enrichment pass. After fetching incidents and before creating the alerts, the new "Microsoft 365 Defender v2 > Enrich" playbook joins each incident's alerts[].devices[] entries onto the Defender machines list (List Machines, one lookup per run) by mdatpDeviceId, falling back to the lower-cased deviceDnsName. A match carries the machine's riskScore, healthStatus, exposureLevel, lastSeen and machineTags onto the incident as machineContext (visible in the alert's sourcedata) and the alert description gains an affected-devices line. A window with no incidents skips the lookup; a lookup that fails (per-step ignore_errors) or matches nothing passes the drafts through unenriched, so enrichment never blocks the record write.

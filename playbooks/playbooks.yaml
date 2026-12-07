@@ -24,7 +24,7 @@
 #     reject-branch alert comment (add_alert_comment).
 #   - for the mock run: neither connector needs to be configured.
 
-collection: Sample - Microsoft 365 Defender v2 - 3.0.7
+collection: Sample - Microsoft 365 Defender v2 - 3.0.8
 description: >-
   Sample playbooks for the "Microsoft 365 Defender" connector. If you are
   planning to use the sample playbooks in your environment, ensure that you
@@ -1488,3 +1488,644 @@ playbooks:
           action_name: ''
           action_id: ''
           final_status: ''
+
+  - name: "Microsoft 365 Defender v2: List Machines"
+    description: >-
+      Runs the List Machines operation of the Microsoft 365 Defender v2 connector and returns a readable
+      summary. Inputs: filter, top. Blank optional inputs are sent as empty
+      values, so fill in only what the operation needs.
+    is_active: true
+    parameters: [filter, top]
+    steps:
+
+      - name: Start
+        type: start
+        module: incidents
+        requires_record: false
+        button_label: "Microsoft 365 Defender v2: List Machines"
+        inputVariables:
+          - {name: filter, type: string, label: "Filter"}
+          - {name: top, type: number, label: "Top"}
+        next: Run Operation
+
+      - name: Run Operation
+        type: connector
+        connector: microsoft-365-defender-v2
+        operation: list_machines
+        params:
+          filter: "{{ vars.input.params.filter }}"
+          top: "{{ vars.input.params.top }}"
+        next: Summarise
+
+      - name: Summarise
+        type: set_variable
+        vars:
+          summary: "List Machines result: {{ (vars.steps.Run_Operation.data or vars.steps.Run_Operation) | tojson | truncate(600) }}"
+        next: End
+
+      - name: End
+        type: end
+
+  - name: "Microsoft 365 Defender v2: Release Machine From Isolation"
+    description: >-
+      Runs the Release Machine From Isolation operation of the Microsoft 365 Defender v2 connector and returns a readable
+      summary. Inputs: id, comment. Blank optional inputs are sent as empty
+      values, so fill in only what the operation needs.
+    is_active: true
+    parameters: [id, comment]
+    steps:
+
+      - name: Start
+        type: start
+        module: incidents
+        requires_record: false
+        button_label: "Microsoft 365 Defender v2: Release Machine From Isolation"
+        inputVariables:
+          - {name: id, type: string, label: "ID"}
+          - {name: comment, type: string, label: "Comment"}
+        next: Run Operation
+
+      - name: Run Operation
+        type: connector
+        connector: microsoft-365-defender-v2
+        operation: unisolate_machine
+        params:
+          id: "{{ vars.input.params.id }}"
+          comment: "{{ vars.input.params.comment }}"
+        next: Summarise
+
+      - name: Summarise
+        type: set_variable
+        vars:
+          summary: "Release Machine From Isolation result: {{ (vars.steps.Run_Operation.data or vars.steps.Run_Operation) | tojson | truncate(600) }}"
+        next: End
+
+      - name: End
+        type: end
+
+  - name: "Microsoft 365 Defender v2: Restrict App Execution"
+    description: >-
+      Runs the Restrict App Execution operation of the Microsoft 365 Defender v2 connector and returns a readable
+      summary. Inputs: id, comment. Blank optional inputs are sent as empty
+      values, so fill in only what the operation needs.
+    is_active: true
+    parameters: [id, comment]
+    steps:
+
+      - name: Start
+        type: start
+        module: incidents
+        requires_record: false
+        button_label: "Microsoft 365 Defender v2: Restrict App Execution"
+        inputVariables:
+          - {name: id, type: string, label: "ID"}
+          - {name: comment, type: string, label: "Comment"}
+        next: Run Operation
+
+      - name: Run Operation
+        type: connector
+        connector: microsoft-365-defender-v2
+        operation: restrict_app_execution
+        params:
+          id: "{{ vars.input.params.id }}"
+          comment: "{{ vars.input.params.comment }}"
+        next: Summarise
+
+      - name: Summarise
+        type: set_variable
+        vars:
+          summary: "Restrict App Execution result: {{ (vars.steps.Run_Operation.data or vars.steps.Run_Operation) | tojson | truncate(600) }}"
+        next: End
+
+      - name: End
+        type: end
+
+  - name: "Microsoft 365 Defender v2: Remove App Execution Restriction"
+    description: >-
+      Runs the Remove App Execution Restriction operation of the Microsoft 365 Defender v2 connector and returns a readable
+      summary. Inputs: id, comment. Blank optional inputs are sent as empty
+      values, so fill in only what the operation needs.
+    is_active: true
+    parameters: [id, comment]
+    steps:
+
+      - name: Start
+        type: start
+        module: incidents
+        requires_record: false
+        button_label: "Microsoft 365 Defender v2: Remove App Execution Restriction"
+        inputVariables:
+          - {name: id, type: string, label: "ID"}
+          - {name: comment, type: string, label: "Comment"}
+        next: Run Operation
+
+      - name: Run Operation
+        type: connector
+        connector: microsoft-365-defender-v2
+        operation: unrestrict_app_execution
+        params:
+          id: "{{ vars.input.params.id }}"
+          comment: "{{ vars.input.params.comment }}"
+        next: Summarise
+
+      - name: Summarise
+        type: set_variable
+        vars:
+          summary: "Remove App Execution Restriction result: {{ (vars.steps.Run_Operation.data or vars.steps.Run_Operation) | tojson | truncate(600) }}"
+        next: End
+
+      - name: End
+        type: end
+
+  - name: "Microsoft 365 Defender v2: Cancel Machine Action"
+    description: >-
+      Runs the Cancel Machine Action operation of the Microsoft 365 Defender v2 connector and returns a readable
+      summary. Inputs: id, comment. Blank optional inputs are sent as empty
+      values, so fill in only what the operation needs.
+    is_active: true
+    parameters: [id, comment]
+    steps:
+
+      - name: Start
+        type: start
+        module: incidents
+        requires_record: false
+        button_label: "Microsoft 365 Defender v2: Cancel Machine Action"
+        inputVariables:
+          - {name: id, type: string, label: "ID"}
+          - {name: comment, type: string, label: "Comment"}
+        next: Run Operation
+
+      - name: Run Operation
+        type: connector
+        connector: microsoft-365-defender-v2
+        operation: cancel_machine_action
+        params:
+          id: "{{ vars.input.params.id }}"
+          comment: "{{ vars.input.params.comment }}"
+        next: Summarise
+
+      - name: Summarise
+        type: set_variable
+        vars:
+          summary: "Cancel Machine Action result: {{ (vars.steps.Run_Operation.data or vars.steps.Run_Operation) | tojson | truncate(600) }}"
+        next: End
+
+      - name: End
+        type: end
+
+  - name: "Microsoft 365 Defender v2: Stop And Quarantine File"
+    description: >-
+      Runs the Stop And Quarantine File operation of the Microsoft 365 Defender v2 connector and returns a readable
+      summary. Inputs: id, sha1, comment. Blank optional inputs are sent as empty
+      values, so fill in only what the operation needs.
+    is_active: true
+    parameters: [id, sha1, comment]
+    steps:
+
+      - name: Start
+        type: start
+        module: incidents
+        requires_record: false
+        button_label: "Microsoft 365 Defender v2: Stop And Quarantine File"
+        inputVariables:
+          - {name: id, type: string, label: "ID"}
+          - {name: sha1, type: string, label: "SHA-1"}
+          - {name: comment, type: string, label: "Comment"}
+        next: Run Operation
+
+      - name: Run Operation
+        type: connector
+        connector: microsoft-365-defender-v2
+        operation: stop_and_quarantine_file
+        params:
+          id: "{{ vars.input.params.id }}"
+          sha1: "{{ vars.input.params.sha1 }}"
+          comment: "{{ vars.input.params.comment }}"
+        next: Summarise
+
+      - name: Summarise
+        type: set_variable
+        vars:
+          summary: "Stop And Quarantine File result: {{ (vars.steps.Run_Operation.data or vars.steps.Run_Operation) | tojson | truncate(600) }}"
+        next: End
+
+      - name: End
+        type: end
+
+  - name: "Microsoft 365 Defender v2: Get Investigation Package SAS URI"
+    description: >-
+      Runs the Get Investigation Package SAS URI operation of the Microsoft 365 Defender v2 connector and returns a readable
+      summary. Inputs: id. Blank optional inputs are sent as empty
+      values, so fill in only what the operation needs.
+    is_active: true
+    parameters: [id]
+    steps:
+
+      - name: Start
+        type: start
+        module: incidents
+        requires_record: false
+        button_label: "Microsoft 365 Defender v2: Get Investigation Package SAS URI"
+        inputVariables:
+          - {name: id, type: string, label: "ID"}
+        next: Run Operation
+
+      - name: Run Operation
+        type: connector
+        connector: microsoft-365-defender-v2
+        operation: get_investigation_package_sas_uri
+        params:
+          id: "{{ vars.input.params.id }}"
+        next: Summarise
+
+      - name: Summarise
+        type: set_variable
+        vars:
+          summary: "Get Investigation Package SAS URI result: {{ (vars.steps.Run_Operation.data or vars.steps.Run_Operation) | tojson | truncate(600) }}"
+        next: End
+
+      - name: End
+        type: end
+
+  - name: "Microsoft 365 Defender v2: List Alerts"
+    description: >-
+      Runs the List Alerts operation of the Microsoft 365 Defender v2 connector and returns a readable
+      summary. Inputs: filter, top, expand_evidence. Blank optional inputs are sent as empty
+      values, so fill in only what the operation needs.
+    is_active: true
+    parameters: [filter, top, expand_evidence]
+    steps:
+
+      - name: Start
+        type: start
+        module: incidents
+        requires_record: false
+        button_label: "Microsoft 365 Defender v2: List Alerts"
+        inputVariables:
+          - {name: filter, type: string, label: "Filter"}
+          - {name: top, type: number, label: "Top"}
+          - {name: expand_evidence, type: boolean, label: "Expand Evidence"}
+        next: Run Operation
+
+      - name: Run Operation
+        type: connector
+        connector: microsoft-365-defender-v2
+        operation: list_alerts
+        params:
+          filter: "{{ vars.input.params.filter }}"
+          top: "{{ vars.input.params.top }}"
+          expand_evidence: "{{ vars.input.params.expand_evidence }}"
+        next: Summarise
+
+      - name: Summarise
+        type: set_variable
+        vars:
+          summary: "List Alerts result: {{ (vars.steps.Run_Operation.data or vars.steps.Run_Operation) | tojson | truncate(600) }}"
+        next: End
+
+      - name: End
+        type: end
+
+  - name: "Microsoft 365 Defender v2: Get Alert"
+    description: >-
+      Runs the Get Alert operation of the Microsoft 365 Defender v2 connector and returns a readable
+      summary. Inputs: id. Blank optional inputs are sent as empty
+      values, so fill in only what the operation needs.
+    is_active: true
+    parameters: [id]
+    steps:
+
+      - name: Start
+        type: start
+        module: incidents
+        requires_record: false
+        button_label: "Microsoft 365 Defender v2: Get Alert"
+        inputVariables:
+          - {name: id, type: string, label: "ID"}
+        next: Run Operation
+
+      - name: Run Operation
+        type: connector
+        connector: microsoft-365-defender-v2
+        operation: get_alert
+        params:
+          id: "{{ vars.input.params.id }}"
+        next: Summarise
+
+      - name: Summarise
+        type: set_variable
+        vars:
+          summary: "Get Alert result: {{ (vars.steps.Run_Operation.data or vars.steps.Run_Operation) | tojson | truncate(600) }}"
+        next: End
+
+      - name: End
+        type: end
+
+  - name: "Microsoft 365 Defender v2: Update Alert"
+    description: >-
+      Runs the Update Alert operation of the Microsoft 365 Defender v2 connector and returns a readable
+      summary. Inputs: id, status, assignedTo, classification, determination, comment. Blank optional inputs are sent as empty
+      values, so fill in only what the operation needs.
+    is_active: true
+    parameters: [id, status, assignedTo, classification, determination, comment]
+    steps:
+
+      - name: Start
+        type: start
+        module: incidents
+        requires_record: false
+        button_label: "Microsoft 365 Defender v2: Update Alert"
+        inputVariables:
+          - {name: id, type: string, label: "ID"}
+          - {name: status, type: string, label: "Status"}
+          - {name: assignedTo, type: string, label: "Assigned To"}
+          - {name: classification, type: string, label: "Classification"}
+          - {name: determination, type: string, label: "Determination"}
+          - {name: comment, type: string, label: "Comment"}
+        next: Run Operation
+
+      - name: Run Operation
+        type: connector
+        connector: microsoft-365-defender-v2
+        operation: update_alert
+        params:
+          id: "{{ vars.input.params.id }}"
+          status: "{{ vars.input.params.status }}"
+          assignedTo: "{{ vars.input.params.assignedTo }}"
+          classification: "{{ vars.input.params.classification }}"
+          determination: "{{ vars.input.params.determination }}"
+          comment: "{{ vars.input.params.comment }}"
+        next: Summarise
+
+      - name: Summarise
+        type: set_variable
+        vars:
+          summary: "Update Alert result: {{ (vars.steps.Run_Operation.data or vars.steps.Run_Operation) | tojson | truncate(600) }}"
+        next: End
+
+      - name: End
+        type: end
+
+  - name: "Microsoft 365 Defender v2: Submit Indicator"
+    description: >-
+      Runs the Submit Indicator operation of the Microsoft 365 Defender v2 connector and returns a readable
+      summary. Inputs: indicatorValue, indicatorType, action, title, description, severity, expirationTime, recommendedActions, generateAlert. Blank optional inputs are sent as empty
+      values, so fill in only what the operation needs.
+    is_active: true
+    parameters: [indicatorValue, indicatorType, action, title, description, severity, expirationTime, recommendedActions, generateAlert]
+    steps:
+
+      - name: Start
+        type: start
+        module: incidents
+        requires_record: false
+        button_label: "Microsoft 365 Defender v2: Submit Indicator"
+        inputVariables:
+          - {name: indicatorValue, type: string, label: "Indicator Value"}
+          - {name: indicatorType, type: string, label: "Indicator Type"}
+          - {name: action, type: string, label: "action"}
+          - {name: title, type: string, label: "title"}
+          - {name: description, type: string, label: "description"}
+          - {name: severity, type: string, label: "severity"}
+          - {name: expirationTime, type: string, label: "Expiration Time"}
+          - {name: recommendedActions, type: string, label: "Recommended Actions"}
+          - {name: generateAlert, type: boolean, label: "Generate Alert"}
+        next: Run Operation
+
+      - name: Run Operation
+        type: connector
+        connector: microsoft-365-defender-v2
+        operation: submit_indicator
+        params:
+          indicatorValue: "{{ vars.input.params.indicatorValue }}"
+          indicatorType: "{{ vars.input.params.indicatorType }}"
+          action: "{{ vars.input.params.action }}"
+          title: "{{ vars.input.params.title }}"
+          description: "{{ vars.input.params.description }}"
+          severity: "{{ vars.input.params.severity }}"
+          expirationTime: "{{ vars.input.params.expirationTime }}"
+          recommendedActions: "{{ vars.input.params.recommendedActions }}"
+          generateAlert: "{{ vars.input.params.generateAlert }}"
+        next: Summarise
+
+      - name: Summarise
+        type: set_variable
+        vars:
+          summary: "Submit Indicator result: {{ (vars.steps.Run_Operation.data or vars.steps.Run_Operation) | tojson | truncate(600) }}"
+        next: End
+
+      - name: End
+        type: end
+
+  - name: "Microsoft 365 Defender v2: List Indicators"
+    description: >-
+      Runs the List Indicators operation of the Microsoft 365 Defender v2 connector and returns a readable
+      summary. Inputs: none. Blank optional inputs are sent as empty
+      values, so fill in only what the operation needs.
+    is_active: true
+    parameters: []
+    steps:
+
+      - name: Start
+        type: start
+        module: incidents
+        requires_record: false
+        button_label: "Microsoft 365 Defender v2: List Indicators"
+        next: Run Operation
+
+      - name: Run Operation
+        type: connector
+        connector: microsoft-365-defender-v2
+        operation: list_indicators
+        next: Summarise
+
+      - name: Summarise
+        type: set_variable
+        vars:
+          summary: "List Indicators result: {{ (vars.steps.Run_Operation.data or vars.steps.Run_Operation) | tojson | truncate(600) }}"
+        next: End
+
+      - name: End
+        type: end
+
+  - name: "Microsoft 365 Defender v2: Delete Indicator"
+    description: >-
+      Runs the Delete Indicator operation of the Microsoft 365 Defender v2 connector and returns a readable
+      summary. Inputs: id. Blank optional inputs are sent as empty
+      values, so fill in only what the operation needs.
+    is_active: true
+    parameters: [id]
+    steps:
+
+      - name: Start
+        type: start
+        module: incidents
+        requires_record: false
+        button_label: "Microsoft 365 Defender v2: Delete Indicator"
+        inputVariables:
+          - {name: id, type: string, label: "ID"}
+        next: Run Operation
+
+      - name: Run Operation
+        type: connector
+        connector: microsoft-365-defender-v2
+        operation: delete_indicator
+        params:
+          id: "{{ vars.input.params.id }}"
+        next: Summarise
+
+      - name: Summarise
+        type: set_variable
+        vars:
+          summary: "Delete Indicator result: {{ (vars.steps.Run_Operation.data or vars.steps.Run_Operation) | tojson | truncate(600) }}"
+        next: End
+
+      - name: End
+        type: end
+
+  - name: "Microsoft 365 Defender v2: Get File Info"
+    description: >-
+      Runs the Get File Info operation of the Microsoft 365 Defender v2 connector and returns a readable
+      summary. Inputs: sha1. Blank optional inputs are sent as empty
+      values, so fill in only what the operation needs.
+    is_active: true
+    parameters: [sha1]
+    steps:
+
+      - name: Start
+        type: start
+        module: incidents
+        requires_record: false
+        button_label: "Microsoft 365 Defender v2: Get File Info"
+        inputVariables:
+          - {name: sha1, type: string, label: "SHA-1"}
+        next: Run Operation
+
+      - name: Run Operation
+        type: connector
+        connector: microsoft-365-defender-v2
+        operation: get_file_info
+        params:
+          sha1: "{{ vars.input.params.sha1 }}"
+        next: Summarise
+
+      - name: Summarise
+        type: set_variable
+        vars:
+          summary: "Get File Info result: {{ (vars.steps.Run_Operation.data or vars.steps.Run_Operation) | tojson | truncate(600) }}"
+        next: End
+
+      - name: End
+        type: end
+
+  - name: "Microsoft 365 Defender v2: Get File Related Machines"
+    description: >-
+      Runs the Get File Related Machines operation of the Microsoft 365 Defender v2 connector and returns a readable
+      summary. Inputs: sha1. Blank optional inputs are sent as empty
+      values, so fill in only what the operation needs.
+    is_active: true
+    parameters: [sha1]
+    steps:
+
+      - name: Start
+        type: start
+        module: incidents
+        requires_record: false
+        button_label: "Microsoft 365 Defender v2: Get File Related Machines"
+        inputVariables:
+          - {name: sha1, type: string, label: "SHA-1"}
+        next: Run Operation
+
+      - name: Run Operation
+        type: connector
+        connector: microsoft-365-defender-v2
+        operation: get_file_related_machines
+        params:
+          sha1: "{{ vars.input.params.sha1 }}"
+        next: Summarise
+
+      - name: Summarise
+        type: set_variable
+        vars:
+          summary: "Get File Related Machines result: {{ (vars.steps.Run_Operation.data or vars.steps.Run_Operation) | tojson | truncate(600) }}"
+        next: End
+
+      - name: End
+        type: end
+
+  - name: "Microsoft 365 Defender v2: Get File Related Alerts"
+    description: >-
+      Runs the Get File Related Alerts operation of the Microsoft 365 Defender v2 connector and returns a readable
+      summary. Inputs: sha1. Blank optional inputs are sent as empty
+      values, so fill in only what the operation needs.
+    is_active: true
+    parameters: [sha1]
+    steps:
+
+      - name: Start
+        type: start
+        module: incidents
+        requires_record: false
+        button_label: "Microsoft 365 Defender v2: Get File Related Alerts"
+        inputVariables:
+          - {name: sha1, type: string, label: "SHA-1"}
+        next: Run Operation
+
+      - name: Run Operation
+        type: connector
+        connector: microsoft-365-defender-v2
+        operation: get_file_related_alerts
+        params:
+          sha1: "{{ vars.input.params.sha1 }}"
+        next: Summarise
+
+      - name: Summarise
+        type: set_variable
+        vars:
+          summary: "Get File Related Alerts result: {{ (vars.steps.Run_Operation.data or vars.steps.Run_Operation) | tojson | truncate(600) }}"
+        next: End
+
+      - name: End
+        type: end
+
+  - name: "Microsoft 365 Defender v2: Execute Defender API Request"
+    description: >-
+      Runs the Execute Defender API Request operation of the Microsoft 365 Defender v2 connector and returns a readable
+      summary. Inputs: method, endpoint, params, body. Blank optional inputs are sent as empty
+      values, so fill in only what the operation needs.
+    is_active: true
+    parameters: [method, endpoint, params, body]
+    steps:
+
+      - name: Start
+        type: start
+        module: incidents
+        requires_record: false
+        button_label: "Microsoft 365 Defender v2: Execute Defender API Request"
+        inputVariables:
+          - {name: method, type: string, label: "Method"}
+          - {name: endpoint, type: string, label: "Endpoint"}
+          - {name: params, type: string, label: "Query Parameters"}
+          - {name: body, type: string, label: "Body"}
+        next: Run Operation
+
+      - name: Run Operation
+        type: connector
+        connector: microsoft-365-defender-v2
+        operation: execute_api_request
+        params:
+          method: "{{ vars.input.params.method }}"
+          endpoint: "{{ vars.input.params.endpoint }}"
+          params: "{{ vars.input.params.params }}"
+          body: "{{ vars.input.params.body }}"
+        next: Summarise
+
+      - name: Summarise
+        type: set_variable
+        vars:
+          summary: "Execute Defender API Request result: {{ (vars.steps.Run_Operation.data or vars.steps.Run_Operation) | tojson | truncate(600) }}"
+        next: End
+
+      - name: End
+        type: end
