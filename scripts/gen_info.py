@@ -26,6 +26,32 @@ sys.path.insert(0, str(REPO))
 from typed.microsoft_365_defender import OPERATION_MODELS  # noqa: E402
 
 INFO = REPO / "info.json"
+
+#: Sanitised live-capture responses, one per operation (mocks/<name>.json). Their
+#: structure becomes each operation's output_schema, so the FortiSOAR field picker
+#: can map a step's result and the schema never drifts from the recorded response.
+MOCKS = REPO / "mocks" / "microsoft_365_defender"
+
+
+def _schema_skeleton(value: Any) -> Any:
+    """A response sample reduced to its shape: scalars blanked by type, one sample
+    element kept per array. The output_schema format the field picker reads."""
+    if isinstance(value, dict):
+        return {k: _schema_skeleton(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_schema_skeleton(value[0])] if value else []
+    if isinstance(value, bool):
+        return False
+    if isinstance(value, (int, float)):
+        return 0
+    return ""
+
+
+def _output_schema(op: str) -> Any | None:
+    mock = MOCKS / (op + ".json")
+    if not mock.exists():
+        return None
+    return _schema_skeleton(json.loads(mock.read_text()))
 VERSION = "3.0.8"
 NAME = "microsoft-365-defender-v2"
 LABEL = "Microsoft 365 Defender v2"
@@ -171,7 +197,7 @@ def build_operations() -> list[dict[str, Any]]:
     for op, (inp, _out) in OPERATION_MODELS.items():
         if op in PICKER_OPS:
             title, description = PICKER_OPS[op]
-            ops.append({
+            entry: dict[str, Any] = {
                 "title": title,
                 "description": description,
                 "operation": op,
@@ -180,12 +206,16 @@ def build_operations() -> list[dict[str, Any]]:
                 "visible": False,
                 "parameters": [],
                 "open": False,
-            })
+            }
+            schema = _output_schema(op)
+            if schema is not None:
+                entry["output_schema"] = schema
+            ops.append(entry)
             continue
         if op not in OPS:
             raise SystemExit("no title for operation " + op)
         title, description, category = OPS[op]
-        ops.append({
+        entry = {
             "title": title,
             "description": description,
             "operation": op,
@@ -193,7 +223,11 @@ def build_operations() -> list[dict[str, Any]]:
             "annotation": op,
             "parameters": [_parameter(op, n, f) for n, f in inp.model_fields.items()],
             "open": False,
-        })
+        }
+        schema = _output_schema(op)
+        if schema is not None:
+            entry["output_schema"] = schema
+        ops.append(entry)
     return ops
 
 

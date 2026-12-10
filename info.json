@@ -248,7 +248,68 @@
           "type": "checkbox"
         }
       ],
-      "open": false
+      "open": false,
+      "output_schema": {
+        "@odata.context": "",
+        "value": [
+          {
+            "incidentId": 0,
+            "incidentUri": "",
+            "redirectIncidentId": "",
+            "incidentName": "",
+            "createdTime": "",
+            "lastUpdateTime": "",
+            "assignedTo": "",
+            "classification": "",
+            "determination": "",
+            "status": "",
+            "severity": "",
+            "tags": [],
+            "comments": [],
+            "alerts": [
+              {
+                "alertId": "",
+                "providerAlertId": "",
+                "incidentId": 0,
+                "serviceSource": "",
+                "creationTime": "",
+                "lastUpdatedTime": "",
+                "resolvedTime": "",
+                "firstActivity": "",
+                "lastActivity": "",
+                "title": "",
+                "description": "",
+                "category": "",
+                "status": "",
+                "severity": "",
+                "investigationId": "",
+                "investigationState": "",
+                "classification": "",
+                "determination": "",
+                "detectionSource": "",
+                "detectorId": "",
+                "assignedTo": "",
+                "actorName": "",
+                "threatFamilyName": "",
+                "mitreTechniques": [],
+                "devices": [],
+                "entities": [
+                  {
+                    "entityType": "",
+                    "evidenceCreationTime": "",
+                    "verdict": "",
+                    "remediationStatus": "",
+                    "accountName": "",
+                    "userSid": "",
+                    "aadUserId": "",
+                    "userPrincipalName": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "title": "Get Incident",
@@ -270,7 +331,64 @@
           "type": "select"
         }
       ],
-      "open": false
+      "open": false,
+      "output_schema": {
+        "@odata.context": "",
+        "incidentId": 0,
+        "incidentUri": "",
+        "redirectIncidentId": "",
+        "incidentName": "",
+        "createdTime": "",
+        "lastUpdateTime": "",
+        "assignedTo": "",
+        "classification": "",
+        "determination": "",
+        "status": "",
+        "severity": "",
+        "tags": [],
+        "comments": [],
+        "alerts": [
+          {
+            "alertId": "",
+            "providerAlertId": "",
+            "incidentId": 0,
+            "serviceSource": "",
+            "creationTime": "",
+            "lastUpdatedTime": "",
+            "resolvedTime": "",
+            "firstActivity": "",
+            "lastActivity": "",
+            "title": "",
+            "description": "",
+            "category": "",
+            "status": "",
+            "severity": "",
+            "investigationId": "",
+            "investigationState": "",
+            "classification": "",
+            "determination": "",
+            "detectionSource": "",
+            "detectorId": "",
+            "assignedTo": "",
+            "actorName": "",
+            "threatFamilyName": "",
+            "mitreTechniques": [],
+            "devices": [],
+            "entities": [
+              {
+                "entityType": "",
+                "evidenceCreationTime": "",
+                "verdict": "",
+                "remediationStatus": "",
+                "accountName": "",
+                "userSid": "",
+                "aadUserId": "",
+                "userPrincipalName": ""
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "title": "Update Incident",
@@ -353,7 +471,64 @@
           "type": "text"
         }
       ],
-      "open": false
+      "open": false,
+      "output_schema": {
+        "@odata.context": "",
+        "incidentId": 0,
+        "incidentUri": "",
+        "redirectIncidentId": "",
+        "incidentName": "",
+        "createdTime": "",
+        "lastUpdateTime": "",
+        "assignedTo": "",
+        "classification": "",
+        "determination": "",
+        "status": "",
+        "severity": "",
+        "tags": [],
+        "comments": [],
+        "alerts": [
+          {
+            "alertId": "",
+            "providerAlertId": "",
+            "incidentId": 0,
+            "serviceSource": "",
+            "creationTime": "",
+            "lastUpdatedTime": "",
+            "resolvedTime": "",
+            "firstActivity": "",
+            "lastActivity": "",
+            "title": "",
+            "description": "",
+            "category": "",
+            "status": "",
+            "severity": "",
+            "investigationId": "",
+            "investigationState": "",
+            "classification": "",
+            "determination": "",
+            "detectionSource": "",
+            "detectorId": "",
+            "assignedTo": "",
+            "actorName": "",
+            "threatFamilyName": "",
+            "mitreTechniques": [],
+            "devices": [],
+            "entities": [
+              {
+                "entityType": "",
+                "evidenceCreationTime": "",
+                "verdict": "",
+                "remediationStatus": "",
+                "accountName": "",
+                "userSid": "",
+                "aadUserId": "",
+                "userPrincipalName": ""
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "title": "Run Advanced Hunting Query",
@@ -373,7 +548,29 @@
           "type": "text"
         }
       ],
-      "open": false
+      "open": false,
+      "output_schema": {
+        "@odata.context": "",
+        "schema": [
+          {
+            "name": "",
+            "type": ""
+          }
+        ],
+        "results": [
+          {
+            "Timestamp": "",
+            "AlertId": "",
+            "Title": "",
+            "Category": "",
+            "Severity": "",
+            "ServiceSource": "",
+            "DetectionSource": "",
+            "AttackTechniques": "",
+            "SentinelWorkspaceIds": ""
+          }
+        ]
+      }
     },
     {
       "title": "List Machines",
@@ -403,7 +600,51 @@
           "type": "number"
         }
       ],
-      "open": false
+      "open": false,
+      "output_schema": {
+        "@odata.context": "",
+        "value": [
+          {
+            "id": "",
+            "mergedIntoMachineId": "",
+            "isPotentialDuplication": false,
+            "isExcluded": false,
+            "exclusionReason": "",
+            "computerDnsName": "",
+            "firstSeen": "",
+            "lastSeen": "",
+            "osPlatform": "",
+            "osProcessor": "",
+            "version": "",
+            "lastIpAddress": "",
+            "lastExternalIpAddress": "",
+            "agentVersion": "",
+            "osBuild": 0,
+            "healthStatus": "",
+            "deviceValue": "",
+            "rbacGroupId": 0,
+            "rbacGroupName": "",
+            "riskScore": "",
+            "exposureLevel": "",
+            "isAadJoined": false,
+            "aadDeviceId": "",
+            "machineTags": [],
+            "onboardingStatus": "",
+            "osArchitecture": "",
+            "managedBy": "",
+            "managedByStatus": "",
+            "ipAddresses": [
+              {
+                "ipAddress": "",
+                "macAddress": "",
+                "type": "",
+                "operationalStatus": ""
+              }
+            ],
+            "vmMetadata": ""
+          }
+        ]
+      }
     },
     {
       "title": "Get Machine",
@@ -425,7 +666,47 @@
           "type": "select"
         }
       ],
-      "open": false
+      "open": false,
+      "output_schema": {
+        "@odata.context": "",
+        "id": "",
+        "mergedIntoMachineId": "",
+        "isPotentialDuplication": false,
+        "isExcluded": false,
+        "exclusionReason": "",
+        "computerDnsName": "",
+        "firstSeen": "",
+        "lastSeen": "",
+        "osPlatform": "",
+        "osProcessor": "",
+        "version": "",
+        "lastIpAddress": "",
+        "lastExternalIpAddress": "",
+        "agentVersion": "",
+        "osBuild": 0,
+        "healthStatus": "",
+        "deviceValue": "",
+        "rbacGroupId": 0,
+        "rbacGroupName": "",
+        "riskScore": "",
+        "exposureLevel": "",
+        "isAadJoined": false,
+        "aadDeviceId": "",
+        "machineTags": [],
+        "onboardingStatus": "",
+        "osArchitecture": "",
+        "managedBy": "",
+        "managedByStatus": "",
+        "ipAddresses": [
+          {
+            "ipAddress": "",
+            "macAddress": "",
+            "type": "",
+            "operationalStatus": ""
+          }
+        ],
+        "vmMetadata": ""
+      }
     },
     {
       "title": "Isolate Machine",
@@ -471,7 +752,30 @@
           "type": "text"
         }
       ],
-      "open": false
+      "open": false,
+      "output_schema": {
+        "@odata.context": "",
+        "id": "",
+        "type": "",
+        "title": "",
+        "requestor": "",
+        "requestorComment": "",
+        "status": "",
+        "machineId": "",
+        "computerDnsName": "",
+        "creationDateTimeUtc": "",
+        "lastUpdateDateTimeUtc": "",
+        "cancellationRequestor": "",
+        "cancellationComment": "",
+        "cancellationDateTimeUtc": "",
+        "errorHResult": 0,
+        "scope": "",
+        "externalId": "",
+        "requestSource": "",
+        "relatedFileInfo": "",
+        "commands": [],
+        "troubleshootInfo": ""
+      }
     },
     {
       "title": "Release Machine From Isolation",
@@ -503,7 +807,30 @@
           "type": "text"
         }
       ],
-      "open": false
+      "open": false,
+      "output_schema": {
+        "@odata.context": "",
+        "id": "",
+        "type": "",
+        "title": "",
+        "requestor": "",
+        "requestorComment": "",
+        "status": "",
+        "machineId": "",
+        "computerDnsName": "",
+        "creationDateTimeUtc": "",
+        "lastUpdateDateTimeUtc": "",
+        "cancellationRequestor": "",
+        "cancellationComment": "",
+        "cancellationDateTimeUtc": "",
+        "errorHResult": 0,
+        "scope": "",
+        "externalId": "",
+        "requestSource": "",
+        "relatedFileInfo": "",
+        "commands": [],
+        "troubleshootInfo": ""
+      }
     },
     {
       "title": "Run Antivirus Scan",
@@ -549,7 +876,30 @@
           "type": "text"
         }
       ],
-      "open": false
+      "open": false,
+      "output_schema": {
+        "@odata.context": "",
+        "id": "",
+        "type": "",
+        "title": "",
+        "requestor": "",
+        "requestorComment": "",
+        "status": "",
+        "machineId": "",
+        "computerDnsName": "",
+        "creationDateTimeUtc": "",
+        "lastUpdateDateTimeUtc": "",
+        "cancellationRequestor": "",
+        "cancellationComment": "",
+        "cancellationDateTimeUtc": "",
+        "errorHResult": 0,
+        "scope": "",
+        "externalId": "",
+        "requestSource": "",
+        "relatedFileInfo": "",
+        "commands": [],
+        "troubleshootInfo": ""
+      }
     },
     {
       "title": "Collect Investigation Package",
@@ -581,7 +931,30 @@
           "type": "text"
         }
       ],
-      "open": false
+      "open": false,
+      "output_schema": {
+        "@odata.context": "",
+        "id": "",
+        "type": "",
+        "title": "",
+        "requestor": "",
+        "requestorComment": "",
+        "status": "",
+        "machineId": "",
+        "computerDnsName": "",
+        "creationDateTimeUtc": "",
+        "lastUpdateDateTimeUtc": "",
+        "cancellationRequestor": "",
+        "cancellationComment": "",
+        "cancellationDateTimeUtc": "",
+        "errorHResult": 0,
+        "scope": "",
+        "externalId": "",
+        "requestSource": "",
+        "relatedFileInfo": "",
+        "commands": [],
+        "troubleshootInfo": ""
+      }
     },
     {
       "title": "Restrict App Execution",
@@ -613,7 +986,30 @@
           "type": "text"
         }
       ],
-      "open": false
+      "open": false,
+      "output_schema": {
+        "@odata.context": "",
+        "id": "",
+        "type": "",
+        "title": "",
+        "requestor": "",
+        "requestorComment": "",
+        "status": "",
+        "machineId": "",
+        "computerDnsName": "",
+        "creationDateTimeUtc": "",
+        "lastUpdateDateTimeUtc": "",
+        "cancellationRequestor": "",
+        "cancellationComment": "",
+        "cancellationDateTimeUtc": "",
+        "errorHResult": 0,
+        "scope": "",
+        "externalId": "",
+        "requestSource": "",
+        "relatedFileInfo": "",
+        "commands": [],
+        "troubleshootInfo": ""
+      }
     },
     {
       "title": "Remove App Execution Restriction",
@@ -645,7 +1041,30 @@
           "type": "text"
         }
       ],
-      "open": false
+      "open": false,
+      "output_schema": {
+        "@odata.context": "",
+        "id": "",
+        "type": "",
+        "title": "",
+        "requestor": "",
+        "requestorComment": "",
+        "status": "",
+        "machineId": "",
+        "computerDnsName": "",
+        "creationDateTimeUtc": "",
+        "lastUpdateDateTimeUtc": "",
+        "cancellationRequestor": "",
+        "cancellationComment": "",
+        "cancellationDateTimeUtc": "",
+        "errorHResult": 0,
+        "scope": "",
+        "externalId": "",
+        "requestSource": "",
+        "relatedFileInfo": "",
+        "commands": [],
+        "troubleshootInfo": ""
+      }
     },
     {
       "title": "Get Machine Action",
@@ -665,7 +1084,30 @@
           "type": "text"
         }
       ],
-      "open": false
+      "open": false,
+      "output_schema": {
+        "@odata.context": "",
+        "id": "",
+        "type": "",
+        "title": "",
+        "requestor": "",
+        "requestorComment": "",
+        "status": "",
+        "machineId": "",
+        "computerDnsName": "",
+        "creationDateTimeUtc": "",
+        "lastUpdateDateTimeUtc": "",
+        "cancellationRequestor": "",
+        "cancellationComment": "",
+        "cancellationDateTimeUtc": "",
+        "errorHResult": 0,
+        "scope": "",
+        "externalId": "",
+        "requestSource": "",
+        "relatedFileInfo": "",
+        "commands": [],
+        "troubleshootInfo": ""
+      }
     },
     {
       "title": "Cancel Machine Action",
@@ -695,7 +1137,21 @@
           "type": "text"
         }
       ],
-      "open": false
+      "open": false,
+      "output_schema": {
+        "id": "",
+        "type": "",
+        "requestor": "",
+        "status": "",
+        "machineId": "",
+        "computerDnsName": "",
+        "creationDateTimeUtc": "",
+        "lastUpdateDateTimeUtc": "",
+        "cancellationRequestor": "",
+        "cancellationComment": "",
+        "cancellationDateTimeUtc": "",
+        "errorHResult": 0
+      }
     },
     {
       "title": "Stop And Quarantine File",
@@ -737,7 +1193,21 @@
           "type": "text"
         }
       ],
-      "open": false
+      "open": false,
+      "output_schema": {
+        "id": "",
+        "type": "",
+        "requestor": "",
+        "status": "",
+        "machineId": "",
+        "computerDnsName": "",
+        "creationDateTimeUtc": "",
+        "lastUpdateDateTimeUtc": "",
+        "cancellationRequestor": "",
+        "cancellationComment": "",
+        "cancellationDateTimeUtc": "",
+        "errorHResult": 0
+      }
     },
     {
       "title": "Get Investigation Package SAS URI",
@@ -757,7 +1227,11 @@
           "type": "text"
         }
       ],
-      "open": false
+      "open": false,
+      "output_schema": {
+        "@odata.context": "",
+        "value": ""
+      }
     },
     {
       "title": "List Alerts",
@@ -797,7 +1271,51 @@
           "type": "checkbox"
         }
       ],
-      "open": false
+      "open": false,
+      "output_schema": {
+        "@odata.context": "",
+        "value": [
+          {
+            "id": "",
+            "incidentId": 0,
+            "investigationId": "",
+            "assignedTo": "",
+            "severity": "",
+            "status": "",
+            "classification": "",
+            "determination": "",
+            "investigationState": "",
+            "detectionSource": "",
+            "detectorId": "",
+            "category": "",
+            "threatFamilyName": "",
+            "title": "",
+            "description": "",
+            "alertCreationTime": "",
+            "firstEventTime": "",
+            "lastEventTime": "",
+            "lastUpdateTime": "",
+            "resolvedTime": "",
+            "machineId": "",
+            "computerDnsName": "",
+            "rbacGroupName": "",
+            "aadTenantId": "",
+            "threatName": "",
+            "mitreTechniques": [],
+            "relatedUser": "",
+            "loggedOnUsers": [],
+            "comments": [
+              {
+                "comment": "",
+                "createdBy": "",
+                "createdTime": ""
+              }
+            ],
+            "evidence": [],
+            "domains": []
+          }
+        ]
+      }
     },
     {
       "title": "Get Alert",
@@ -819,7 +1337,76 @@
           "type": "select"
         }
       ],
-      "open": false
+      "open": false,
+      "output_schema": {
+        "@odata.context": "",
+        "id": "",
+        "incidentId": 0,
+        "investigationId": "",
+        "assignedTo": "",
+        "severity": "",
+        "status": "",
+        "classification": "",
+        "determination": "",
+        "investigationState": "",
+        "detectionSource": "",
+        "detectorId": "",
+        "category": "",
+        "threatFamilyName": "",
+        "title": "",
+        "description": "",
+        "alertCreationTime": "",
+        "firstEventTime": "",
+        "lastEventTime": "",
+        "lastUpdateTime": "",
+        "resolvedTime": "",
+        "machineId": "",
+        "computerDnsName": "",
+        "rbacGroupName": "",
+        "aadTenantId": "",
+        "threatName": "",
+        "mitreTechniques": [],
+        "relatedUser": "",
+        "loggedOnUsers": [],
+        "comments": [
+          {
+            "comment": "",
+            "createdBy": "",
+            "createdTime": ""
+          }
+        ],
+        "evidence": [
+          {
+            "entityType": "",
+            "evidenceCreationTime": "",
+            "sha1": "",
+            "sha256": "",
+            "fileName": "",
+            "filePath": "",
+            "processId": "",
+            "processCommandLine": "",
+            "processCreationTime": "",
+            "parentProcessId": "",
+            "parentProcessCreationTime": "",
+            "parentProcessFileName": "",
+            "parentProcessFilePath": "",
+            "ipAddress": "",
+            "url": "",
+            "registryKey": "",
+            "registryHive": "",
+            "registryValueType": "",
+            "registryValue": "",
+            "registryValueName": "",
+            "accountName": "",
+            "domainName": "",
+            "userSid": "",
+            "aadUserId": "",
+            "userPrincipalName": "",
+            "detectionStatus": ""
+          }
+        ],
+        "domains": []
+      }
     },
     {
       "title": "Update Alert",
@@ -915,7 +1502,47 @@
           "type": "text"
         }
       ],
-      "open": false
+      "open": false,
+      "output_schema": {
+        "@odata.context": "",
+        "id": "",
+        "incidentId": 0,
+        "investigationId": "",
+        "assignedTo": "",
+        "severity": "",
+        "status": "",
+        "classification": "",
+        "determination": "",
+        "investigationState": "",
+        "detectionSource": "",
+        "detectorId": "",
+        "category": "",
+        "threatFamilyName": "",
+        "title": "",
+        "description": "",
+        "alertCreationTime": "",
+        "firstEventTime": "",
+        "lastEventTime": "",
+        "lastUpdateTime": "",
+        "resolvedTime": "",
+        "machineId": "",
+        "computerDnsName": "",
+        "rbacGroupName": "",
+        "aadTenantId": "",
+        "threatName": "",
+        "mitreTechniques": [],
+        "relatedUser": "",
+        "loggedOnUsers": [],
+        "comments": [
+          {
+            "comment": "",
+            "createdBy": "",
+            "createdTime": ""
+          }
+        ],
+        "evidence": [],
+        "domains": []
+      }
     },
     {
       "title": "Submit Indicator",
@@ -1037,7 +1664,41 @@
           "type": "checkbox"
         }
       ],
-      "open": false
+      "open": false,
+      "output_schema": {
+        "@odata.context": "",
+        "id": "",
+        "indicatorValue": "",
+        "indicatorType": "",
+        "action": "",
+        "createdBy": "",
+        "severity": "",
+        "category": "",
+        "application": "",
+        "educateUrl": "",
+        "bypassDurationHours": "",
+        "title": "",
+        "description": "",
+        "recommendedActions": "",
+        "creationTimeDateTimeUtc": "",
+        "expirationTime": "",
+        "lastUpdateTime": "",
+        "lastUpdatedBy": "",
+        "rbacGroupNames": [],
+        "rbacGroupIds": [],
+        "notificationId": "",
+        "notificationBody": "",
+        "version": "",
+        "mitreTechniques": [],
+        "historicalDetection": false,
+        "lookBackPeriod": "",
+        "generateAlert": false,
+        "additionalInfo": "",
+        "createdByDisplayName": "",
+        "externalId": "",
+        "createdBySource": "",
+        "certificateInfo": ""
+      }
     },
     {
       "title": "List Indicators",
@@ -1046,7 +1707,45 @@
       "category": "investigation",
       "annotation": "list_indicators",
       "parameters": [],
-      "open": false
+      "open": false,
+      "output_schema": {
+        "@odata.context": "",
+        "value": [
+          {
+            "id": "",
+            "indicatorValue": "",
+            "indicatorType": "",
+            "action": "",
+            "createdBy": "",
+            "severity": "",
+            "category": 0,
+            "application": "",
+            "educateUrl": "",
+            "bypassDurationHours": "",
+            "title": "",
+            "description": "",
+            "recommendedActions": "",
+            "creationTimeDateTimeUtc": "",
+            "expirationTime": "",
+            "lastUpdateTime": "",
+            "lastUpdatedBy": "",
+            "rbacGroupNames": [],
+            "rbacGroupIds": [],
+            "notificationId": "",
+            "notificationBody": "",
+            "version": "",
+            "mitreTechniques": [],
+            "historicalDetection": false,
+            "lookBackPeriod": "",
+            "generateAlert": false,
+            "additionalInfo": "",
+            "createdByDisplayName": "",
+            "externalId": "",
+            "createdBySource": "",
+            "certificateInfo": ""
+          }
+        ]
+      }
     },
     {
       "title": "Delete Indicator",
@@ -1066,7 +1765,8 @@
           "type": "text"
         }
       ],
-      "open": false
+      "open": false,
+      "output_schema": false
     },
     {
       "title": "Get File Info",
@@ -1086,7 +1786,27 @@
           "type": "text"
         }
       ],
-      "open": false
+      "open": false,
+      "output_schema": {
+        "@odata.context": "",
+        "sha1": "",
+        "sha256": "",
+        "md5": "",
+        "globalPrevalence": 0,
+        "globalFirstObserved": "",
+        "globalLastObserved": "",
+        "size": 0,
+        "fileType": "",
+        "isPeFile": false,
+        "filePublisher": "",
+        "fileProductName": "",
+        "signer": "",
+        "issuer": "",
+        "signerHash": "",
+        "isValidCertificate": "",
+        "determinationType": "",
+        "determinationValue": ""
+      }
     },
     {
       "title": "Get File Related Machines",
@@ -1106,7 +1826,18 @@
           "type": "text"
         }
       ],
-      "open": false
+      "open": false,
+      "output_schema": {
+        "@odata.context": "",
+        "value": [
+          {
+            "id": "",
+            "computerDnsName": "",
+            "osPlatform": "",
+            "healthStatus": ""
+          }
+        ]
+      }
     },
     {
       "title": "Get File Related Alerts",
@@ -1126,7 +1857,80 @@
           "type": "text"
         }
       ],
-      "open": false
+      "open": false,
+      "output_schema": {
+        "@odata.context": "",
+        "value": [
+          {
+            "id": "",
+            "incidentId": 0,
+            "investigationId": "",
+            "assignedTo": "",
+            "severity": "",
+            "status": "",
+            "classification": "",
+            "determination": "",
+            "investigationState": "",
+            "detectionSource": "",
+            "detectorId": "",
+            "category": "",
+            "threatFamilyName": "",
+            "title": "",
+            "description": "",
+            "alertCreationTime": "",
+            "firstEventTime": "",
+            "lastEventTime": "",
+            "lastUpdateTime": "",
+            "resolvedTime": "",
+            "machineId": "",
+            "computerDnsName": "",
+            "rbacGroupName": "",
+            "aadTenantId": "",
+            "threatName": "",
+            "mitreTechniques": [],
+            "relatedUser": "",
+            "loggedOnUsers": [],
+            "comments": [
+              {
+                "comment": "",
+                "createdBy": "",
+                "createdTime": ""
+              }
+            ],
+            "evidence": [
+              {
+                "entityType": "",
+                "evidenceCreationTime": "",
+                "sha1": "",
+                "sha256": "",
+                "fileName": "",
+                "filePath": "",
+                "processId": "",
+                "processCommandLine": "",
+                "processCreationTime": "",
+                "parentProcessId": "",
+                "parentProcessCreationTime": "",
+                "parentProcessFileName": "",
+                "parentProcessFilePath": "",
+                "ipAddress": "",
+                "url": "",
+                "registryKey": "",
+                "registryHive": "",
+                "registryValueType": "",
+                "registryValue": "",
+                "registryValueName": "",
+                "accountName": "",
+                "domainName": "",
+                "userSid": "",
+                "aadUserId": "",
+                "userPrincipalName": "",
+                "detectionStatus": ""
+              }
+            ],
+            "domains": []
+          }
+        ]
+      }
     },
     {
       "title": "Execute Defender API Request",
@@ -1183,7 +1987,51 @@
           "type": "textarea"
         }
       ],
-      "open": false
+      "open": false,
+      "output_schema": {
+        "@odata.context": "",
+        "value": [
+          {
+            "id": "",
+            "incidentId": 0,
+            "investigationId": "",
+            "assignedTo": "",
+            "severity": "",
+            "status": "",
+            "classification": "",
+            "determination": "",
+            "investigationState": "",
+            "detectionSource": "",
+            "detectorId": "",
+            "category": "",
+            "threatFamilyName": "",
+            "title": "",
+            "description": "",
+            "alertCreationTime": "",
+            "firstEventTime": "",
+            "lastEventTime": "",
+            "lastUpdateTime": "",
+            "resolvedTime": "",
+            "machineId": "",
+            "computerDnsName": "",
+            "rbacGroupName": "",
+            "aadTenantId": "",
+            "threatName": "",
+            "mitreTechniques": [],
+            "relatedUser": "",
+            "loggedOnUsers": [],
+            "comments": [
+              {
+                "comment": "",
+                "createdBy": "",
+                "createdTime": ""
+              }
+            ],
+            "evidence": [],
+            "domains": []
+          }
+        ]
+      }
     },
     {
       "title": "Get Machine Options",
@@ -1193,7 +2041,10 @@
       "annotation": "get_machine_options",
       "visible": false,
       "parameters": [],
-      "open": false
+      "open": false,
+      "output_schema": [
+        ""
+      ]
     },
     {
       "title": "Get Alert Options",
@@ -1203,7 +2054,10 @@
       "annotation": "get_alert_options",
       "visible": false,
       "parameters": [],
-      "open": false
+      "open": false,
+      "output_schema": [
+        ""
+      ]
     },
     {
       "title": "Get Incident Options",
@@ -1213,7 +2067,10 @@
       "annotation": "get_incident_options",
       "visible": false,
       "parameters": [],
-      "open": false
+      "open": false,
+      "output_schema": [
+        ""
+      ]
     }
   ]
 }
