@@ -1,0 +1,48 @@
+{
+  "name": "advanced_hunting err-403 step 1",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/v1.0/security/runHuntingQuery"
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json",
+      "request-id": "9a486e7b-ac73-5398-aaf4-d00c6621828b",
+      "client-request-id": "9a486e7b-ac73-5398-aaf4-d00c6621828b"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "Forbidden",
+        "message": "Missing application roles. API required roles: ThreatHunting.Read.All, application roles: .",
+        "innerError": {
+          "date": "1970-01-01T16:05:05",
+          "request-id": "9a486e7b-ac73-5398-aaf4-d00c6621828b",
+          "client-request-id": "9a486e7b-ac73-5398-aaf4-d00c6621828b"
+        }
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "advanced_hunting",
+      "case": "err-403",
+      "step": 1,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json",
+          "content-type": "application/json"
+        },
+        "request_body": "{\"Query\": \"AlertInfo | take 1\"}"
+      }
+    }
+  },
+  "scenarioName": "advanced_hunting--err-403",
+  "requiredScenarioState": "step-1",
+  "newScenarioState": "step-2"
+}

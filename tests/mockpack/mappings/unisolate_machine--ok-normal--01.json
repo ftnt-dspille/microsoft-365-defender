@@ -1,0 +1,60 @@
+{
+  "name": "unisolate_machine ok-normal step 1",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/machines/IDe16b1681ceec24/unisolate"
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json; odata.metadata=minimal; odata.streaming=true; charset=utf-8",
+      "location": "https://api.security.microsoft.com/api/MachineActions/638bb517-d089-557c-86e9-b366d4a06a54",
+      "odata-version": "4.0"
+    },
+    "jsonBody": {
+      "@odata.context": "https://api.security.microsoft.com/api/$metadata#MachineActions/$entity",
+      "id": "638bb517-d089-557c-86e9-b366d4a06a54",
+      "type": "Unisolate",
+      "title": null,
+      "requestor": "fortisoar-lab",
+      "requestorComment": "mockpack",
+      "status": "Pending",
+      "machineId": "IDe16b1681ceec24",
+      "computerDnsName": "win-example-02",
+      "creationDateTimeUtc": "1970-01-01T17:12:36.6016792Z",
+      "lastUpdateDateTimeUtc": "1970-01-01T17:12:36.6016794Z",
+      "cancellationRequestor": null,
+      "cancellationComment": null,
+      "cancellationDateTimeUtc": null,
+      "errorHResult": 0,
+      "scope": null,
+      "externalId": null,
+      "requestSource": "PublicApi",
+      "relatedFileInfo": null,
+      "commands": [],
+      "troubleshootInfo": null
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "unisolate_machine",
+      "case": "ok-normal",
+      "step": 1,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json",
+          "content-type": "application/json"
+        },
+        "request_body": "{\"Comment\":\"mockpack\"}"
+      }
+    }
+  },
+  "scenarioName": "unisolate_machine--ok-normal",
+  "requiredScenarioState": "step-1",
+  "newScenarioState": "step-2"
+}

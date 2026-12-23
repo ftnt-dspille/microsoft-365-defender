@@ -1,0 +1,42 @@
+{
+  "name": "unisolate_machine err-403 step 2",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/machines/0000000000000000000000000000000000000000/unisolate"
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "Forbidden",
+        "message": "Missing application roles. API required roles: Machine.Isolate, application roles: .",
+        "target": "|427c585c-48096f2063bc8382.1."
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "unisolate_machine",
+      "case": "err-403",
+      "step": 2,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json",
+          "content-type": "application/json"
+        },
+        "request_body": "{\"Comment\": \"x\"}"
+      }
+    }
+  },
+  "scenarioName": "unisolate_machine--err-403",
+  "requiredScenarioState": "step-2",
+  "newScenarioState": "step-3"
+}

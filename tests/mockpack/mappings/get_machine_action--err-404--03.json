@@ -1,0 +1,41 @@
+{
+  "name": "get_machine_action err-404 step 3",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/machineactions/00000000-0000-0000-0000-000000000000"
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "ResourceNotFound",
+        "message": "Machine Action 00000000-0000-0000-0000-000000000000 was not found",
+        "target": "|54530fa3-405a07d3eeb55e44.1.1."
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_machine_action",
+      "case": "err-404",
+      "step": 3,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json"
+        },
+        "request_body": null
+      }
+    }
+  },
+  "scenarioName": "get_machine_action--err-404",
+  "requiredScenarioState": "step-3",
+  "newScenarioState": "step-4"
+}

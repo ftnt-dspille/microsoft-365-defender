@@ -1,0 +1,39 @@
+{
+  "name": "get_investigation_package_sas_uri ok-normal step 1",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/machineactions/7a3e1345-53b8-5776-b5a9-36c79249cd4f/getPackageUri"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; odata.metadata=minimal; odata.streaming=true; charset=utf-8",
+      "odata-version": "4.0"
+    },
+    "jsonBody": {
+      "@odata.context": "https://api.security.microsoft.com/api/$metadata#Edm.String",
+      "value": "https://cloudsensecmdcus3prd.blob.core.windows.net/requests/d49fa3c8-89aa-5fb8-ad75-62301adca8ad/MDE_Investigation_Package.zip?sv=2019-07-07&sr=b&sig=REDACTED&spr=https&skoid=39afe45e-cc06-59ae-a2ab-0214eeb78b44&sktid=3b495bf9-3849-572c-bb7c-cdc1c363dc06&skt=2026-12-20T16%3A08%3A36Z&ske=2026-12-27T16%3A03%3A36Z&sks=b&skv=2019-07-07&st=2026-12-20T17%3A01%3A28Z&se=2026-12-20T17%3A26%3A28Z&sp=r"
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_investigation_package_sas_uri",
+      "case": "ok-normal",
+      "step": 1,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json"
+        },
+        "request_body": null
+      }
+    }
+  },
+  "scenarioName": "get_investigation_package_sas_uri--ok-normal",
+  "requiredScenarioState": "step-1",
+  "newScenarioState": "step-2"
+}

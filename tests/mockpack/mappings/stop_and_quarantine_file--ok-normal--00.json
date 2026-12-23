@@ -1,0 +1,85 @@
+{
+  "name": "stop_and_quarantine_file ok-normal step 0",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/5c69158a-5cf6-5454-a917-3842bff7700a/oauth2/v2.0/token"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "x-ms-request-id": "828fa379-6042-5f03-b4c9-af29e279d37a"
+    },
+    "jsonBody": {
+      "token_type": "Bearer",
+      "expires_in": 3599,
+      "ext_expires_in": 3599,
+      "access_token": "REDACTED"
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "stop_and_quarantine_file",
+      "case": "ok-normal",
+      "step": 0,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": false,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "*/*",
+          "content-type": "application/x-www-form-urlencoded"
+        },
+        "request_body": "grant_type=client_credentials&client_id=db2c5d41-9300-5a3e-b236-a49c3fb2a4b6&client_secret=REDACTED&scope=https%3A%2F%2Fapi.securitycenter.microsoft.com%2F.default"
+      },
+      "case_meta": {
+        "config": {
+          "auth_type": "Without a User - Application Permission",
+          "resource": "https://api.security.microsoft.com",
+          "tenant_id": "5c69158a-5cf6-5454-a917-3842bff7700a",
+          "client_id": "db2c5d41-9300-5a3e-b236-a49c3fb2a4b6",
+          "client_secret": "REDACTED",
+          "verify_ssl": true,
+          "config_id": "mockpack-config"
+        },
+        "params": {
+          "id": "IDe16b1681ceec24",
+          "sha1": "9e0bdd4e9e117169a8e39450cdca0786fb52a165",
+          "comment": "mockpack"
+        },
+        "variant": "normal",
+        "data_class": "tenant",
+        "note": "A throwaway file the machine had seen.",
+        "result": {
+          "@odata.context": "https://api.security.microsoft.com/api/$metadata#MachineActions/$entity",
+          "id": "930d88c6-b29b-58e5-b405-979fe4318df9",
+          "type": "StopAndQuarantineFile",
+          "title": null,
+          "requestor": "fortisoar-lab",
+          "requestorComment": "mockpack",
+          "status": "Pending",
+          "machineId": null,
+          "computerDnsName": null,
+          "creationDateTimeUtc": "1970-01-01T17:20:35.4502044Z",
+          "lastUpdateDateTimeUtc": "1970-01-01T17:20:35.4502053Z",
+          "cancellationRequestor": null,
+          "cancellationComment": null,
+          "cancellationDateTimeUtc": null,
+          "errorHResult": 0,
+          "scope": null,
+          "externalId": null,
+          "requestSource": "PublicApi",
+          "relatedFileInfo": null,
+          "commands": [],
+          "troubleshootInfo": null
+        },
+        "error": null
+      }
+    }
+  },
+  "scenarioName": "stop_and_quarantine_file--ok-normal",
+  "requiredScenarioState": "Started",
+  "newScenarioState": "step-1"
+}

@@ -1,0 +1,137 @@
+{
+  "name": "get_incident ok-46 step 0",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/5c69158a-5cf6-5454-a917-3842bff7700a/oauth2/v2.0/token"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "x-ms-request-id": "d15a737b-4b45-560b-bec9-8820b0219403"
+    },
+    "jsonBody": {
+      "token_type": "Bearer",
+      "expires_in": 3599,
+      "ext_expires_in": 3599,
+      "access_token": "REDACTED"
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_incident",
+      "case": "ok-46",
+      "step": 0,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": false,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "*/*",
+          "content-type": "application/x-www-form-urlencoded"
+        },
+        "request_body": "grant_type=client_credentials&client_id=db2c5d41-9300-5a3e-b236-a49c3fb2a4b6&client_secret=REDACTED&scope=https%3A%2F%2Fapi.security.microsoft.com%2F.default"
+      },
+      "case_meta": {
+        "config": {
+          "auth_type": "Without a User - Application Permission",
+          "resource": "https://api.security.microsoft.com",
+          "tenant_id": "5c69158a-5cf6-5454-a917-3842bff7700a",
+          "client_id": "db2c5d41-9300-5a3e-b236-a49c3fb2a4b6",
+          "client_secret": "REDACTED",
+          "verify_ssl": true,
+          "config_id": "mockpack-config"
+        },
+        "params": {
+          "id": "46"
+        },
+        "variant": "normal",
+        "data_class": "tenant",
+        "note": "",
+        "result": {
+          "@odata.context": "https://api.security.microsoft.com/api/$metadata#Incidents/$entity",
+          "incidentId": 46,
+          "incidentUri": "https://security.microsoft.com/incidents/46?tid=5c69158a-5cf6-5454-a917-3842bff7700a",
+          "redirectIncidentId": null,
+          "incidentName": "Admin Submission Result Completed",
+          "createdTime": "1970-01-01T15:42:05.8Z",
+          "lastUpdateTime": "1970-01-01T15:42:06.13Z",
+          "assignedTo": null,
+          "classification": "Unknown",
+          "determination": "NotAvailable",
+          "status": "Resolved",
+          "severity": "Informational",
+          "tags": [],
+          "comments": [],
+          "alerts": [
+            {
+              "alertId": "faf7434f71-7149-5b72-897d-54ba6a077eb7",
+              "providerAlertId": "f7434f71-7149-5b72-897d-54ba6a077eb7",
+              "incidentId": 46,
+              "serviceSource": "MicrosoftDefenderForOffice365",
+              "creationTime": "1970-01-01T15:42:05.5Z",
+              "lastUpdatedTime": "1970-01-01T15:42:06.13Z",
+              "resolvedTime": "1970-01-01T15:42:05.5Z",
+              "firstActivity": "1970-01-01T15:41:00Z",
+              "lastActivity": "1970-01-01T15:42:00Z",
+              "title": "Admin Submission Result Completed",
+              "description": "This alert is triggered once the admin submission result is generated or updated. -V1.0.0.2",
+              "category": "InitialAccess",
+              "status": "Resolved",
+              "severity": "Informational",
+              "investigationId": null,
+              "investigationState": "SuppressedAlert",
+              "classification": null,
+              "determination": null,
+              "detectionSource": "OfficeATP",
+              "detectorId": "0419216a-9f79-59a4-92f4-02c78b1f1c56",
+              "assignedTo": "Suppression rule",
+              "actorName": null,
+              "threatFamilyName": null,
+              "mitreTechniques": [],
+              "devices": [],
+              "entities": [
+                {
+                  "entityType": "Mailbox",
+                  "evidenceCreationTime": "1970-01-01T15:42:05.66Z",
+                  "verdict": "Suspicious",
+                  "remediationStatus": "None",
+                  "userPrincipalName": "",
+                  "mailboxDisplayName": "",
+                  "mailboxAddress": "user-5c23d7ce@example.com"
+                },
+                {
+                  "entityType": "MailMessage",
+                  "evidenceCreationTime": "1970-01-01T15:42:05.66Z",
+                  "verdict": "Suspicious",
+                  "remediationStatus": "None",
+                  "userPrincipalName": "user-5c23d7ce@example.com",
+                  "recipient": "user-5c23d7ce@example.com",
+                  "subject": "mockpack received probe",
+                  "internetMessageId": "user-60aada15@example.com",
+                  "deliveryAction": "Unknown"
+                },
+                {
+                  "entityType": "User",
+                  "evidenceCreationTime": "1970-01-01T15:42:06.1233333Z",
+                  "verdict": "Suspicious",
+                  "remediationStatus": "None",
+                  "accountName": "user-cb789cb4@example.com",
+                  "userSid": "S-1-12-1-3553460309-1204207959-1143303846-1220185613",
+                  "aadUserId": "47d139cb-9e09-51c0-a3cf-298a78b41c34",
+                  "userPrincipalName": "user-5c23d7ce@example.com"
+                }
+              ]
+            }
+          ]
+        },
+        "error": null
+      }
+    }
+  },
+  "scenarioName": "get_incident--ok-46",
+  "requiredScenarioState": "Started",
+  "newScenarioState": "step-1"
+}

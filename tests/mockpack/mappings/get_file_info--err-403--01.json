@@ -1,0 +1,42 @@
+{
+  "name": "get_file_info err-403 step 1",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/74e8674f-2bc1-53e2-a037-253251fdaeb5/oauth2/v2.0/token"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "x-ms-request-id": "3ced23de-4765-5879-b304-cee814da14b9"
+    },
+    "jsonBody": {
+      "token_type": "Bearer",
+      "expires_in": 3599,
+      "ext_expires_in": 3599,
+      "access_token": "REDACTED"
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_file_info",
+      "case": "err-403",
+      "step": 1,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": false,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "*/*",
+          "content-type": "application/x-www-form-urlencoded"
+        },
+        "request_body": "grant_type=client_credentials&client_id=feae39ad-7da2-523f-84c3-555920371530&client_secret=REDACTED&scope=https%3A%2F%2Fapi.securitycenter.microsoft.com%2F.default"
+      }
+    }
+  },
+  "scenarioName": "get_file_info--err-403",
+  "requiredScenarioState": "step-1",
+  "newScenarioState": "step-2"
+}

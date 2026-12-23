@@ -38,7 +38,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 OUT = HERE / "ingestion.yaml"
 CONNECTOR = "microsoft-365-defender-v2"
-VERSION = "3.0.8"
+VERSION = "3.0.9"
 
 # One source of truth for the machines lookup the enrichment joins against: the connector's own
 # sanitised live capture (test_fixtures validates it against the typed output model). The Enrich

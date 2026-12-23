@@ -1,0 +1,62 @@
+{
+  "name": "cancel_machine_action err-404 step 0",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/machineactions/00000000-0000-0000-0000-000000000000/cancel"
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "ResourceNotFound",
+        "message": "Machine Action 00000000-0000-0000-0000-000000000000 was not found",
+        "target": "|54530fba-405a07d3eeb55e44.1.1."
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "cancel_machine_action",
+      "case": "err-404",
+      "step": 0,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json",
+          "content-type": "application/json"
+        },
+        "request_body": "{\"Comment\": \"x\"}"
+      },
+      "case_meta": {
+        "config": {
+          "auth_type": "Without a User - Application Permission",
+          "resource": "https://api.security.microsoft.com",
+          "tenant_id": "74e8674f-2bc1-53e2-a037-253251fdaeb5",
+          "client_id": "accf5738-e026-56c9-a18d-57cc12d2e2b0",
+          "client_secret": "REDACTED",
+          "verify_ssl": true,
+          "config_id": "mockpack-config"
+        },
+        "params": {
+          "id": "00000000-0000-0000-0000-000000000000",
+          "comment": "x"
+        },
+        "variant": "404",
+        "data_class": "tenant",
+        "note": "",
+        "result": null,
+        "error": {
+          "type": "ConnectorError",
+          "message": "Microsoft Defender Error | Status=404 | Code=ResourceNotFound | Message=Machine Action 00000000-0000-0000-0000-000000000000 was not found"
+        }
+      }
+    }
+  }
+}

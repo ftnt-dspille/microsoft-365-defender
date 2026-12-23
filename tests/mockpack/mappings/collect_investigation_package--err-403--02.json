@@ -1,0 +1,42 @@
+{
+  "name": "collect_investigation_package err-403 step 2",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/machines/0000000000000000000000000000000000000000/collectInvestigationPackage"
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "Forbidden",
+        "message": "Missing application roles. API required roles: Machine.CollectForensics, application roles: .",
+        "target": "|ce994b73-4657551fcff68b5a.1."
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "collect_investigation_package",
+      "case": "err-403",
+      "step": 2,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json",
+          "content-type": "application/json"
+        },
+        "request_body": "{\"Comment\": \"x\"}"
+      }
+    }
+  },
+  "scenarioName": "collect_investigation_package--err-403",
+  "requiredScenarioState": "step-2",
+  "newScenarioState": "step-3"
+}

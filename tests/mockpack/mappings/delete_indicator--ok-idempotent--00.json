@@ -1,0 +1,47 @@
+{
+  "name": "delete_indicator ok-idempotent step 0",
+  "priority": 5,
+  "request": {
+    "method": "DELETE",
+    "urlPath": "/api/indicators/9999999"
+  },
+  "response": {
+    "status": 200
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "delete_indicator",
+      "case": "ok-idempotent",
+      "step": 0,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json"
+        },
+        "request_body": null
+      },
+      "case_meta": {
+        "config": {
+          "auth_type": "Without a User - Application Permission",
+          "resource": "https://api.security.microsoft.com",
+          "tenant_id": "74e8674f-2bc1-53e2-a037-253251fdaeb5",
+          "client_id": "accf5738-e026-56c9-a18d-57cc12d2e2b0",
+          "client_secret": "REDACTED",
+          "verify_ssl": true,
+          "config_id": "mockpack-config"
+        },
+        "params": {
+          "id": "9999999"
+        },
+        "variant": "normal",
+        "data_class": "tenant",
+        "note": "Delete of an indicator id that does not exist answers success",
+        "result": true,
+        "error": null
+      }
+    }
+  }
+}

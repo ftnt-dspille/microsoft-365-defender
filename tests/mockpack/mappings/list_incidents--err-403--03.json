@@ -1,0 +1,48 @@
+{
+  "name": "list_incidents err-403 step 3",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/incidents/",
+    "queryParameters": {
+      "$top": {
+        "equalTo": "1"
+      }
+    }
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "Forbidden",
+        "message": "Missing application roles. API required roles: Incident.Read.All,Incident.ReadWrite.All, application roles: .",
+        "target": "|54530ffc-405a07d3eeb55e44.1."
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "list_incidents",
+      "case": "err-403",
+      "step": 3,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {
+          "$top": "1"
+        },
+        "request_headers": {
+          "accept": "application/json"
+        },
+        "request_body": null
+      }
+    }
+  },
+  "scenarioName": "list_incidents--err-403",
+  "requiredScenarioState": "step-3",
+  "newScenarioState": "step-4"
+}

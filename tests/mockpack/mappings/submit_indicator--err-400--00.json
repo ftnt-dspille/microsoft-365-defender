@@ -1,0 +1,65 @@
+{
+  "name": "submit_indicator err-400 step 0",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/indicators"
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "BadRequest",
+        "message": "Unsuccessful response from https://cus3.us3.prd.appcontrol.ani.mps.mde.securitycenter.windows.com/api/wd/m365/indicators/Indicators/Upsert/S2S: IDd665f27aaa0e83",
+        "target": "|6c23acda-4ce8fa706de3e26c.1.1."
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "submit_indicator",
+      "case": "err-400",
+      "step": 0,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json",
+          "content-type": "application/json"
+        },
+        "request_body": "{\"indicatorValue\": \"not a domain\", \"indicatorType\": \"DomainName\", \"action\": \"Audit\", \"title\": \"x\", \"description\": \"x\", \"severity\": \"Medium\", \"generateAlert\": true}"
+      },
+      "case_meta": {
+        "config": {
+          "auth_type": "Without a User - Application Permission",
+          "resource": "https://api.security.microsoft.com",
+          "tenant_id": "74e8674f-2bc1-53e2-a037-253251fdaeb5",
+          "client_id": "accf5738-e026-56c9-a18d-57cc12d2e2b0",
+          "client_secret": "REDACTED",
+          "verify_ssl": true,
+          "config_id": "mockpack-config"
+        },
+        "params": {
+          "indicatorValue": "not a domain",
+          "indicatorType": "DomainName",
+          "action": "Audit",
+          "title": "x",
+          "description": "x"
+        },
+        "variant": "400",
+        "data_class": "tenant",
+        "note": "Malformed indicator value",
+        "result": null,
+        "error": {
+          "type": "ConnectorError",
+          "message": "Microsoft Defender Error | Status=400 | Code=BadRequest | Message=Unsuccessful response from https://cus3.us3.prd.appcontrol.ani.mps.mde.securitycenter.windows.com/api/wd/m365/indicators/Indicators/Upsert/S2S: Domain Name not a domain is invalid. (InvalidDomainName)"
+        }
+      }
+    }
+  }
+}

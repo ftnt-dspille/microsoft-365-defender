@@ -1,0 +1,42 @@
+{
+  "name": "restrict_app_execution err-403 step 2",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/machines/0000000000000000000000000000000000000000/restrictCodeExecution"
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "Forbidden",
+        "message": "Missing application roles. API required roles: Machine.RestrictExecution, application roles: .",
+        "target": "|3b4c8005-4cb361771934843f.1."
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "restrict_app_execution",
+      "case": "err-403",
+      "step": 2,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json",
+          "content-type": "application/json"
+        },
+        "request_body": "{\"Comment\": \"x\"}"
+      }
+    }
+  },
+  "scenarioName": "restrict_app_execution--err-403",
+  "requiredScenarioState": "step-2",
+  "newScenarioState": "step-3"
+}

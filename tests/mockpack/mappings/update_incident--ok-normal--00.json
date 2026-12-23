@@ -1,0 +1,125 @@
+{
+  "name": "update_incident ok-normal step 0",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/5c69158a-5cf6-5454-a917-3842bff7700a/oauth2/v2.0/token"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "x-ms-request-id": "5fff52f1-9fda-5572-96bf-f38b8ed8dc1c"
+    },
+    "jsonBody": {
+      "token_type": "Bearer",
+      "expires_in": 3599,
+      "ext_expires_in": 3599,
+      "access_token": "REDACTED"
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "update_incident",
+      "case": "ok-normal",
+      "step": 0,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": false,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "*/*",
+          "content-type": "application/x-www-form-urlencoded"
+        },
+        "request_body": "grant_type=client_credentials&client_id=db2c5d41-9300-5a3e-b236-a49c3fb2a4b6&client_secret=REDACTED&scope=https%3A%2F%2Fapi.security.microsoft.com%2F.default"
+      },
+      "case_meta": {
+        "config": {
+          "auth_type": "Without a User - Application Permission",
+          "resource": "https://api.security.microsoft.com",
+          "tenant_id": "5c69158a-5cf6-5454-a917-3842bff7700a",
+          "client_id": "db2c5d41-9300-5a3e-b236-a49c3fb2a4b6",
+          "client_secret": "REDACTED",
+          "verify_ssl": true,
+          "config_id": "mockpack-config"
+        },
+        "params": {
+          "id": "52",
+          "comment": "mockpack check",
+          "status": "Active"
+        },
+        "variant": "normal",
+        "data_class": "tenant",
+        "note": "The lab Windows server onboarded to Defender for Endpoint.",
+        "result": {
+          "@odata.context": "https://api.security.microsoft.com/api/$metadata#Incidents/$entity",
+          "incidentId": 52,
+          "incidentUri": "https://security.microsoft.com/incidents/52?tid=5c69158a-5cf6-5454-a917-3842bff7700a",
+          "redirectIncidentId": null,
+          "incidentName": "Admin confirmed user compromised involving one user",
+          "createdTime": "1970-01-01T16:19:35.5166667Z",
+          "lastUpdateTime": "1970-01-01T01:53:57.937502Z",
+          "assignedTo": null,
+          "classification": "Unknown",
+          "determination": "NotAvailable",
+          "status": "Active",
+          "severity": "High",
+          "tags": [],
+          "comments": [
+            {
+              "comment": "mockpack check",
+              "createdBy": "fortisoar-lab",
+              "createdTime": "1970-01-01T01:53:57.9375009Z"
+            }
+          ],
+          "alerts": [
+            {
+              "alertId": "ad1ba03191d2d221784945d2d0ab021c35f8a5ee4a",
+              "providerAlertId": "229e42d455d18b0045f0619b4b6183062b27e5a98792d78ea3dac690bc447175",
+              "incidentId": 52,
+              "serviceSource": "AADIdentityProtection",
+              "creationTime": "1970-01-01T16:19:34.8833333Z",
+              "lastUpdatedTime": "1970-01-01T16:19:35.52Z",
+              "resolvedTime": null,
+              "firstActivity": "1970-01-01T16:19:01.727469Z",
+              "lastActivity": "1970-01-01T16:19:01.727469Z",
+              "title": "Admin confirmed user compromised",
+              "description": "An admin has selected 'Confirm user compromised' in the Risky users UI or using the riskyUsers API.",
+              "category": "Persistence",
+              "status": "InProgress",
+              "severity": "High",
+              "investigationId": null,
+              "investigationState": "UnsupportedAlertType",
+              "classification": null,
+              "determination": null,
+              "detectionSource": "AAD",
+              "detectorId": "adminConfirmedUserCompromised",
+              "assignedTo": "9ca5bc66-7f6b-51cf-955c-ebe51d7c2cd3",
+              "actorName": null,
+              "threatFamilyName": null,
+              "mitreTechniques": [],
+              "devices": [],
+              "entities": [
+                {
+                  "entityType": "User",
+                  "evidenceCreationTime": "1970-01-01T16:19:34.9633333Z",
+                  "verdict": "Suspicious",
+                  "remediationStatus": "None",
+                  "accountName": "user-31d651e1@example.com",
+                  "userSid": "S-1-12-1-1244620778-1157603527-4289151365-1272980919",
+                  "aadUserId": "b85cfdff-c23b-5450-ae3b-080d9a2efb29",
+                  "userPrincipalName": "user-78bf5504@example.com"
+                }
+              ]
+            }
+          ]
+        },
+        "error": null
+      }
+    }
+  },
+  "scenarioName": "update_incident--ok-normal",
+  "requiredScenarioState": "Started",
+  "newScenarioState": "step-1"
+}

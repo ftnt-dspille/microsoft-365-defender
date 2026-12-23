@@ -1,0 +1,42 @@
+{
+  "name": "submit_indicator err-403 step 2",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/indicators"
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "Forbidden",
+        "message": "Missing application roles. API required roles: Ti.ReadWrite.All,Ti.ReadWrite, application roles: .",
+        "target": "|a60d9308-4bfd4550aac98d1b.1."
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "submit_indicator",
+      "case": "err-403",
+      "step": 2,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json",
+          "content-type": "application/json"
+        },
+        "request_body": "{\"indicatorValue\": \"mockpack-throwaway.example.com\", \"indicatorType\": \"DomainName\", \"action\": \"Audit\", \"title\": \"x\", \"description\": \"x\", \"severity\": \"Medium\", \"generateAlert\": true}"
+      }
+    }
+  },
+  "scenarioName": "submit_indicator--err-403",
+  "requiredScenarioState": "step-2",
+  "newScenarioState": "step-3"
+}

@@ -1,0 +1,60 @@
+{
+  "name": "get_investigation_package_sas_uri err-400 step 0",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/machineactions/00000000-0000-0000-0000-000000000000/getPackageUri"
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "InvalidInput",
+        "message": "Provided Guid is not a valid id for a CollectInvestigationPackage action",
+        "target": "|48f89a33-41b359dd1625f521.1.1."
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_investigation_package_sas_uri",
+      "case": "err-400",
+      "step": 0,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json"
+        },
+        "request_body": null
+      },
+      "case_meta": {
+        "config": {
+          "auth_type": "Without a User - Application Permission",
+          "resource": "https://api.security.microsoft.com",
+          "tenant_id": "74e8674f-2bc1-53e2-a037-253251fdaeb5",
+          "client_id": "accf5738-e026-56c9-a18d-57cc12d2e2b0",
+          "client_secret": "REDACTED",
+          "verify_ssl": true,
+          "config_id": "mockpack-config"
+        },
+        "params": {
+          "id": "00000000-0000-0000-0000-000000000000"
+        },
+        "variant": "400",
+        "data_class": "tenant",
+        "note": "Unknown action id is a 400",
+        "result": null,
+        "error": {
+          "type": "ConnectorError",
+          "message": "Microsoft Defender Error | Status=400 | Code=InvalidInput | Message=Provided Guid is not a valid id for a CollectInvestigationPackage action"
+        }
+      }
+    }
+  }
+}

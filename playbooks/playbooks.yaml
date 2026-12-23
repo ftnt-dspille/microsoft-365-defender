@@ -24,7 +24,7 @@
 #     reject-branch alert comment (add_alert_comment).
 #   - for the mock run: neither connector needs to be configured.
 
-collection: Sample - Microsoft 365 Defender v2 - 3.0.8
+collection: Sample - Microsoft 365 Defender v2 - 3.0.9
 description: >-
   Sample playbooks for the "Microsoft 365 Defender" connector. If you are
   planning to use the sample playbooks in your environment, ensure that you

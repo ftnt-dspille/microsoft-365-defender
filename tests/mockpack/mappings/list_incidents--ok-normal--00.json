@@ -1,0 +1,983 @@
+{
+  "name": "list_incidents ok-normal step 0",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/incidents/",
+    "queryParameters": {
+      "$top": {
+        "equalTo": "5"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; odata.metadata=minimal; odata.streaming=true; charset=utf-8",
+      "odata-version": "4.0"
+    },
+    "jsonBody": {
+      "@odata.context": "https://api.security.microsoft.com/api/$metadata#Incidents",
+      "value": [
+        {
+          "incidentId": 49,
+          "incidentUri": "https://security.microsoft.com/incidents/49?tid=74e8674f-2bc1-53e2-a037-253251fdaeb5",
+          "redirectIncidentId": null,
+          "incidentName": "Admin confirmed user compromised involving one user",
+          "createdTime": "1970-01-01T16:00:59.4066667Z",
+          "lastUpdateTime": "1970-01-01T16:00:59.4066667Z",
+          "assignedTo": null,
+          "classification": "Unknown",
+          "determination": "NotAvailable",
+          "status": "Active",
+          "severity": "High",
+          "tags": [],
+          "comments": [],
+          "alerts": [
+            {
+              "alertId": "ad57421228cd212ae60f05b812562d692e05b6824a",
+              "providerAlertId": "b2040949b7d007a5b1da5ee17214115ec287f1c2c997fc7fdf639de0c91ab048",
+              "incidentId": 49,
+              "serviceSource": "AADIdentityProtection",
+              "creationTime": "1970-01-01T16:00:58.7966667Z",
+              "lastUpdatedTime": "1970-01-01T16:00:59.41Z",
+              "resolvedTime": null,
+              "firstActivity": "1970-01-01T16:00:41.727975Z",
+              "lastActivity": "1970-01-01T16:00:41.727975Z",
+              "title": "Admin confirmed user compromised",
+              "description": "An admin has selected 'Confirm user compromised' in the Risky users UI or using the riskyUsers API.",
+              "category": "Persistence",
+              "status": "InProgress",
+              "severity": "High",
+              "investigationId": null,
+              "investigationState": "UnsupportedAlertType",
+              "classification": "TruePositive",
+              "determination": null,
+              "detectionSource": "AAD",
+              "detectorId": "adminConfirmedUserCompromised",
+              "assignedTo": "1ea6824d-690a-5c4a-ba5f-d4b6fd365fe3",
+              "actorName": null,
+              "threatFamilyName": null,
+              "mitreTechniques": [],
+              "devices": [],
+              "entities": [
+                {
+                  "entityType": "User",
+                  "evidenceCreationTime": "1970-01-01T16:00:58.88Z",
+                  "verdict": "Suspicious",
+                  "remediationStatus": "None",
+                  "accountName": "mockpack-scratch-b5839e",
+                  "userSid": "S-1-12-1-1244620778-1157603527-4289151365-1272980919",
+                  "aadUserId": "c17064b5-e10d-548d-bf5c-77471f0d65c5",
+                  "userPrincipalName": "user-73c94a19@example.com"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "incidentId": 1,
+          "incidentUri": "https://security.microsoft.com/incidents/1?tid=74e8674f-2bc1-53e2-a037-253251fdaeb5",
+          "redirectIncidentId": null,
+          "incidentName": "'EICAR_Test_File' malware was prevented",
+          "createdTime": "1970-01-01T22:27:46.0866667Z",
+          "lastUpdateTime": "1970-01-01T16:00:56.7733333Z",
+          "assignedTo": "example",
+          "classification": "TruePositive",
+          "determination": "NotAvailable",
+          "status": "Resolved",
+          "severity": "Informational",
+          "tags": [
+            "fortisoar-endpoint-response"
+          ],
+          "comments": [
+            {
+              "comment": "FortiSOAR endpoint response on mockpack-device-01: isolate finished Succeeded (machine action 39800c23-b66a-5873-bbaa-71946932035b).",
+              "createdBy": "API-App:example",
+              "createdTime": "1970-01-01T22:59:29.2133333Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on mockpack-device-01: av_scan finished Succeeded (machine action 63f12eec-c2b2-560e-a6bf-0a75640be27f).",
+              "createdBy": "API-App:example",
+              "createdTime": "1970-01-01T23:04:31.86Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response: analyst reviewed mockpack-device-01 and chose no action.",
+              "createdBy": "API-App:example",
+              "createdTime": "1970-01-01T23:05:09.6295015Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on mockpack-device-01: collect_package finished Succeeded (machine action 30f07ade-cc7e-5e96-b0d5-eef070a5dde0).",
+              "createdBy": "API-App:example",
+              "createdTime": "1970-01-01T23:08:16.3766667Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response: analyst reviewed mockpack-device-01 and chose no action.",
+              "createdBy": "API-App:example",
+              "createdTime": "1970-01-01T19:48:50.7584766Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on mockpack-device-01: av_scan finished Succeeded (machine action 0e7b0421-c12e-5cdb-9abe-4f2edc4cf3a0).",
+              "createdBy": "API-App:example",
+              "createdTime": "1970-01-01T19:50:12.1633333Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on mockpack-device-01: collect_package finished Succeeded (machine action d1557c33-5a6d-5f75-a433-45c3081f7c53).",
+              "createdBy": "API-App:example",
+              "createdTime": "1970-01-01T19:53:52.7833333Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on mockpack-device-01: isolate finished Succeeded (machine action 699b52d9-1de8-5a71-97a8-3656e138c9f3).",
+              "createdBy": "API-App:example",
+              "createdTime": "1970-01-01T19:54:25.2566667Z"
+            },
+            {
+              "comment": "Containment approved via FortiSOAR (SOAR alert /api/3/alerts/80977e02-bf40-59ea-8e80-c323202d790b): blocking 198.51.100.73 and revoking sessions for user-eca529bd@example.com.",
+              "createdBy": "API-App:example",
+              "createdTime": "1970-01-01T20:14:40.26Z"
+            },
+            {
+              "comment": "Containment approved via FortiSOAR (SOAR alert /api/3/alerts/7e358a2d-5fcc-581a-982e-4da0c7e8c650): blocking 198.51.100.73 and revoking sessions for .",
+              "createdBy": "API-App:example",
+              "createdTime": "1970-01-01T20:16:40.1442898Z"
+            }
+          ],
+          "alerts": [
+            {
+              "alertId": "66e63e8f-13cc-59fe-be2d-4bfc8c8ad888_1",
+              "providerAlertId": "17c2a4b9-f4ed-50d6-8d39-9e43d4f1cf9d_1",
+              "incidentId": 1,
+              "serviceSource": "MicrosoftDefenderForEndpoint",
+              "creationTime": "1970-01-01T22:27:45.08Z",
+              "lastUpdatedTime": "1970-01-01T16:00:56.7933333Z",
+              "resolvedTime": "1970-01-01T16:35:00.7098692Z",
+              "firstActivity": "1970-01-01T22:26:36.4801299Z",
+              "lastActivity": "1970-01-01T22:43:42.2021063Z",
+              "title": "'EICAR_Test_File' malware was prevented",
+              "description": "Malware and unwanted software are undesirable applications that perform annoying, disruptive, or harmful actions on affected machines. Some of these undesirable applications can replicate and spread from one machine to another. Others are able to receive commands from remote attackers and perform queue-example associated with cyber attacks.\n\nThis detection might indicate that the malware was stopped from delivering its payload. However, it is prudent to check the machine for signs of infection.",
+              "category": "Malware",
+              "status": "Resolved",
+              "severity": "Informational",
+              "investigationId": null,
+              "investigationState": "UnsupportedAlertType",
+              "classification": null,
+              "determination": null,
+              "detectionSource": "WindowsDefenderAv",
+              "detectorId": "308e9902-af35-5d4c-8206-a9d101e0d0aa",
+              "assignedTo": "example",
+              "actorName": null,
+              "threatFamilyName": "EICAR_Test_File",
+              "mitreTechniques": [],
+              "devices": [
+                {
+                  "mdatpDeviceId": "963d9d927214b0450fbc444aafeed62274f7740f",
+                  "aadDeviceId": null,
+                  "deviceDnsName": "mockpack-device-01",
+                  "osPlatform": "WindowsServer2022",
+                  "version": "21H2",
+                  "osProcessor": "x64",
+                  "osBuild": 20348,
+                  "healthStatus": "Inactive",
+                  "riskScore": "None",
+                  "rbacGroupName": null,
+                  "firstSeen": "1970-01-01T22:19:45.444097Z",
+                  "tags": [],
+                  "onboardingStatus": "Onboarded",
+                  "vmMetadata": null,
+                  "loggedOnUsers": []
+                }
+              ],
+              "entities": [
+                {
+                  "entityType": "File",
+                  "evidenceCreationTime": "1970-01-01T22:27:45.21Z",
+                  "verdict": "Suspicious",
+                  "remediationStatus": "None",
+                  "sha1": "3395856ce81f2b7382dee72602f798b642f14140",
+                  "sha256": "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f",
+                  "fileName": "eicar_test.txt",
+                  "filePath": "C:\\Users\\administrator",
+                  "detectionStatus": "Prevented",
+                  "deviceId": "963d9d927214b0450fbc444aafeed62274f7740f"
+                },
+                {
+                  "entityType": "File",
+                  "evidenceCreationTime": "1970-01-01T22:44:57.6433333Z",
+                  "verdict": "Suspicious",
+                  "remediationStatus": "None",
+                  "sha1": "3395856ce81f2b7382dee72602f798b642f14140",
+                  "sha256": "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f",
+                  "fileName": "eicar_scd_20261126144304.txt",
+                  "filePath": "C:\\Users\\administrator",
+                  "detectionStatus": "Prevented",
+                  "deviceId": "963d9d927214b0450fbc444aafeed62274f7740f"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "incidentId": 48,
+          "incidentUri": "https://security.microsoft.com/incidents/48?tid=74e8674f-2bc1-53e2-a037-253251fdaeb5",
+          "redirectIncidentId": null,
+          "incidentName": "Admin confirmed user compromised involving one user",
+          "createdTime": "1970-01-01T15:49:45.8866667Z",
+          "lastUpdateTime": "1970-01-01T15:59:28.69Z",
+          "assignedTo": null,
+          "classification": "Unknown",
+          "determination": "NotAvailable",
+          "status": "Resolved",
+          "severity": "High",
+          "tags": [],
+          "comments": [],
+          "alerts": [
+            {
+              "alertId": "ad92d59dafb3fe052dc836338556801b0a4d7c77be",
+              "providerAlertId": "b93f7596ce0eec27d388eb30a32a1d032b530419e640e612b59b1511c85a7b7f",
+              "incidentId": 48,
+              "serviceSource": "AADIdentityProtection",
+              "creationTime": "1970-01-01T15:49:45.3133333Z",
+              "lastUpdatedTime": "1970-01-01T15:58:58.89Z",
+              "resolvedTime": "1970-01-01T15:58:58.5566667Z",
+              "firstActivity": "1970-01-01T15:49:18.2145357Z",
+              "lastActivity": "1970-01-01T15:58:40.6286899Z",
+              "title": "Admin confirmed user compromised",
+              "description": "An admin has selected 'Confirm user compromised' in the Risky users UI or using the riskyUsers API.",
+              "category": "Persistence",
+              "status": "Resolved",
+              "severity": "High",
+              "investigationId": null,
+              "investigationState": "UnsupportedAlertType",
+              "classification": "FalsePositive",
+              "determination": null,
+              "detectionSource": "AAD",
+              "detectorId": "adminConfirmedUserCompromised",
+              "assignedTo": "1ea6824d-690a-5c4a-ba5f-d4b6fd365fe3",
+              "actorName": null,
+              "threatFamilyName": null,
+              "mitreTechniques": [],
+              "devices": [],
+              "entities": [
+                {
+                  "entityType": "User",
+                  "evidenceCreationTime": "1970-01-01T15:49:45.4Z",
+                  "verdict": "Suspicious",
+                  "remediationStatus": "None",
+                  "aadUserId": "c17064b5-e10d-548d-bf5c-77471f0d65c5"
+                },
+                {
+                  "entityType": "User",
+                  "evidenceCreationTime": "1970-01-01T15:58:58.7933333Z",
+                  "verdict": "Suspicious",
+                  "remediationStatus": "None",
+                  "accountName": "mockpack-scratch-b5839e",
+                  "userSid": "S-1-12-1-1244620778-1157603527-4289151365-1272980919",
+                  "aadUserId": "c17064b5-e10d-548d-bf5c-77471f0d65c5",
+                  "userPrincipalName": "user-73c94a19@example.com"
+                }
+              ]
+            },
+            {
+              "alertId": "ad573b8c34004ce322fa005934a0bbfc8363bc0841",
+              "providerAlertId": "fac3e7785082f7be05b516c401d56ff2500e482ad220d93dd6c7c6368a9a0e9a",
+              "incidentId": 48,
+              "serviceSource": "AADIdentityProtection",
+              "creationTime": "1970-01-01T15:49:52.11Z",
+              "lastUpdatedTime": "1970-01-01T15:59:28.6933333Z",
+              "resolvedTime": "1970-01-01T15:59:28.4833333Z",
+              "firstActivity": "1970-01-01T15:49:11.0442269Z",
+              "lastActivity": "1970-01-01T15:58:48.6923656Z",
+              "title": "Admin confirmed user compromised",
+              "description": "An admin has selected 'Confirm user compromised' in the Risky users UI or using the riskyUsers API.",
+              "category": "Persistence",
+              "status": "Resolved",
+              "severity": "High",
+              "investigationId": null,
+              "investigationState": "UnsupportedAlertType",
+              "classification": "FalsePositive",
+              "determination": null,
+              "detectionSource": "AAD",
+              "detectorId": "adminConfirmedUserCompromised",
+              "assignedTo": "1ea6824d-690a-5c4a-ba5f-d4b6fd365fe3",
+              "actorName": null,
+              "threatFamilyName": null,
+              "mitreTechniques": [],
+              "devices": [],
+              "entities": [
+                {
+                  "entityType": "User",
+                  "evidenceCreationTime": "1970-01-01T15:49:52.1933333Z",
+                  "verdict": "Suspicious",
+                  "remediationStatus": "None",
+                  "aadUserId": "c17064b5-e10d-548d-bf5c-77471f0d65c5"
+                },
+                {
+                  "entityType": "User",
+                  "evidenceCreationTime": "1970-01-01T15:59:28.6433333Z",
+                  "verdict": "Suspicious",
+                  "remediationStatus": "None",
+                  "accountName": "mockpack-scratch-b5839e",
+                  "userSid": "S-1-12-1-1244620778-1157603527-4289151365-1272980919",
+                  "aadUserId": "c17064b5-e10d-548d-bf5c-77471f0d65c5",
+                  "userPrincipalName": "user-73c94a19@example.com"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "incidentId": 47,
+          "incidentUri": "https://security.microsoft.com/incidents/47?tid=74e8674f-2bc1-53e2-a037-253251fdaeb5",
+          "redirectIncidentId": null,
+          "incidentName": "Admin Submission Result Completed",
+          "createdTime": "1970-01-01T15:45:06.2366667Z",
+          "lastUpdateTime": "1970-01-01T15:45:07.95Z",
+          "assignedTo": null,
+          "classification": "Unknown",
+          "determination": "NotAvailable",
+          "status": "Resolved",
+          "severity": "Informational",
+          "tags": [],
+          "comments": [],
+          "alerts": [
+            {
+              "alertId": "c0b95285-4b0e-54fc-b06b-79d20531cf23",
+              "providerAlertId": "8c65d42d-ac17-5d3c-bd6f-762b934b0e25",
+              "incidentId": 47,
+              "serviceSource": "MicrosoftDefenderForOffice365",
+              "creationTime": "1970-01-01T15:45:05.1Z",
+              "lastUpdatedTime": "1970-01-01T15:45:07.9533333Z",
+              "resolvedTime": "1970-01-01T15:45:05.1Z",
+              "firstActivity": "1970-01-01T15:44:00Z",
+              "lastActivity": "1970-01-01T15:45:00Z",
+              "title": "Admin Submission Result Completed",
+              "description": "This alert is triggered once the admin submission result is generated or updated. -V1.0.0.2",
+              "category": "InitialAccess",
+              "status": "Resolved",
+              "severity": "Informational",
+              "investigationId": null,
+              "investigationState": "SuppressedAlert",
+              "classification": null,
+              "determination": null,
+              "detectionSource": "OfficeATP",
+              "detectorId": "f5a17619-0d88-53b7-98ef-ac245e95395c",
+              "assignedTo": "Suppression rule",
+              "actorName": null,
+              "threatFamilyName": null,
+              "mitreTechniques": [],
+              "devices": [],
+              "entities": [
+                {
+                  "entityType": "Mailbox",
+                  "evidenceCreationTime": "1970-01-01T15:45:06.06Z",
+                  "verdict": "Suspicious",
+                  "remediationStatus": "None",
+                  "userPrincipalName": "",
+                  "mailboxDisplayName": "",
+                  "mailboxAddress": "user-0856b0cb@example.com"
+                },
+                {
+                  "entityType": "MailMessage",
+                  "evidenceCreationTime": "1970-01-01T15:45:06.06Z",
+                  "verdict": "Suspicious",
+                  "remediationStatus": "None",
+                  "userPrincipalName": "user-0856b0cb@example.com",
+                  "recipient": "user-0856b0cb@example.com",
+                  "subject": "mockpack received probe",
+                  "internetMessageId": "user-d863da79@example.com",
+                  "deliveryAction": "Unknown"
+                },
+                {
+                  "entityType": "User",
+                  "evidenceCreationTime": "1970-01-01T15:45:07.9466667Z",
+                  "verdict": "Suspicious",
+                  "remediationStatus": "None",
+                  "accountName": "mailbox-example-7",
+                  "userSid": "S-1-12-1-3553460309-1204207959-1143303846-1220185613",
+                  "aadUserId": "e0443fff-1923-5c3a-bbc3-c370f8ac2479",
+                  "userPrincipalName": "user-0856b0cb@example.com"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "incidentId": 46,
+          "incidentUri": "https://security.microsoft.com/incidents/46?tid=74e8674f-2bc1-53e2-a037-253251fdaeb5",
+          "redirectIncidentId": null,
+          "incidentName": "Admin Submission Result Completed",
+          "createdTime": "1970-01-01T15:42:05.8Z",
+          "lastUpdateTime": "1970-01-01T15:42:06.13Z",
+          "assignedTo": null,
+          "classification": "Unknown",
+          "determination": "NotAvailable",
+          "status": "Resolved",
+          "severity": "Informational",
+          "tags": [],
+          "comments": [],
+          "alerts": [
+            {
+              "alertId": "d44ab6d0-8628-566e-9f3d-c6bd52c2b8b1",
+              "providerAlertId": "eefc7434-6764-5aba-8cbb-3195652d7dfa",
+              "incidentId": 46,
+              "serviceSource": "MicrosoftDefenderForOffice365",
+              "creationTime": "1970-01-01T15:42:05.5Z",
+              "lastUpdatedTime": "1970-01-01T15:42:06.13Z",
+              "resolvedTime": "1970-01-01T15:42:05.5Z",
+              "firstActivity": "1970-01-01T15:41:00Z",
+              "lastActivity": "1970-01-01T15:42:00Z",
+              "title": "Admin Submission Result Completed",
+              "description": "This alert is triggered once the admin submission result is generated or updated. -V1.0.0.2",
+              "category": "InitialAccess",
+              "status": "Resolved",
+              "severity": "Informational",
+              "investigationId": null,
+              "investigationState": "SuppressedAlert",
+              "classification": null,
+              "determination": null,
+              "detectionSource": "OfficeATP",
+              "detectorId": "f5a17619-0d88-53b7-98ef-ac245e95395c",
+              "assignedTo": "Suppression rule",
+              "actorName": null,
+              "threatFamilyName": null,
+              "mitreTechniques": [],
+              "devices": [],
+              "entities": [
+                {
+                  "entityType": "Mailbox",
+                  "evidenceCreationTime": "1970-01-01T15:42:05.66Z",
+                  "verdict": "Suspicious",
+                  "remediationStatus": "None",
+                  "userPrincipalName": "",
+                  "mailboxDisplayName": "",
+                  "mailboxAddress": "user-0856b0cb@example.com"
+                },
+                {
+                  "entityType": "MailMessage",
+                  "evidenceCreationTime": "1970-01-01T15:42:05.66Z",
+                  "verdict": "Suspicious",
+                  "remediationStatus": "None",
+                  "userPrincipalName": "user-0856b0cb@example.com",
+                  "recipient": "user-0856b0cb@example.com",
+                  "subject": "mockpack received probe",
+                  "internetMessageId": "user-d863da79@example.com",
+                  "deliveryAction": "Unknown"
+                },
+                {
+                  "entityType": "User",
+                  "evidenceCreationTime": "1970-01-01T15:42:06.1233333Z",
+                  "verdict": "Suspicious",
+                  "remediationStatus": "None",
+                  "accountName": "mailbox-example-7",
+                  "userSid": "S-1-12-1-3553460309-1204207959-1143303846-1220185613",
+                  "aadUserId": "e0443fff-1923-5c3a-bbc3-c370f8ac2479",
+                  "userPrincipalName": "user-0856b0cb@example.com"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "list_incidents",
+      "case": "ok-normal",
+      "step": 0,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {
+          "$top": "5"
+        },
+        "request_headers": {
+          "accept": "application/json"
+        },
+        "request_body": null
+      },
+      "case_meta": {
+        "config": {
+          "auth_type": "Without a User - Application Permission",
+          "resource": "https://api.security.microsoft.com",
+          "tenant_id": "74e8674f-2bc1-53e2-a037-253251fdaeb5",
+          "client_id": "accf5738-e026-56c9-a18d-57cc12d2e2b0",
+          "client_secret": "REDACTED",
+          "verify_ssl": true,
+          "config_id": "mockpack-config"
+        },
+        "params": {
+          "top": 5
+        },
+        "variant": "normal",
+        "data_class": "tenant",
+        "note": "",
+        "result": {
+          "@odata.context": "https://api.security.microsoft.com/api/$metadata#Incidents",
+          "value": [
+            {
+              "incidentId": 49,
+              "incidentUri": "https://security.microsoft.com/incidents/49?tid=74e8674f-2bc1-53e2-a037-253251fdaeb5",
+              "redirectIncidentId": null,
+              "incidentName": "Admin confirmed user compromised involving one user",
+              "createdTime": "1970-01-01T16:00:59.4066667Z",
+              "lastUpdateTime": "1970-01-01T16:00:59.4066667Z",
+              "assignedTo": null,
+              "classification": "Unknown",
+              "determination": "NotAvailable",
+              "status": "Active",
+              "severity": "High",
+              "tags": [],
+              "comments": [],
+              "alerts": [
+                {
+                  "alertId": "ad57421228cd212ae60f05b812562d692e05b6824a",
+                  "providerAlertId": "b2040949b7d007a5b1da5ee17214115ec287f1c2c997fc7fdf639de0c91ab048",
+                  "incidentId": 49,
+                  "serviceSource": "AADIdentityProtection",
+                  "creationTime": "1970-01-01T16:00:58.7966667Z",
+                  "lastUpdatedTime": "1970-01-01T16:00:59.41Z",
+                  "resolvedTime": null,
+                  "firstActivity": "1970-01-01T16:00:41.727975Z",
+                  "lastActivity": "1970-01-01T16:00:41.727975Z",
+                  "title": "Admin confirmed user compromised",
+                  "description": "An admin has selected 'Confirm user compromised' in the Risky users UI or using the riskyUsers API.",
+                  "category": "Persistence",
+                  "status": "InProgress",
+                  "severity": "High",
+                  "investigationId": null,
+                  "investigationState": "UnsupportedAlertType",
+                  "classification": "TruePositive",
+                  "determination": null,
+                  "detectionSource": "AAD",
+                  "detectorId": "adminConfirmedUserCompromised",
+                  "assignedTo": "1ea6824d-690a-5c4a-ba5f-d4b6fd365fe3",
+                  "actorName": null,
+                  "threatFamilyName": null,
+                  "mitreTechniques": [],
+                  "devices": [],
+                  "entities": [
+                    {
+                      "entityType": "User",
+                      "evidenceCreationTime": "1970-01-01T16:00:58.88Z",
+                      "verdict": "Suspicious",
+                      "remediationStatus": "None",
+                      "accountName": "user-be0d3b13@example.com",
+                      "userSid": "S-1-12-1-1244620778-1157603527-4289151365-1272980919",
+                      "aadUserId": "c17064b5-e10d-548d-bf5c-77471f0d65c5",
+                      "userPrincipalName": "user-73c94a19@example.com"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "incidentId": 1,
+              "incidentUri": "https://security.microsoft.com/incidents/1?tid=74e8674f-2bc1-53e2-a037-253251fdaeb5",
+              "redirectIncidentId": null,
+              "incidentName": "'EICAR_Test_File' malware was prevented",
+              "createdTime": "1970-01-01T22:27:46.0866667Z",
+              "lastUpdateTime": "1970-01-01T16:00:56.7733333Z",
+              "assignedTo": "example",
+              "classification": "TruePositive",
+              "determination": "NotAvailable",
+              "status": "Resolved",
+              "severity": "Informational",
+              "tags": [
+                "fortisoar-endpoint-response"
+              ],
+              "comments": [
+                {
+                  "comment": "FortiSOAR endpoint response on mockpack-device-01: isolate finished Succeeded (machine action 39800c23-b66a-5873-bbaa-71946932035b).",
+                  "createdBy": "API-App:example",
+                  "createdTime": "1970-01-01T22:59:29.2133333Z"
+                },
+                {
+                  "comment": "FortiSOAR endpoint response on mockpack-device-01: av_scan finished Succeeded (machine action 63f12eec-c2b2-560e-a6bf-0a75640be27f).",
+                  "createdBy": "API-App:example",
+                  "createdTime": "1970-01-01T23:04:31.86Z"
+                },
+                {
+                  "comment": "FortiSOAR endpoint response: analyst reviewed mockpack-device-01 and chose no action.",
+                  "createdBy": "API-App:example",
+                  "createdTime": "1970-01-01T23:05:09.6295015Z"
+                },
+                {
+                  "comment": "FortiSOAR endpoint response on mockpack-device-01: collect_package finished Succeeded (machine action 30f07ade-cc7e-5e96-b0d5-eef070a5dde0).",
+                  "createdBy": "API-App:example",
+                  "createdTime": "1970-01-01T23:08:16.3766667Z"
+                },
+                {
+                  "comment": "FortiSOAR endpoint response: analyst reviewed mockpack-device-01 and chose no action.",
+                  "createdBy": "API-App:example",
+                  "createdTime": "1970-01-01T19:48:50.7584766Z"
+                },
+                {
+                  "comment": "FortiSOAR endpoint response on mockpack-device-01: av_scan finished Succeeded (machine action 0e7b0421-c12e-5cdb-9abe-4f2edc4cf3a0).",
+                  "createdBy": "API-App:example",
+                  "createdTime": "1970-01-01T19:50:12.1633333Z"
+                },
+                {
+                  "comment": "FortiSOAR endpoint response on mockpack-device-01: collect_package finished Succeeded (machine action d1557c33-5a6d-5f75-a433-45c3081f7c53).",
+                  "createdBy": "API-App:example",
+                  "createdTime": "1970-01-01T19:53:52.7833333Z"
+                },
+                {
+                  "comment": "FortiSOAR endpoint response on mockpack-device-01: isolate finished Succeeded (machine action 699b52d9-1de8-5a71-97a8-3656e138c9f3).",
+                  "createdBy": "API-App:example",
+                  "createdTime": "1970-01-01T19:54:25.2566667Z"
+                },
+                {
+                  "comment": "Containment approved via FortiSOAR (SOAR alert /api/3/alerts/80977e02-bf40-59ea-8e80-c323202d790b): blocking 198.51.100.73 and revoking sessions for user-eca529bd@example.com.",
+                  "createdBy": "API-App:example",
+                  "createdTime": "1970-01-01T20:14:40.26Z"
+                },
+                {
+                  "comment": "Containment approved via FortiSOAR (SOAR alert /api/3/alerts/7e358a2d-5fcc-581a-982e-4da0c7e8c650): blocking 198.51.100.73 and revoking sessions for .",
+                  "createdBy": "API-App:example",
+                  "createdTime": "1970-01-01T20:16:40.1442898Z"
+                }
+              ],
+              "alerts": [
+                {
+                  "alertId": "66e63e8f-13cc-59fe-be2d-4bfc8c8ad888_1",
+                  "providerAlertId": "17c2a4b9-f4ed-50d6-8d39-9e43d4f1cf9d_1",
+                  "incidentId": 1,
+                  "serviceSource": "MicrosoftDefenderForEndpoint",
+                  "creationTime": "1970-01-01T22:27:45.08Z",
+                  "lastUpdatedTime": "1970-01-01T16:00:56.7933333Z",
+                  "resolvedTime": "1970-01-01T16:35:00.7098692Z",
+                  "firstActivity": "1970-01-01T22:26:36.4801299Z",
+                  "lastActivity": "1970-01-01T22:43:42.2021063Z",
+                  "title": "'EICAR_Test_File' malware was prevented",
+                  "description": "Malware and unwanted software are undesirable applications that perform annoying, disruptive, or harmful actions on affected machines. Some of these undesirable applications can replicate and spread from one machine to another. Others are able to receive commands from remote attackers and perform queue-example associated with cyber attacks.\n\nThis detection might indicate that the malware was stopped from delivering its payload. However, it is prudent to check the machine for signs of infection.",
+                  "category": "Malware",
+                  "status": "Resolved",
+                  "severity": "Informational",
+                  "investigationId": null,
+                  "investigationState": "UnsupportedAlertType",
+                  "classification": null,
+                  "determination": null,
+                  "detectionSource": "WindowsDefenderAv",
+                  "detectorId": "308e9902-af35-5d4c-8206-a9d101e0d0aa",
+                  "assignedTo": "example",
+                  "actorName": null,
+                  "threatFamilyName": "EICAR_Test_File",
+                  "mitreTechniques": [],
+                  "devices": [
+                    {
+                      "mdatpDeviceId": "963d9d927214b0450fbc444aafeed62274f7740f",
+                      "aadDeviceId": null,
+                      "deviceDnsName": "mockpack-device-01",
+                      "osPlatform": "WindowsServer2022",
+                      "version": "21H2",
+                      "osProcessor": "x64",
+                      "osBuild": 20348,
+                      "healthStatus": "Inactive",
+                      "riskScore": "None",
+                      "rbacGroupName": null,
+                      "firstSeen": "1970-01-01T22:19:45.444097Z",
+                      "tags": [],
+                      "onboardingStatus": "Onboarded",
+                      "vmMetadata": null,
+                      "loggedOnUsers": []
+                    }
+                  ],
+                  "entities": [
+                    {
+                      "entityType": "File",
+                      "evidenceCreationTime": "1970-01-01T22:27:45.21Z",
+                      "verdict": "Suspicious",
+                      "remediationStatus": "None",
+                      "sha1": "3395856ce81f2b7382dee72602f798b642f14140",
+                      "sha256": "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f",
+                      "fileName": "eicar_test.txt",
+                      "filePath": "C:\\Users\\administrator",
+                      "detectionStatus": "Prevented",
+                      "deviceId": "963d9d927214b0450fbc444aafeed62274f7740f"
+                    },
+                    {
+                      "entityType": "File",
+                      "evidenceCreationTime": "1970-01-01T22:44:57.6433333Z",
+                      "verdict": "Suspicious",
+                      "remediationStatus": "None",
+                      "sha1": "3395856ce81f2b7382dee72602f798b642f14140",
+                      "sha256": "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f",
+                      "fileName": "eicar_scd_20261126144304.txt",
+                      "filePath": "C:\\Users\\administrator",
+                      "detectionStatus": "Prevented",
+                      "deviceId": "963d9d927214b0450fbc444aafeed62274f7740f"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "incidentId": 48,
+              "incidentUri": "https://security.microsoft.com/incidents/48?tid=74e8674f-2bc1-53e2-a037-253251fdaeb5",
+              "redirectIncidentId": null,
+              "incidentName": "Admin confirmed user compromised involving one user",
+              "createdTime": "1970-01-01T15:49:45.8866667Z",
+              "lastUpdateTime": "1970-01-01T15:59:28.69Z",
+              "assignedTo": null,
+              "classification": "Unknown",
+              "determination": "NotAvailable",
+              "status": "Resolved",
+              "severity": "High",
+              "tags": [],
+              "comments": [],
+              "alerts": [
+                {
+                  "alertId": "ad92d59dafb3fe052dc836338556801b0a4d7c77be",
+                  "providerAlertId": "b93f7596ce0eec27d388eb30a32a1d032b530419e640e612b59b1511c85a7b7f",
+                  "incidentId": 48,
+                  "serviceSource": "AADIdentityProtection",
+                  "creationTime": "1970-01-01T15:49:45.3133333Z",
+                  "lastUpdatedTime": "1970-01-01T15:58:58.89Z",
+                  "resolvedTime": "1970-01-01T15:58:58.5566667Z",
+                  "firstActivity": "1970-01-01T15:49:18.2145357Z",
+                  "lastActivity": "1970-01-01T15:58:40.6286899Z",
+                  "title": "Admin confirmed user compromised",
+                  "description": "An admin has selected 'Confirm user compromised' in the Risky users UI or using the riskyUsers API.",
+                  "category": "Persistence",
+                  "status": "Resolved",
+                  "severity": "High",
+                  "investigationId": null,
+                  "investigationState": "UnsupportedAlertType",
+                  "classification": "FalsePositive",
+                  "determination": null,
+                  "detectionSource": "AAD",
+                  "detectorId": "adminConfirmedUserCompromised",
+                  "assignedTo": "1ea6824d-690a-5c4a-ba5f-d4b6fd365fe3",
+                  "actorName": null,
+                  "threatFamilyName": null,
+                  "mitreTechniques": [],
+                  "devices": [],
+                  "entities": [
+                    {
+                      "entityType": "User",
+                      "evidenceCreationTime": "1970-01-01T15:49:45.4Z",
+                      "verdict": "Suspicious",
+                      "remediationStatus": "None",
+                      "aadUserId": "c17064b5-e10d-548d-bf5c-77471f0d65c5"
+                    },
+                    {
+                      "entityType": "User",
+                      "evidenceCreationTime": "1970-01-01T15:58:58.7933333Z",
+                      "verdict": "Suspicious",
+                      "remediationStatus": "None",
+                      "accountName": "user-be0d3b13@example.com",
+                      "userSid": "S-1-12-1-1244620778-1157603527-4289151365-1272980919",
+                      "aadUserId": "c17064b5-e10d-548d-bf5c-77471f0d65c5",
+                      "userPrincipalName": "user-73c94a19@example.com"
+                    }
+                  ]
+                },
+                {
+                  "alertId": "ad573b8c34004ce322fa005934a0bbfc8363bc0841",
+                  "providerAlertId": "fac3e7785082f7be05b516c401d56ff2500e482ad220d93dd6c7c6368a9a0e9a",
+                  "incidentId": 48,
+                  "serviceSource": "AADIdentityProtection",
+                  "creationTime": "1970-01-01T15:49:52.11Z",
+                  "lastUpdatedTime": "1970-01-01T15:59:28.6933333Z",
+                  "resolvedTime": "1970-01-01T15:59:28.4833333Z",
+                  "firstActivity": "1970-01-01T15:49:11.0442269Z",
+                  "lastActivity": "1970-01-01T15:58:48.6923656Z",
+                  "title": "Admin confirmed user compromised",
+                  "description": "An admin has selected 'Confirm user compromised' in the Risky users UI or using the riskyUsers API.",
+                  "category": "Persistence",
+                  "status": "Resolved",
+                  "severity": "High",
+                  "investigationId": null,
+                  "investigationState": "UnsupportedAlertType",
+                  "classification": "FalsePositive",
+                  "determination": null,
+                  "detectionSource": "AAD",
+                  "detectorId": "adminConfirmedUserCompromised",
+                  "assignedTo": "1ea6824d-690a-5c4a-ba5f-d4b6fd365fe3",
+                  "actorName": null,
+                  "threatFamilyName": null,
+                  "mitreTechniques": [],
+                  "devices": [],
+                  "entities": [
+                    {
+                      "entityType": "User",
+                      "evidenceCreationTime": "1970-01-01T15:49:52.1933333Z",
+                      "verdict": "Suspicious",
+                      "remediationStatus": "None",
+                      "aadUserId": "c17064b5-e10d-548d-bf5c-77471f0d65c5"
+                    },
+                    {
+                      "entityType": "User",
+                      "evidenceCreationTime": "1970-01-01T15:59:28.6433333Z",
+                      "verdict": "Suspicious",
+                      "remediationStatus": "None",
+                      "accountName": "user-be0d3b13@example.com",
+                      "userSid": "S-1-12-1-1244620778-1157603527-4289151365-1272980919",
+                      "aadUserId": "c17064b5-e10d-548d-bf5c-77471f0d65c5",
+                      "userPrincipalName": "user-73c94a19@example.com"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "incidentId": 47,
+              "incidentUri": "https://security.microsoft.com/incidents/47?tid=74e8674f-2bc1-53e2-a037-253251fdaeb5",
+              "redirectIncidentId": null,
+              "incidentName": "Admin Submission Result Completed",
+              "createdTime": "1970-01-01T15:45:06.2366667Z",
+              "lastUpdateTime": "1970-01-01T15:45:07.95Z",
+              "assignedTo": null,
+              "classification": "Unknown",
+              "determination": "NotAvailable",
+              "status": "Resolved",
+              "severity": "Informational",
+              "tags": [],
+              "comments": [],
+              "alerts": [
+                {
+                  "alertId": "c0b95285-4b0e-54fc-b06b-79d20531cf23",
+                  "providerAlertId": "8c65d42d-ac17-5d3c-bd6f-762b934b0e25",
+                  "incidentId": 47,
+                  "serviceSource": "MicrosoftDefenderForOffice365",
+                  "creationTime": "1970-01-01T15:45:05.1Z",
+                  "lastUpdatedTime": "1970-01-01T15:45:07.9533333Z",
+                  "resolvedTime": "1970-01-01T15:45:05.1Z",
+                  "firstActivity": "1970-01-01T15:44:00Z",
+                  "lastActivity": "1970-01-01T15:45:00Z",
+                  "title": "Admin Submission Result Completed",
+                  "description": "This alert is triggered once the admin submission result is generated or updated. -V1.0.0.2",
+                  "category": "InitialAccess",
+                  "status": "Resolved",
+                  "severity": "Informational",
+                  "investigationId": null,
+                  "investigationState": "SuppressedAlert",
+                  "classification": null,
+                  "determination": null,
+                  "detectionSource": "OfficeATP",
+                  "detectorId": "f5a17619-0d88-53b7-98ef-ac245e95395c",
+                  "assignedTo": "Suppression rule",
+                  "actorName": null,
+                  "threatFamilyName": null,
+                  "mitreTechniques": [],
+                  "devices": [],
+                  "entities": [
+                    {
+                      "entityType": "Mailbox",
+                      "evidenceCreationTime": "1970-01-01T15:45:06.06Z",
+                      "verdict": "Suspicious",
+                      "remediationStatus": "None",
+                      "userPrincipalName": "",
+                      "mailboxDisplayName": "",
+                      "mailboxAddress": "user-0856b0cb@example.com"
+                    },
+                    {
+                      "entityType": "MailMessage",
+                      "evidenceCreationTime": "1970-01-01T15:45:06.06Z",
+                      "verdict": "Suspicious",
+                      "remediationStatus": "None",
+                      "userPrincipalName": "user-0856b0cb@example.com",
+                      "recipient": "user-0856b0cb@example.com",
+                      "subject": "mockpack received probe",
+                      "internetMessageId": "user-d863da79@example.com",
+                      "deliveryAction": "Unknown"
+                    },
+                    {
+                      "entityType": "User",
+                      "evidenceCreationTime": "1970-01-01T15:45:07.9466667Z",
+                      "verdict": "Suspicious",
+                      "remediationStatus": "None",
+                      "accountName": "user-a788795f@example.com",
+                      "userSid": "S-1-12-1-3553460309-1204207959-1143303846-1220185613",
+                      "aadUserId": "e0443fff-1923-5c3a-bbc3-c370f8ac2479",
+                      "userPrincipalName": "user-0856b0cb@example.com"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "incidentId": 46,
+              "incidentUri": "https://security.microsoft.com/incidents/46?tid=74e8674f-2bc1-53e2-a037-253251fdaeb5",
+              "redirectIncidentId": null,
+              "incidentName": "Admin Submission Result Completed",
+              "createdTime": "1970-01-01T15:42:05.8Z",
+              "lastUpdateTime": "1970-01-01T15:42:06.13Z",
+              "assignedTo": null,
+              "classification": "Unknown",
+              "determination": "NotAvailable",
+              "status": "Resolved",
+              "severity": "Informational",
+              "tags": [],
+              "comments": [],
+              "alerts": [
+                {
+                  "alertId": "d44ab6d0-8628-566e-9f3d-c6bd52c2b8b1",
+                  "providerAlertId": "eefc7434-6764-5aba-8cbb-3195652d7dfa",
+                  "incidentId": 46,
+                  "serviceSource": "MicrosoftDefenderForOffice365",
+                  "creationTime": "1970-01-01T15:42:05.5Z",
+                  "lastUpdatedTime": "1970-01-01T15:42:06.13Z",
+                  "resolvedTime": "1970-01-01T15:42:05.5Z",
+                  "firstActivity": "1970-01-01T15:41:00Z",
+                  "lastActivity": "1970-01-01T15:42:00Z",
+                  "title": "Admin Submission Result Completed",
+                  "description": "This alert is triggered once the admin submission result is generated or updated. -V1.0.0.2",
+                  "category": "InitialAccess",
+                  "status": "Resolved",
+                  "severity": "Informational",
+                  "investigationId": null,
+                  "investigationState": "SuppressedAlert",
+                  "classification": null,
+                  "determination": null,
+                  "detectionSource": "OfficeATP",
+                  "detectorId": "f5a17619-0d88-53b7-98ef-ac245e95395c",
+                  "assignedTo": "Suppression rule",
+                  "actorName": null,
+                  "threatFamilyName": null,
+                  "mitreTechniques": [],
+                  "devices": [],
+                  "entities": [
+                    {
+                      "entityType": "Mailbox",
+                      "evidenceCreationTime": "1970-01-01T15:42:05.66Z",
+                      "verdict": "Suspicious",
+                      "remediationStatus": "None",
+                      "userPrincipalName": "",
+                      "mailboxDisplayName": "",
+                      "mailboxAddress": "user-0856b0cb@example.com"
+                    },
+                    {
+                      "entityType": "MailMessage",
+                      "evidenceCreationTime": "1970-01-01T15:42:05.66Z",
+                      "verdict": "Suspicious",
+                      "remediationStatus": "None",
+                      "userPrincipalName": "user-0856b0cb@example.com",
+                      "recipient": "user-0856b0cb@example.com",
+                      "subject": "mockpack received probe",
+                      "internetMessageId": "user-d863da79@example.com",
+                      "deliveryAction": "Unknown"
+                    },
+                    {
+                      "entityType": "User",
+                      "evidenceCreationTime": "1970-01-01T15:42:06.1233333Z",
+                      "verdict": "Suspicious",
+                      "remediationStatus": "None",
+                      "accountName": "user-a788795f@example.com",
+                      "userSid": "S-1-12-1-3553460309-1204207959-1143303846-1220185613",
+                      "aadUserId": "e0443fff-1923-5c3a-bbc3-c370f8ac2479",
+                      "userPrincipalName": "user-0856b0cb@example.com"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "error": null
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "list_indicators err-403 step 2",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/indicators"
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "Forbidden",
+        "message": "Missing application roles. API required roles: Ti.Read.All,Ti.ReadWrite.All,Ti.ReadWrite, application roles: .",
+        "target": "|3eb0657a-441ce56075d6daa9.1."
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "list_indicators",
+      "case": "err-403",
+      "step": 2,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json"
+        },
+        "request_body": null
+      }
+    }
+  },
+  "scenarioName": "list_indicators--err-403",
+  "requiredScenarioState": "step-2",
+  "newScenarioState": "step-3"
+}

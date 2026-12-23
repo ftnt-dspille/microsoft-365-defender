@@ -1,0 +1,41 @@
+{
+  "name": "get_machine err-403 step 2",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/machines/963d9d927214b0450fbc444aafeed62274f7740f"
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "Forbidden",
+        "message": "Missing application roles. API required roles: Machine.Read.All,Machine.ReadWrite.All, application roles: .",
+        "target": "|6c23adcc-4ce8fa706de3e26c.1."
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_machine",
+      "case": "err-403",
+      "step": 2,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json"
+        },
+        "request_body": null
+      }
+    }
+  },
+  "scenarioName": "get_machine--err-403",
+  "requiredScenarioState": "step-2",
+  "newScenarioState": "step-3"
+}

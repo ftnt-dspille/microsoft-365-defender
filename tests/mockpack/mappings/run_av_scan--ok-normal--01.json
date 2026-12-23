@@ -1,0 +1,60 @@
+{
+  "name": "run_av_scan ok-normal step 1",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/machines/ID79dd08b5890cce/runAntiVirusScan"
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json; odata.metadata=minimal; odata.streaming=true; charset=utf-8",
+      "location": "https://api.security.microsoft.com/api/MachineActions/732e16e1-718c-5107-88aa-aef69f95e3b8",
+      "odata-version": "4.0"
+    },
+    "jsonBody": {
+      "@odata.context": "https://api.security.microsoft.com/api/$metadata#MachineActions/$entity",
+      "id": "732e16e1-718c-5107-88aa-aef69f95e3b8",
+      "type": "RunAntiVirusScan",
+      "title": null,
+      "requestor": "fortisoar-lab",
+      "requestorComment": "mockpack",
+      "status": "Pending",
+      "machineId": "ID79dd08b5890cce",
+      "computerDnsName": "WIN-EXAMPLE-01",
+      "creationDateTimeUtc": "1970-01-01T01:54:00.3419333Z",
+      "lastUpdateDateTimeUtc": "1970-01-01T01:54:00.3419339Z",
+      "cancellationRequestor": null,
+      "cancellationComment": null,
+      "cancellationDateTimeUtc": null,
+      "errorHResult": 0,
+      "scope": null,
+      "externalId": null,
+      "requestSource": "PublicApi",
+      "relatedFileInfo": null,
+      "commands": [],
+      "troubleshootInfo": null
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "run_av_scan",
+      "case": "ok-normal",
+      "step": 1,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json",
+          "content-type": "application/json"
+        },
+        "request_body": "{\"Comment\":\"mockpack\",\"ScanType\":\"Quick\"}"
+      }
+    }
+  },
+  "scenarioName": "run_av_scan--ok-normal",
+  "requiredScenarioState": "step-1",
+  "newScenarioState": "step-2"
+}

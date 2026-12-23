@@ -1,0 +1,58 @@
+{
+  "name": "get_file_related_machines ok-empty step 0",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/files/3395856ce81f2b7382dee72602f798b642f14140/machines"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; odata.metadata=minimal; odata.streaming=true; charset=utf-8",
+      "odata-version": "4.0"
+    },
+    "jsonBody": {
+      "@odata.context": "https://api.security.microsoft.com/api/$metadata#Machines",
+      "value": []
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_file_related_machines",
+      "case": "ok-empty",
+      "step": 0,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json"
+        },
+        "request_body": null
+      },
+      "case_meta": {
+        "config": {
+          "auth_type": "Without a User - Application Permission",
+          "resource": "https://api.security.microsoft.com",
+          "tenant_id": "74e8674f-2bc1-53e2-a037-253251fdaeb5",
+          "client_id": "accf5738-e026-56c9-a18d-57cc12d2e2b0",
+          "client_secret": "REDACTED",
+          "verify_ssl": true,
+          "config_id": "mockpack-config"
+        },
+        "params": {
+          "sha1": "3395856ce81f2b7382dee72602f798b642f14140"
+        },
+        "variant": "normal",
+        "data_class": "tenant",
+        "note": "",
+        "result": {
+          "@odata.context": "https://api.security.microsoft.com/api/$metadata#Machines",
+          "value": []
+        },
+        "error": null
+      }
+    }
+  }
+}

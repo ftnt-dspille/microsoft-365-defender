@@ -1,0 +1,64 @@
+{
+  "name": "get_investigation_package_sas_uri ok-normal step 0",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/5c69158a-5cf6-5454-a917-3842bff7700a/oauth2/v2.0/token"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "x-ms-request-id": "9f2d9e30-10ee-5ee7-a1ce-996f5fe58c72"
+    },
+    "jsonBody": {
+      "token_type": "Bearer",
+      "expires_in": 3599,
+      "ext_expires_in": 3599,
+      "access_token": "REDACTED"
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_investigation_package_sas_uri",
+      "case": "ok-normal",
+      "step": 0,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": false,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "*/*",
+          "content-type": "application/x-www-form-urlencoded"
+        },
+        "request_body": "grant_type=client_credentials&client_id=db2c5d41-9300-5a3e-b236-a49c3fb2a4b6&client_secret=REDACTED&scope=https%3A%2F%2Fapi.securitycenter.microsoft.com%2F.default"
+      },
+      "case_meta": {
+        "config": {
+          "auth_type": "Without a User - Application Permission",
+          "resource": "https://api.security.microsoft.com",
+          "tenant_id": "5c69158a-5cf6-5454-a917-3842bff7700a",
+          "client_id": "db2c5d41-9300-5a3e-b236-a49c3fb2a4b6",
+          "client_secret": "REDACTED",
+          "verify_ssl": true,
+          "config_id": "mockpack-config"
+        },
+        "params": {
+          "id": "7a3e1345-53b8-5776-b5a9-36c79249cd4f"
+        },
+        "variant": "normal",
+        "data_class": "tenant",
+        "note": "The collected package of the lab Windows server.",
+        "result": {
+          "@odata.context": "https://api.security.microsoft.com/api/$metadata#Edm.String",
+          "value": "https://cloudsensecmdcus3prd.blob.core.windows.net/requests/d49fa3c8-89aa-5fb8-ad75-62301adca8ad/MDE_Investigation_Package.zip?sv=2019-07-07&sr=b&sig=REDACTED&spr=https&skoid=39afe45e-cc06-59ae-a2ab-0214eeb78b44&sktid=3b495bf9-3849-572c-bb7c-cdc1c363dc06&skt=2026-12-20T16%3A08%3A36Z&ske=2026-12-27T16%3A03%3A36Z&sks=b&skv=2019-07-07&st=2026-12-20T17%3A01%3A28Z&se=2026-12-20T17%3A26%3A28Z&sp=r"
+        },
+        "error": null
+      }
+    }
+  },
+  "scenarioName": "get_investigation_package_sas_uri--ok-normal",
+  "requiredScenarioState": "Started",
+  "newScenarioState": "step-1"
+}

@@ -1,0 +1,337 @@
+{
+  "name": "advanced_hunting ok-normal step 0",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/74e8674f-2bc1-53e2-a037-253251fdaeb5/oauth2/v2.0/token"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "x-ms-request-id": "e342197e-7c0b-521a-895a-3b132b23b373"
+    },
+    "jsonBody": {
+      "token_type": "Bearer",
+      "expires_in": 3599,
+      "ext_expires_in": 3599,
+      "access_token": "REDACTED"
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "advanced_hunting",
+      "case": "ok-normal",
+      "step": 0,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": false,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "*/*",
+          "content-type": "application/x-www-form-urlencoded"
+        },
+        "request_body": "grant_type=client_credentials&client_id=accf5738-e026-56c9-a18d-57cc12d2e2b0&client_secret=REDACTED&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default"
+      },
+      "case_meta": {
+        "config": {
+          "auth_type": "Without a User - Application Permission",
+          "resource": "https://api.security.microsoft.com",
+          "tenant_id": "74e8674f-2bc1-53e2-a037-253251fdaeb5",
+          "client_id": "accf5738-e026-56c9-a18d-57cc12d2e2b0",
+          "client_secret": "REDACTED",
+          "verify_ssl": true,
+          "config_id": "mockpack-config"
+        },
+        "params": {
+          "Query": "DeviceInfo | take 1"
+        },
+        "variant": "normal",
+        "data_class": "tenant",
+        "note": "Read-only query sent as POST (runHuntingQuery)",
+        "result": {
+          "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#microsoft.graph.security.huntingQueryResults",
+          "schema": [
+            {
+              "name": "Timestamp",
+              "type": "DateTime"
+            },
+            {
+              "name": "DeviceId",
+              "type": "String"
+            },
+            {
+              "name": "DeviceName",
+              "type": "String"
+            },
+            {
+              "name": "ClientVersion",
+              "type": "String"
+            },
+            {
+              "name": "PublicIP",
+              "type": "String"
+            },
+            {
+              "name": "OSArchitecture",
+              "type": "String"
+            },
+            {
+              "name": "OSPlatform",
+              "type": "String"
+            },
+            {
+              "name": "OSBuild",
+              "type": "Int64"
+            },
+            {
+              "name": "IsAzureADJoined",
+              "type": "SByte"
+            },
+            {
+              "name": "JoinType",
+              "type": "String"
+            },
+            {
+              "name": "AadDeviceId",
+              "type": "String"
+            },
+            {
+              "name": "LoggedOnUsers",
+              "type": "String"
+            },
+            {
+              "name": "RegistryDeviceTag",
+              "type": "String"
+            },
+            {
+              "name": "OSVersion",
+              "type": "String"
+            },
+            {
+              "name": "MachineGroup",
+              "type": "String"
+            },
+            {
+              "name": "ReportId",
+              "type": "Int64"
+            },
+            {
+              "name": "OnboardingStatus",
+              "type": "String"
+            },
+            {
+              "name": "AdditionalFields",
+              "type": "String"
+            },
+            {
+              "name": "DeviceCategory",
+              "type": "String"
+            },
+            {
+              "name": "DeviceType",
+              "type": "String"
+            },
+            {
+              "name": "DeviceSubtype",
+              "type": "String"
+            },
+            {
+              "name": "Model",
+              "type": "String"
+            },
+            {
+              "name": "Vendor",
+              "type": "String"
+            },
+            {
+              "name": "OSDistribution",
+              "type": "String"
+            },
+            {
+              "name": "OSVersionInfo",
+              "type": "String"
+            },
+            {
+              "name": "MergedDeviceIds",
+              "type": "String"
+            },
+            {
+              "name": "MergedToDeviceId",
+              "type": "String"
+            },
+            {
+              "name": "IsInternetFacing",
+              "type": "SByte"
+            },
+            {
+              "name": "SensorHealthState",
+              "type": "String"
+            },
+            {
+              "name": "IsExcluded",
+              "type": "SByte"
+            },
+            {
+              "name": "ExclusionReason",
+              "type": "String"
+            },
+            {
+              "name": "ExposureLevel",
+              "type": "String"
+            },
+            {
+              "name": "AssetValue",
+              "type": "String"
+            },
+            {
+              "name": "DeviceManualTags",
+              "type": "String"
+            },
+            {
+              "name": "DeviceDynamicTags",
+              "type": "String"
+            },
+            {
+              "name": "HardwareUuid",
+              "type": "String"
+            },
+            {
+              "name": "CloudPlatforms",
+              "type": "String"
+            },
+            {
+              "name": "AzureVmId",
+              "type": "String"
+            },
+            {
+              "name": "AzureResourceId",
+              "type": "String"
+            },
+            {
+              "name": "AzureVmSubscriptionId",
+              "type": "String"
+            },
+            {
+              "name": "GcpFullResourceName",
+              "type": "String"
+            },
+            {
+              "name": "AwsResourceName",
+              "type": "String"
+            },
+            {
+              "name": "IsTransient",
+              "type": "SByte"
+            },
+            {
+              "name": "OsBuildRevision",
+              "type": "String"
+            },
+            {
+              "name": "HostDeviceId",
+              "type": "String"
+            },
+            {
+              "name": "MitigationStatus",
+              "type": "String"
+            },
+            {
+              "name": "ConnectivityType",
+              "type": "String"
+            },
+            {
+              "name": "DlpInfo",
+              "type": "String"
+            },
+            {
+              "name": "RestrictedDeviceSecurityOperations",
+              "type": "String"
+            },
+            {
+              "name": "DeviceRoles",
+              "type": "String"
+            }
+          ],
+          "results": [
+            {
+              "Timestamp": "1970-01-01T02:10:15.0020155Z",
+              "DeviceId": "963d9d927214b0450fbc444aafeed62274f7740f",
+              "DeviceName": "mockpack-device-01",
+              "ClientVersion": "10.8837.20348.5622",
+              "PublicIP": "198.51.100.14",
+              "OSArchitecture": "64-bit",
+              "OSPlatform": "WindowsServer2022",
+              "user-fadd74b2@example.com": "#Int64",
+              "OSBuild": 20348,
+              "user-0aa2bf50@example.com": "#SByte",
+              "IsAzureADJoined": 0,
+              "JoinType": "",
+              "AadDeviceId": "",
+              "LoggedOnUsers": "[]",
+              "RegistryDeviceTag": "",
+              "OSVersion": "10.0",
+              "MachineGroup": "",
+              "user-36181e15@example.com": "#Int64",
+              "ReportId": 639331650425409774,
+              "OnboardingStatus": "Onboarded",
+              "AdditionalFields": "",
+              "DeviceCategory": "Endpoint",
+              "DeviceType": "Server",
+              "DeviceSubtype": "Server",
+              "Model": "",
+              "Vendor": "",
+              "OSDistribution": "WindowsServer2022",
+              "OSVersionInfo": "21H2",
+              "MergedDeviceIds": "",
+              "MergedToDeviceId": "",
+              "SensorHealthState": "Inactive",
+              "user-ba23abdc@example.com": "#SByte",
+              "IsExcluded": 0,
+              "ExclusionReason": "",
+              "ExposureLevel": "High",
+              "AssetValue": "",
+              "DeviceManualTags": "",
+              "DeviceDynamicTags": "",
+              "HardwareUuid": "78b8ebcc-8e44-5bc6-9f79-715a7381c46a",
+              "CloudPlatforms": "",
+              "AzureVmId": "",
+              "AzureResourceId": "",
+              "AzureVmSubscriptionId": "",
+              "GcpFullResourceName": "",
+              "AwsResourceName": "",
+              "user-560d7a87@example.com": "#SByte",
+              "IsTransient": 0,
+              "OsBuildRevision": "5622",
+              "HostDeviceId": "",
+              "MitigationStatus": "{\"Isolated\":\"true\"}",
+              "ConnectivityType": "Streamlined",
+              "DlpInfo": "{\"IsDlpConfigurationValid\":true,\"DlpPolicyLastModifiedTimeUTC\":null,\"IsDlpEnabled\":false,\"IsDefenderRealTimeProtectionEnabled\":true,\"IsDefenderBehaviorMonitoringEnabled\":true,\"HasDlpACBandwidthExceeded\":false,\"HasDlpValidUpn\":false,\"DlpUpn\":null}",
+              "RestrictedDeviceSecurityOperations": "",
+              "DeviceRoles": "{}",
+              "DiscoverySources": "{\"Defender for Endpoint\":\"2026-12-10\"}",
+              "FirmwareVersions": "",
+              "TenantId": "",
+              "Type": "DeviceInfo",
+              "SourceSystem": "",
+              "TimeGenerated": "1970-01-01T02:10:15.0020155Z",
+              "IsInternetFacing": {}
+            }
+          ]
+        },
+        "error": null,
+        "result_truncated": [
+          {
+            "path": "$.schema",
+            "kept": 50,
+            "total": 56
+          }
+        ]
+      }
+    }
+  },
+  "scenarioName": "advanced_hunting--ok-normal",
+  "requiredScenarioState": "Started",
+  "newScenarioState": "step-1"
+}

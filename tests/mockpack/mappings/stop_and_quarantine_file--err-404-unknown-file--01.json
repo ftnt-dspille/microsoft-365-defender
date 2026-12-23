@@ -1,0 +1,42 @@
+{
+  "name": "stop_and_quarantine_file err-404-unknown-file step 1",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/machines/ID79dd08b5890cce/StopAndQuarantineFile"
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "ResourceNotFound",
+        "message": "Sha1 0000000000000000000000000000000000000001 was not found in machine ID79dd08b5890cce",
+        "target": "|3a782cbc-4a4bb553c3716b93.1.1."
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "stop_and_quarantine_file",
+      "case": "err-404-unknown-file",
+      "step": 1,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json",
+          "content-type": "application/json"
+        },
+        "request_body": "{\"Comment\":\"mockpack\",\"Sha1\":\"0000000000000000000000000000000000000001\"}"
+      }
+    }
+  },
+  "scenarioName": "stop_and_quarantine_file--err-404-unknown-file",
+  "requiredScenarioState": "step-1",
+  "newScenarioState": "step-2"
+}

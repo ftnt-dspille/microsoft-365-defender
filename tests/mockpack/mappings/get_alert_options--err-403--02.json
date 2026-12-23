@@ -1,0 +1,52 @@
+{
+  "name": "get_alert_options err-403 step 2",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/alerts",
+    "queryParameters": {
+      "$top": {
+        "equalTo": "100"
+      },
+      "$orderby": {
+        "equalTo": "alertCreationTime desc"
+      }
+    }
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "Forbidden",
+        "message": "Missing application roles. API required roles: Alert.Read.All,Alert.ReadWrite.All, application roles: .",
+        "target": "|eca7d5c4-4fcd3070079f4ca8.1."
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_alert_options",
+      "case": "err-403",
+      "step": 2,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {
+          "$top": "100",
+          "$orderby": "alertCreationTime desc"
+        },
+        "request_headers": {
+          "accept": "application/json"
+        },
+        "request_body": null
+      }
+    }
+  },
+  "scenarioName": "get_alert_options--err-403",
+  "requiredScenarioState": "step-2",
+  "newScenarioState": "step-3"
+}

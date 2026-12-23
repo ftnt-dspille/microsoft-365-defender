@@ -1,0 +1,41 @@
+{
+  "name": "delete_indicator err-403 step 2",
+  "priority": 5,
+  "request": {
+    "method": "DELETE",
+    "urlPath": "/api/indicators/963d9d927214b0450fbc444aafeed62274f7740f"
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "Forbidden",
+        "message": "Missing application roles. API required roles: Ti.ReadWrite.All,Ti.ReadWrite, application roles: .",
+        "target": "|3b4c8061-4cb361771934843f.1."
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "delete_indicator",
+      "case": "err-403",
+      "step": 2,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json"
+        },
+        "request_body": null
+      }
+    }
+  },
+  "scenarioName": "delete_indicator--err-403",
+  "requiredScenarioState": "step-2",
+  "newScenarioState": "step-3"
+}

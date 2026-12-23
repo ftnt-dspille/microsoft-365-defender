@@ -1,0 +1,59 @@
+{
+  "name": "cancel_machine_action ok-normal step 1",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/machineactions/68afdbcd-625e-5917-9d92-86c52d206d63/cancel"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; odata.metadata=minimal; odata.streaming=true; charset=utf-8",
+      "odata-version": "4.0"
+    },
+    "jsonBody": {
+      "@odata.context": "https://api.security.microsoft.com/api/$metadata#MachineActions/$entity",
+      "id": "68afdbcd-625e-5917-9d92-86c52d206d63",
+      "type": "RunAntiVirusScan",
+      "title": null,
+      "requestor": "fortisoar-lab",
+      "requestorComment": "mockpack",
+      "status": "Cancelled",
+      "machineId": "ID79dd08b5890cce",
+      "computerDnsName": "WIN-EXAMPLE-01",
+      "creationDateTimeUtc": "1970-01-01T01:59:06.8126408Z",
+      "lastUpdateDateTimeUtc": "1970-01-01T01:59:06.8126408Z",
+      "cancellationRequestor": null,
+      "cancellationComment": null,
+      "cancellationDateTimeUtc": null,
+      "errorHResult": 0,
+      "scope": "Quick",
+      "externalId": null,
+      "requestSource": "PublicApi",
+      "relatedFileInfo": null,
+      "commands": [],
+      "troubleshootInfo": null
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "cancel_machine_action",
+      "case": "ok-normal",
+      "step": 1,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json",
+          "content-type": "application/json"
+        },
+        "request_body": "{\"Comment\":\"mockpack\"}"
+      }
+    }
+  },
+  "scenarioName": "cancel_machine_action--ok-normal",
+  "requiredScenarioState": "step-1",
+  "newScenarioState": "step-2"
+}

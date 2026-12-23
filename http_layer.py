@@ -29,7 +29,6 @@ from connectors.core.connector import ConnectorError, get_logger
 from .constant import (
     AUTH_BEHALF_OF_USER,
     DEFAULT_RETRY_AFTER,
-    GRAPH_HOST,
     GRAPH_SCOPE,
     MAX_RETRY_AFTER,
     MAX_THROTTLE_RETRIES,
@@ -148,7 +147,7 @@ def call(method, base, path, config, connector_info, scope=MTP_SCOPE, params=Non
     ms = MicrosoftAuth(config)
     if base == 'graph':
         scope = GRAPH_SCOPE
-        host = GRAPH_HOST
+        host = ms.graph_host
     else:
         host = ms.host
     if absolute:

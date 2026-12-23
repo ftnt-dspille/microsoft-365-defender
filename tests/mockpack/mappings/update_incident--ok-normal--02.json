@@ -1,0 +1,96 @@
+{
+ "metadata": {
+  "mockpack": {
+   "auth": true,
+   "case": "ok-normal",
+   "exchange": {
+    "query": {},
+    "request_body": "{\"status\":\"Active\",\"comment\":\"mockpack check\"}",
+    "request_headers": {
+     "accept": "application/json",
+     "content-type": "application/json"
+    }
+   },
+   "kind": "success",
+   "operation": "update_incident",
+   "provenance": "recorded",
+   "step": 1
+  }
+ },
+ "name": "update_incident ok-normal step 1 -- incident 1 (no action)",
+ "priority": 5,
+ "request": {
+  "method": "PATCH",
+  "urlPath": "/api/incidents/1"
+ },
+ "response": {
+  "headers": {
+   "content-type": "application/json; odata.metadata=minimal; odata.streaming=true; charset=utf-8",
+   "odata-version": "4.0"
+  },
+  "jsonBody": {
+   "@odata.context": "https://api.security.microsoft.com/api/$metadata#Incidents/$entity",
+   "alerts": [
+    {
+     "actorName": null,
+     "alertId": "ad1ba03191d2d221784945d2d0ab021c35f8a5ee4a",
+     "assignedTo": "9ca5bc66-7f6b-51cf-955c-ebe51d7c2cd3",
+     "category": "Persistence",
+     "classification": null,
+     "creationTime": "1970-01-01T16:19:34.8833333Z",
+     "description": "An admin has selected 'Confirm user compromised' in the Risky users UI or using the riskyUsers API.",
+     "detectionSource": "AAD",
+     "detectorId": "adminConfirmedUserCompromised",
+     "determination": null,
+     "devices": [],
+     "entities": [
+      {
+       "aadUserId": "b85cfdff-c23b-5450-ae3b-080d9a2efb29",
+       "accountName": "user-31d651e1@example.com",
+       "entityType": "User",
+       "evidenceCreationTime": "1970-01-01T16:19:34.9633333Z",
+       "remediationStatus": "None",
+       "userPrincipalName": "user-78bf5504@example.com",
+       "userSid": "S-1-12-1-1244620778-1157603527-4289151365-1272980919",
+       "verdict": "Suspicious"
+      }
+     ],
+     "firstActivity": "1970-01-01T16:19:01.727469Z",
+     "incidentId": 52,
+     "investigationId": null,
+     "investigationState": "UnsupportedAlertType",
+     "lastActivity": "1970-01-01T16:19:01.727469Z",
+     "lastUpdatedTime": "1970-01-01T16:19:35.52Z",
+     "mitreTechniques": [],
+     "providerAlertId": "229e42d455d18b0045f0619b4b6183062b27e5a98792d78ea3dac690bc447175",
+     "resolvedTime": null,
+     "serviceSource": "AADIdentityProtection",
+     "severity": "High",
+     "status": "InProgress",
+     "threatFamilyName": null,
+     "title": "Admin confirmed user compromised"
+    }
+   ],
+   "assignedTo": null,
+   "classification": "Unknown",
+   "comments": [
+    {
+     "comment": "mockpack check",
+     "createdBy": "fortisoar-lab",
+     "createdTime": "1970-01-01T01:53:57.9375009Z"
+    }
+   ],
+   "createdTime": "1970-01-01T16:19:35.5166667Z",
+   "determination": "NotAvailable",
+   "incidentId": 1,
+   "incidentName": "Admin confirmed user compromised involving one user",
+   "incidentUri": "https://security.microsoft.com/incidents/52?tid=5c69158a-5cf6-5454-a917-3842bff7700a",
+   "lastUpdateTime": "1970-01-01T01:53:57.937502Z",
+   "redirectIncidentId": null,
+   "severity": "High",
+   "status": "Active",
+   "tags": []
+  },
+  "status": 200
+ }
+}

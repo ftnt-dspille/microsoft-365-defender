@@ -1,0 +1,42 @@
+{
+  "name": "cancel_machine_action err-403 step 2",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/machineactions/00000000-0000-0000-0000-000000000000/cancel"
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "Forbidden",
+        "message": "Missing application roles. API required roles: Machine.CollectForensics,Machine.Isolate,Machine.RestrictExecution,Machine.Scan,Machine.Offboard,Machine.StopAndQuarantine,Machine.LiveResponse, application roles: .",
+        "target": "|3a68b154-4a4bb553c3716b93.1."
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "cancel_machine_action",
+      "case": "err-403",
+      "step": 2,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json",
+          "content-type": "application/json"
+        },
+        "request_body": "{\"Comment\": \"x\"}"
+      }
+    }
+  },
+  "scenarioName": "cancel_machine_action--err-403",
+  "requiredScenarioState": "step-2",
+  "newScenarioState": "step-3"
+}

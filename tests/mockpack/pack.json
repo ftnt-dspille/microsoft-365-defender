@@ -1,0 +1,52 @@
+{
+  "schema_version": "1",
+  "name": "microsoft-365-defender-v2",
+  "version": "0.1.0",
+  "vendor": "Microsoft",
+  "product": "Microsoft 365 Defender",
+  "connector": "microsoft-365-defender-v2",
+  "operations": [
+    "list_incidents",
+    "get_incident",
+    "update_incident",
+    "advanced_hunting",
+    "list_machines",
+    "get_machine",
+    "isolate_machine",
+    "unisolate_machine",
+    "run_av_scan",
+    "collect_investigation_package",
+    "restrict_app_execution",
+    "unrestrict_app_execution",
+    "get_machine_action",
+    "cancel_machine_action",
+    "stop_and_quarantine_file",
+    "get_investigation_package_sas_uri",
+    "list_alerts",
+    "get_alert",
+    "update_alert",
+    "submit_indicator",
+    "list_indicators",
+    "delete_indicator",
+    "get_file_info",
+    "get_file_related_machines",
+    "get_file_related_alerts",
+    "execute_api_request",
+    "get_machine_options",
+    "get_alert_options",
+    "get_incident_options"
+  ],
+  "data_class": "tenant",
+  "recorded_at": null,
+  "api_version": "v1.0",
+  "sources": [
+    {
+      "vendor": "Microsoft",
+      "api_version": "v1.0",
+      "docs": "https://learn.microsoft.com/"
+    }
+  ],
+  "match": {
+    "query": "relaxed"
+  }
+}

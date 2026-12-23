@@ -1,0 +1,373 @@
+{
+  "name": "list_machines ok-normal step 0",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/machines",
+    "queryParameters": {
+      "$top": {
+        "equalTo": "5"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; odata.metadata=minimal; odata.streaming=true; charset=utf-8",
+      "odata-version": "4.0"
+    },
+    "jsonBody": {
+      "@odata.context": "https://api.security.microsoft.com/api/$metadata#Machines",
+      "value": [
+        {
+          "id": "963d9d927214b0450fbc444aafeed62274f7740f",
+          "mergedIntoMachineId": null,
+          "isPotentialDuplication": false,
+          "isExcluded": false,
+          "exclusionReason": null,
+          "computerDnsName": "mockpack-device-01",
+          "firstSeen": "1970-01-01T22:19:45.444097Z",
+          "lastSeen": "1970-01-01T02:10:15.0020155Z",
+          "osPlatform": "WindowsServer2022",
+          "osProcessor": "x64",
+          "version": "21H2",
+          "lastIpAddress": "198.51.100.30",
+          "lastExternalIpAddress": "198.51.100.14",
+          "agentVersion": "10.8837.20348.5622",
+          "osBuild": 20348,
+          "healthStatus": "Inactive",
+          "deviceValue": "Normal",
+          "rbacGroupId": 0,
+          "rbacGroupName": null,
+          "riskScore": "None",
+          "exposureLevel": "High",
+          "isAadJoined": false,
+          "aadDeviceId": null,
+          "machineTags": [],
+          "onboardingStatus": "Onboarded",
+          "osArchitecture": "64-bit",
+          "managedBy": "MicrosoftDefenderForEndpoint",
+          "managedByStatus": "Success",
+          "ipAddresses": [
+            {
+              "ipAddress": "198.51.100.213",
+              "macAddress": "02090F000904",
+              "type": "Ethernet",
+              "operationalStatus": "Down"
+            },
+            {
+              "ipAddress": "fe80::3bbe:d8b:eaf3:7145",
+              "macAddress": "02090F000904",
+              "type": "Ethernet",
+              "operationalStatus": "Down"
+            },
+            {
+              "ipAddress": "198.51.100.143",
+              "macAddress": "02090F000902",
+              "type": "Ethernet",
+              "operationalStatus": "Down"
+            },
+            {
+              "ipAddress": "fe80::84dd:6bb1:ff91:2e61",
+              "macAddress": "02090F000902",
+              "type": "Ethernet",
+              "operationalStatus": "Down"
+            },
+            {
+              "ipAddress": "198.51.100.120",
+              "macAddress": "02090F000903",
+              "type": "Ethernet",
+              "operationalStatus": "Down"
+            },
+            {
+              "ipAddress": "fe80::8b90:89e1:3dd9:3322",
+              "macAddress": "02090F000903",
+              "type": "Ethernet",
+              "operationalStatus": "Down"
+            },
+            {
+              "ipAddress": "198.51.100.84",
+              "macAddress": "02090F000906",
+              "type": "Ethernet",
+              "operationalStatus": "Down"
+            },
+            {
+              "ipAddress": "fe80::437d:24fa:320a:a907",
+              "macAddress": "02090F000906",
+              "type": "Ethernet",
+              "operationalStatus": "Down"
+            },
+            {
+              "ipAddress": "198.51.100.245",
+              "macAddress": "02090F000905",
+              "type": "Ethernet",
+              "operationalStatus": "Down"
+            },
+            {
+              "ipAddress": "fe80::6509:1db1:fdef:39c",
+              "macAddress": "02090F000905",
+              "type": "Ethernet",
+              "operationalStatus": "Down"
+            },
+            {
+              "ipAddress": "198.51.100.110",
+              "macAddress": "02090F000908",
+              "type": "Ethernet",
+              "operationalStatus": "Down"
+            },
+            {
+              "ipAddress": "fe80::dc92:ca01:ceb5:16d0",
+              "macAddress": "02090F000908",
+              "type": "Ethernet",
+              "operationalStatus": "Down"
+            },
+            {
+              "ipAddress": "198.51.100.250",
+              "macAddress": "02090F000907",
+              "type": "Ethernet",
+              "operationalStatus": "Down"
+            },
+            {
+              "ipAddress": "fe80::597d:27c3:a575:dff3",
+              "macAddress": "02090F000907",
+              "type": "Ethernet",
+              "operationalStatus": "Down"
+            },
+            {
+              "ipAddress": "198.51.100.209",
+              "macAddress": "02090F00090A",
+              "type": "Ethernet",
+              "operationalStatus": "Down"
+            },
+            {
+              "ipAddress": "fe80::dd22:2fe8:734d:de9d",
+              "macAddress": "02090F00090A",
+              "type": "Ethernet",
+              "operationalStatus": "Down"
+            },
+            {
+              "ipAddress": "198.51.100.118",
+              "macAddress": "02090F000909",
+              "type": "Ethernet",
+              "operationalStatus": "Down"
+            },
+            {
+              "ipAddress": "fe80::cba8:71cb:df1f:cd02",
+              "macAddress": "02090F000909",
+              "type": "Ethernet",
+              "operationalStatus": "Down"
+            },
+            {
+              "ipAddress": "198.51.100.30",
+              "macAddress": "02090F000901",
+              "type": "Ethernet",
+              "operationalStatus": "Up"
+            },
+            {
+              "ipAddress": "fe80::a738:31de:139:d8b3",
+              "macAddress": "02090F000901",
+              "type": "Ethernet",
+              "operationalStatus": "Up"
+            }
+          ],
+          "vmMetadata": null
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "list_machines",
+      "case": "ok-normal",
+      "step": 0,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {
+          "$top": "5"
+        },
+        "request_headers": {
+          "accept": "application/json"
+        },
+        "request_body": null
+      },
+      "case_meta": {
+        "config": {
+          "auth_type": "Without a User - Application Permission",
+          "resource": "https://api.security.microsoft.com",
+          "tenant_id": "74e8674f-2bc1-53e2-a037-253251fdaeb5",
+          "client_id": "accf5738-e026-56c9-a18d-57cc12d2e2b0",
+          "client_secret": "REDACTED",
+          "verify_ssl": true,
+          "config_id": "mockpack-config"
+        },
+        "params": {
+          "top": 5
+        },
+        "variant": "normal",
+        "data_class": "tenant",
+        "note": "",
+        "result": {
+          "@odata.context": "https://api.security.microsoft.com/api/$metadata#Machines",
+          "value": [
+            {
+              "id": "963d9d927214b0450fbc444aafeed62274f7740f",
+              "mergedIntoMachineId": null,
+              "isPotentialDuplication": false,
+              "isExcluded": false,
+              "exclusionReason": null,
+              "computerDnsName": "mockpack-device-01",
+              "firstSeen": "1970-01-01T22:19:45.444097Z",
+              "lastSeen": "1970-01-01T02:10:15.0020155Z",
+              "osPlatform": "WindowsServer2022",
+              "osProcessor": "x64",
+              "version": "21H2",
+              "lastIpAddress": "198.51.100.30",
+              "lastExternalIpAddress": "198.51.100.14",
+              "agentVersion": "10.8837.20348.5622",
+              "osBuild": 20348,
+              "healthStatus": "Inactive",
+              "deviceValue": "Normal",
+              "rbacGroupId": 0,
+              "rbacGroupName": null,
+              "riskScore": "None",
+              "exposureLevel": "High",
+              "isAadJoined": false,
+              "aadDeviceId": null,
+              "machineTags": [],
+              "onboardingStatus": "Onboarded",
+              "osArchitecture": "64-bit",
+              "managedBy": "MicrosoftDefenderForEndpoint",
+              "managedByStatus": "Success",
+              "ipAddresses": [
+                {
+                  "ipAddress": "198.51.100.213",
+                  "macAddress": "02090F000904",
+                  "type": "Ethernet",
+                  "operationalStatus": "Down"
+                },
+                {
+                  "ipAddress": "fe80::3bbe:d8b:eaf3:7145",
+                  "macAddress": "02090F000904",
+                  "type": "Ethernet",
+                  "operationalStatus": "Down"
+                },
+                {
+                  "ipAddress": "198.51.100.143",
+                  "macAddress": "02090F000902",
+                  "type": "Ethernet",
+                  "operationalStatus": "Down"
+                },
+                {
+                  "ipAddress": "fe80::84dd:6bb1:ff91:2e61",
+                  "macAddress": "02090F000902",
+                  "type": "Ethernet",
+                  "operationalStatus": "Down"
+                },
+                {
+                  "ipAddress": "198.51.100.120",
+                  "macAddress": "02090F000903",
+                  "type": "Ethernet",
+                  "operationalStatus": "Down"
+                },
+                {
+                  "ipAddress": "fe80::8b90:89e1:3dd9:3322",
+                  "macAddress": "02090F000903",
+                  "type": "Ethernet",
+                  "operationalStatus": "Down"
+                },
+                {
+                  "ipAddress": "198.51.100.84",
+                  "macAddress": "02090F000906",
+                  "type": "Ethernet",
+                  "operationalStatus": "Down"
+                },
+                {
+                  "ipAddress": "fe80::437d:24fa:320a:a907",
+                  "macAddress": "02090F000906",
+                  "type": "Ethernet",
+                  "operationalStatus": "Down"
+                },
+                {
+                  "ipAddress": "198.51.100.245",
+                  "macAddress": "02090F000905",
+                  "type": "Ethernet",
+                  "operationalStatus": "Down"
+                },
+                {
+                  "ipAddress": "fe80::6509:1db1:fdef:39c",
+                  "macAddress": "02090F000905",
+                  "type": "Ethernet",
+                  "operationalStatus": "Down"
+                },
+                {
+                  "ipAddress": "198.51.100.110",
+                  "macAddress": "02090F000908",
+                  "type": "Ethernet",
+                  "operationalStatus": "Down"
+                },
+                {
+                  "ipAddress": "fe80::dc92:ca01:ceb5:16d0",
+                  "macAddress": "02090F000908",
+                  "type": "Ethernet",
+                  "operationalStatus": "Down"
+                },
+                {
+                  "ipAddress": "198.51.100.250",
+                  "macAddress": "02090F000907",
+                  "type": "Ethernet",
+                  "operationalStatus": "Down"
+                },
+                {
+                  "ipAddress": "fe80::597d:27c3:a575:dff3",
+                  "macAddress": "02090F000907",
+                  "type": "Ethernet",
+                  "operationalStatus": "Down"
+                },
+                {
+                  "ipAddress": "198.51.100.209",
+                  "macAddress": "02090F00090A",
+                  "type": "Ethernet",
+                  "operationalStatus": "Down"
+                },
+                {
+                  "ipAddress": "fe80::dd22:2fe8:734d:de9d",
+                  "macAddress": "02090F00090A",
+                  "type": "Ethernet",
+                  "operationalStatus": "Down"
+                },
+                {
+                  "ipAddress": "198.51.100.118",
+                  "macAddress": "02090F000909",
+                  "type": "Ethernet",
+                  "operationalStatus": "Down"
+                },
+                {
+                  "ipAddress": "fe80::cba8:71cb:df1f:cd02",
+                  "macAddress": "02090F000909",
+                  "type": "Ethernet",
+                  "operationalStatus": "Down"
+                },
+                {
+                  "ipAddress": "198.51.100.30",
+                  "macAddress": "02090F000901",
+                  "type": "Ethernet",
+                  "operationalStatus": "Up"
+                },
+                {
+                  "ipAddress": "fe80::a738:31de:139:d8b3",
+                  "macAddress": "02090F000901",
+                  "type": "Ethernet",
+                  "operationalStatus": "Up"
+                }
+              ],
+              "vmMetadata": null
+            }
+          ]
+        },
+        "error": null
+      }
+    }
+  }
+}

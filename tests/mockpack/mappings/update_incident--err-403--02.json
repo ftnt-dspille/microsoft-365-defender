@@ -1,0 +1,42 @@
+{
+  "name": "update_incident err-403 step 2",
+  "priority": 5,
+  "request": {
+    "method": "PATCH",
+    "urlPath": "/api/incidents/1"
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "Forbidden",
+        "message": "Missing application roles. API required roles: Incident.ReadWrite.All, application roles: .",
+        "target": "|ce994b32-4657551fcff68b5a.1."
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "update_incident",
+      "case": "err-403",
+      "step": 2,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json",
+          "content-type": "application/json"
+        },
+        "request_body": "{\"status\": \"Resolved\", \"comment\": \"x\"}"
+      }
+    }
+  },
+  "scenarioName": "update_incident--err-403",
+  "requiredScenarioState": "step-2",
+  "newScenarioState": "step-3"
+}

@@ -194,7 +194,7 @@
       "result": "live",
       "ref": "run:3",
       "answered": [
-        "Endpoint response for Defender incident 1 on WIN-LA4M98J7VSJ"
+        "Endpoint response for Defender incident 1 on WIN-EXAMPLE-01"
       ]
     },
     {
@@ -205,7 +205,7 @@
       "result": "live",
       "ref": "run:4",
       "answered": [
-        "Endpoint response for Defender incident 1 on WIN-LA4M98J7VSJ"
+        "Endpoint response for Defender incident 1 on WIN-EXAMPLE-01"
       ]
     },
     {
@@ -216,7 +216,7 @@
       "result": "live",
       "ref": "run:5",
       "answered": [
-        "Endpoint response for Defender incident 1 on WIN-LA4M98J7VSJ"
+        "Endpoint response for Defender incident 1 on WIN-EXAMPLE-01"
       ]
     }
   ],

@@ -1,0 +1,41 @@
+{
+  "name": "get_investigation_package_sas_uri err-403 step 2",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/machineactions/00000000-0000-0000-0000-000000000000/getPackageUri"
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "Forbidden",
+        "message": "Missing application roles. API required roles: Machine.ReadWrite.All, application roles: .",
+        "target": "|48f89af5-41b359dd1625f521.1."
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_investigation_package_sas_uri",
+      "case": "err-403",
+      "step": 2,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json"
+        },
+        "request_body": null
+      }
+    }
+  },
+  "scenarioName": "get_investigation_package_sas_uri--err-403",
+  "requiredScenarioState": "step-2",
+  "newScenarioState": "step-3"
+}

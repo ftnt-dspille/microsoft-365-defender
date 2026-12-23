@@ -82,3 +82,5 @@ Enable the schedule in the Data Ingestion screen when a poller is wanted. Run it
   operations (indicator create and delete, machine actions that must settle, restrict and release) stay in
   `tools/live_sweep.py`, which writes `docs/live-sweep-record.json`. `live.yaml` lists each of them under
   `not_live_testable`.
+
+The exact permission each operation needs, with the requests it makes: [docs/permissions.md](docs/permissions.md).

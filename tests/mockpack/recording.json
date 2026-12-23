@@ -1,0 +1,1613 @@
+{
+  "cases": [
+    {
+      "operation": "list_incidents",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "top": 5
+      }
+    },
+    {
+      "operation": "list_incidents",
+      "case": "ok-empty",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "top": 5,
+        "status": "Active"
+      }
+    },
+    {
+      "operation": "list_incidents",
+      "case": "ok-paged",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "top": 1
+      }
+    },
+    {
+      "operation": "list_incidents",
+      "case": "err-400",
+      "kind": "error",
+      "variant": "400",
+      "params": {
+        "top": 1,
+        "query": "bad"
+      },
+      "note": "Invalid OData query"
+    },
+    {
+      "operation": "get_incident",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "id": "1"
+      }
+    },
+    {
+      "operation": "get_incident",
+      "case": "err-404",
+      "kind": "error",
+      "variant": "404",
+      "params": {
+        "id": "999999"
+      }
+    },
+    {
+      "operation": "update_incident",
+      "case": "err-404",
+      "kind": "error",
+      "variant": "404",
+      "params": {
+        "id": "999999",
+        "status": "Resolved"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/incidents/999999"
+      ]
+    },
+    {
+      "operation": "advanced_hunting",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "Query": "DeviceInfo | take 1"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "runHuntingQuery"
+      ],
+      "note": "Read-only query sent as POST (runHuntingQuery)"
+    },
+    {
+      "operation": "advanced_hunting",
+      "case": "ok-empty",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "Query": "AlertInfo | where Title == 'mockpack-no-such-title' | take 1"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "runHuntingQuery"
+      ]
+    },
+    {
+      "operation": "advanced_hunting",
+      "case": "err-400",
+      "kind": "error",
+      "variant": "400",
+      "params": {
+        "Query": "NotARealTable | take 1"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "runHuntingQuery"
+      ],
+      "note": "Unknown table"
+    },
+    {
+      "operation": "list_machines",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "top": 5
+      }
+    },
+    {
+      "operation": "list_machines",
+      "case": "ok-empty",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "filter": "computerDnsName eq 'mockpack-no-such-device'"
+      }
+    },
+    {
+      "operation": "list_machines",
+      "case": "err-400",
+      "kind": "error",
+      "variant": "400",
+      "params": {
+        "filter": "bad"
+      },
+      "note": "Invalid OData filter"
+    },
+    {
+      "operation": "get_machine",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "id": "$env:MP_MACHINE_ID"
+      }
+    },
+    {
+      "operation": "get_machine",
+      "case": "err-404",
+      "kind": "error",
+      "variant": "404",
+      "params": {
+        "id": "0000000000000000000000000000000000000000"
+      },
+      "note": "Valid-looking sha1 machine id that is not onboarded"
+    },
+    {
+      "operation": "get_machine_options",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "top": 5
+      }
+    },
+    {
+      "operation": "get_alert_options",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "top": 5
+      }
+    },
+    {
+      "operation": "get_incident_options",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "top": 5
+      }
+    },
+    {
+      "operation": "list_alerts",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "top": 5
+      }
+    },
+    {
+      "operation": "list_alerts",
+      "case": "ok-empty",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "filter": "severity eq 'High' and status eq 'New'"
+      }
+    },
+    {
+      "operation": "list_alerts",
+      "case": "err-400",
+      "kind": "error",
+      "variant": "400",
+      "params": {
+        "filter": "bad"
+      },
+      "note": "Invalid OData filter"
+    },
+    {
+      "operation": "get_alert",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "id": "$env:MP_ALERT_ID"
+      }
+    },
+    {
+      "operation": "get_alert",
+      "case": "err-404",
+      "kind": "error",
+      "variant": "404",
+      "params": {
+        "id": "da00000000-0000-0000-0000-000000000000_1"
+      }
+    },
+    {
+      "operation": "update_alert",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "id": "$env:MP_ALERT_ID",
+        "status": "Resolved"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "da66e63e8f-13cc-59fe-be2d-4bfc8c8ad888_1"
+      ],
+      "note": "No-op write: sets the status the alert already has"
+    },
+    {
+      "operation": "update_alert",
+      "case": "err-404",
+      "kind": "error",
+      "variant": "404",
+      "params": {
+        "id": "da00000000-0000-0000-0000-000000000000_1",
+        "status": "Resolved"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "da00000000-0000-0000-0000-000000000000_1"
+      ]
+    },
+    {
+      "operation": "list_indicators",
+      "case": "ok-empty",
+      "kind": "success",
+      "variant": "normal",
+      "params": {},
+      "note": "No indicator in the tenant"
+    },
+    {
+      "operation": "submit_indicator",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "indicatorValue": "mockpack-throwaway.example.com",
+        "indicatorType": "DomainName",
+        "action": "Audit",
+        "title": "mockpack throwaway",
+        "description": "mockpack throwaway indicator",
+        "severity": "Informational"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/indicators"
+      ]
+    },
+    {
+      "operation": "list_indicators",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {},
+      "note": "With the throwaway indicator present"
+    },
+    {
+      "operation": "delete_indicator",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "id": "$env:MP_IND_ID"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "$env:MP_IND_ID"
+      ]
+    },
+    {
+      "operation": "delete_indicator",
+      "case": "ok-idempotent",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "id": "9999999"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/indicators/9999999"
+      ],
+      "note": "Delete of an indicator id that does not exist answers success"
+    },
+    {
+      "operation": "submit_indicator",
+      "case": "err-400",
+      "kind": "error",
+      "variant": "400",
+      "params": {
+        "indicatorValue": "not a domain",
+        "indicatorType": "DomainName",
+        "action": "Audit",
+        "title": "x",
+        "description": "x"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/indicators"
+      ],
+      "note": "Malformed indicator value"
+    },
+    {
+      "operation": "get_file_info",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "sha1": "3395856ce81f2b7382dee72602f798b642f14140"
+      }
+    },
+    {
+      "operation": "get_file_info",
+      "case": "err-400",
+      "kind": "error",
+      "variant": "400",
+      "params": {
+        "sha1": "0000000000000000000000000000000000000000"
+      },
+      "note": "Hash the service cannot resolve is a 400"
+    },
+    {
+      "operation": "get_file_related_machines",
+      "case": "ok-empty",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "sha1": "3395856ce81f2b7382dee72602f798b642f14140"
+      }
+    },
+    {
+      "operation": "get_file_related_alerts",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "sha1": "3395856ce81f2b7382dee72602f798b642f14140"
+      }
+    },
+    {
+      "operation": "execute_api_request",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "method": "GET",
+        "endpoint": "/api/machineactions",
+        "params": {
+          "$top": 2
+        }
+      }
+    },
+    {
+      "operation": "execute_api_request",
+      "case": "err-404",
+      "kind": "error",
+      "variant": "404",
+      "params": {
+        "method": "GET",
+        "endpoint": "/api/machines/0000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "operation": "get_machine_action",
+      "case": "err-404",
+      "kind": "error",
+      "variant": "404",
+      "params": {
+        "id": "00000000-0000-0000-0000-000000000000"
+      }
+    },
+    {
+      "operation": "cancel_machine_action",
+      "case": "err-404",
+      "kind": "error",
+      "variant": "404",
+      "params": {
+        "id": "00000000-0000-0000-0000-000000000000",
+        "comment": "x"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "00000000-0000-0000-0000-000000000000"
+      ]
+    },
+    {
+      "operation": "get_investigation_package_sas_uri",
+      "case": "err-400",
+      "kind": "error",
+      "variant": "400",
+      "params": {
+        "id": "00000000-0000-0000-0000-000000000000"
+      },
+      "note": "Unknown action id is a 400"
+    },
+    {
+      "operation": "isolate_machine",
+      "case": "err-404",
+      "kind": "error",
+      "variant": "404",
+      "params": {
+        "id": "0000000000000000000000000000000000000000",
+        "isolation_type": "Full",
+        "comment": "x"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "0000000000000000000000000000000000000000"
+      ],
+      "note": "Machine id that does not exist: nothing is isolated"
+    },
+    {
+      "operation": "list_incidents",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {
+        "top": 1
+      },
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "list_incidents",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {
+        "top": 1
+      },
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "get_incident",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {
+        "id": "1"
+      },
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "get_incident",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {
+        "id": "1"
+      },
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "update_incident",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {
+        "id": "1",
+        "comment": "x",
+        "status": "Resolved"
+      },
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/",
+        "runHuntingQuery"
+      ],
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "update_incident",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {
+        "id": "1",
+        "comment": "x",
+        "status": "Resolved"
+      },
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/",
+        "runHuntingQuery"
+      ],
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "advanced_hunting",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {
+        "Query": "AlertInfo | take 1"
+      },
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/",
+        "runHuntingQuery"
+      ],
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "advanced_hunting",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {
+        "Query": "AlertInfo | take 1"
+      },
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/",
+        "runHuntingQuery"
+      ],
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "list_machines",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {
+        "top": 1
+      },
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "list_machines",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {
+        "top": 1
+      },
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "get_machine",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {
+        "id": "$env:MP_MACHINE_ID"
+      },
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "get_machine",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {
+        "id": "$env:MP_MACHINE_ID"
+      },
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "isolate_machine",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {
+        "id": "0000000000000000000000000000000000000000",
+        "comment": "x"
+      },
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/",
+        "runHuntingQuery"
+      ],
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "isolate_machine",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {
+        "id": "0000000000000000000000000000000000000000",
+        "comment": "x"
+      },
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/",
+        "runHuntingQuery"
+      ],
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "unisolate_machine",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {
+        "id": "0000000000000000000000000000000000000000",
+        "comment": "x"
+      },
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/",
+        "runHuntingQuery"
+      ],
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "unisolate_machine",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {
+        "id": "0000000000000000000000000000000000000000",
+        "comment": "x"
+      },
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/",
+        "runHuntingQuery"
+      ],
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "run_av_scan",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {
+        "id": "0000000000000000000000000000000000000000",
+        "comment": "x"
+      },
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/",
+        "runHuntingQuery"
+      ],
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "run_av_scan",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {
+        "id": "0000000000000000000000000000000000000000",
+        "comment": "x"
+      },
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/",
+        "runHuntingQuery"
+      ],
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "collect_investigation_package",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {
+        "id": "0000000000000000000000000000000000000000",
+        "comment": "x"
+      },
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/",
+        "runHuntingQuery"
+      ],
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "collect_investigation_package",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {
+        "id": "0000000000000000000000000000000000000000",
+        "comment": "x"
+      },
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/",
+        "runHuntingQuery"
+      ],
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "restrict_app_execution",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {
+        "id": "0000000000000000000000000000000000000000",
+        "comment": "x"
+      },
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/",
+        "runHuntingQuery"
+      ],
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "restrict_app_execution",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {
+        "id": "0000000000000000000000000000000000000000",
+        "comment": "x"
+      },
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/",
+        "runHuntingQuery"
+      ],
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "unrestrict_app_execution",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {
+        "id": "0000000000000000000000000000000000000000",
+        "comment": "x"
+      },
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/",
+        "runHuntingQuery"
+      ],
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "unrestrict_app_execution",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {
+        "id": "0000000000000000000000000000000000000000",
+        "comment": "x"
+      },
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/",
+        "runHuntingQuery"
+      ],
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "get_machine_action",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {
+        "id": "00000000-0000-0000-0000-000000000000"
+      },
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "get_machine_action",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {
+        "id": "00000000-0000-0000-0000-000000000000"
+      },
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "cancel_machine_action",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {
+        "id": "00000000-0000-0000-0000-000000000000",
+        "comment": "x"
+      },
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/",
+        "runHuntingQuery"
+      ],
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "cancel_machine_action",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {
+        "id": "00000000-0000-0000-0000-000000000000",
+        "comment": "x"
+      },
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/",
+        "runHuntingQuery"
+      ],
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "stop_and_quarantine_file",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {
+        "id": "0000000000000000000000000000000000000000",
+        "sha1": "3395856ce81f2b7382dee72602f798b642f14140",
+        "comment": "x"
+      },
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/",
+        "runHuntingQuery"
+      ],
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "stop_and_quarantine_file",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {
+        "id": "0000000000000000000000000000000000000000",
+        "sha1": "3395856ce81f2b7382dee72602f798b642f14140",
+        "comment": "x"
+      },
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/",
+        "runHuntingQuery"
+      ],
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "get_investigation_package_sas_uri",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {
+        "id": "00000000-0000-0000-0000-000000000000"
+      },
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "get_investigation_package_sas_uri",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {
+        "id": "00000000-0000-0000-0000-000000000000"
+      },
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "list_alerts",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {
+        "top": 1
+      },
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "list_alerts",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {
+        "top": 1
+      },
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "get_alert",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {
+        "id": "$env:MP_ALERT_ID"
+      },
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "get_alert",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {
+        "id": "$env:MP_ALERT_ID"
+      },
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "update_alert",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {
+        "id": "$env:MP_ALERT_ID",
+        "comment": "x",
+        "status": "Resolved"
+      },
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/",
+        "runHuntingQuery"
+      ],
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "update_alert",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {
+        "id": "$env:MP_ALERT_ID",
+        "comment": "x",
+        "status": "Resolved"
+      },
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/",
+        "runHuntingQuery"
+      ],
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "submit_indicator",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {
+        "indicatorValue": "mockpack-throwaway.example.com",
+        "indicatorType": "DomainName",
+        "action": "Audit",
+        "title": "x",
+        "description": "x"
+      },
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/",
+        "runHuntingQuery"
+      ],
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "submit_indicator",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {
+        "indicatorValue": "mockpack-throwaway.example.com",
+        "indicatorType": "DomainName",
+        "action": "Audit",
+        "title": "x",
+        "description": "x"
+      },
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/",
+        "runHuntingQuery"
+      ],
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "list_indicators",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {},
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "list_indicators",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {},
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "delete_indicator",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {
+        "id": "$env:MP_MACHINE_ID"
+      },
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/",
+        "runHuntingQuery"
+      ],
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "delete_indicator",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {
+        "id": "$env:MP_MACHINE_ID"
+      },
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "/api/",
+        "runHuntingQuery"
+      ],
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "get_file_info",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {
+        "sha1": "3395856ce81f2b7382dee72602f798b642f14140"
+      },
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "get_file_info",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {
+        "sha1": "3395856ce81f2b7382dee72602f798b642f14140"
+      },
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "get_file_related_machines",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {
+        "sha1": "3395856ce81f2b7382dee72602f798b642f14140"
+      },
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "get_file_related_machines",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {
+        "sha1": "3395856ce81f2b7382dee72602f798b642f14140"
+      },
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "get_file_related_alerts",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {
+        "sha1": "3395856ce81f2b7382dee72602f798b642f14140"
+      },
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "get_file_related_alerts",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {
+        "sha1": "3395856ce81f2b7382dee72602f798b642f14140"
+      },
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "execute_api_request",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {
+        "endpoint": "/api/machines",
+        "method": "GET"
+      },
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "execute_api_request",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {
+        "endpoint": "/api/machines",
+        "method": "GET"
+      },
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "get_machine_options",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {},
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "get_machine_options",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {},
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "get_alert_options",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {},
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "get_alert_options",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {},
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "get_incident_options",
+      "case": "err-401",
+      "kind": "error",
+      "variant": "401",
+      "params": {},
+      "config": {
+        "client_secret": "$env:MP_WRONG_SECRET"
+      },
+      "note": "Wrong client secret: the token endpoint refuses it"
+    },
+    {
+      "operation": "get_incident_options",
+      "case": "err-403",
+      "kind": "error",
+      "variant": "403",
+      "params": {},
+      "config": {
+        "client_id": "$env:M365_BOT_CLIENT_ID",
+        "client_secret": "$env:M365_BOT_CLIENT_SECRET"
+      },
+      "note": "App registration without any application role: the API answers 403 and names the roles it needs"
+    },
+    {
+      "operation": "update_incident",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "id": "$env:MP_INCIDENT_ID",
+        "comment": "mockpack check",
+        "status": "Active"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "$env:MP_INCIDENT_ID"
+      ],
+      "note": "The lab Windows server onboarded to Defender for Endpoint."
+    },
+    {
+      "operation": "run_av_scan",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "id": "$env:MP_MACHINE_ID",
+        "scan_type": "Quick",
+        "comment": "mockpack"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "$env:MP_MACHINE_ID"
+      ],
+      "note": "The lab Windows server onboarded to Defender for Endpoint."
+    },
+    {
+      "operation": "collect_investigation_package",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "id": "$env:MP_MACHINE_ID",
+        "comment": "mockpack"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "$env:MP_MACHINE_ID"
+      ],
+      "note": "The lab Windows server onboarded to Defender for Endpoint."
+    },
+    {
+      "operation": "restrict_app_execution",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "id": "$env:MP_MACHINE_ID",
+        "comment": "mockpack"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "$env:MP_MACHINE_ID"
+      ],
+      "note": "The lab Windows server onboarded to Defender for Endpoint."
+    },
+    {
+      "operation": "unrestrict_app_execution",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "id": "$env:MP_MACHINE_ID",
+        "comment": "mockpack"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "$env:MP_MACHINE_ID"
+      ],
+      "note": "The lab Windows server onboarded to Defender for Endpoint."
+    },
+    {
+      "operation": "isolate_machine",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "id": "$env:MP_MACHINE_ID",
+        "isolation_type": "Selective",
+        "comment": "mockpack"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "$env:MP_MACHINE_ID"
+      ],
+      "note": "The lab Windows server onboarded to Defender for Endpoint."
+    },
+    {
+      "operation": "cancel_machine_action",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "id": "$env:MP_PKG_ACTION_ID",
+        "comment": "mockpack"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "$env:MP_PKG_ACTION_ID"
+      ],
+      "note": "The lab Windows server onboarded to Defender for Endpoint."
+    },
+    {
+      "operation": "get_machine_action",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "id": "$env:MP_PKG_ACTION_ID"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "$env:MP_PKG_ACTION_ID"
+      ],
+      "note": "The lab Windows server onboarded to Defender for Endpoint."
+    },
+    {
+      "operation": "stop_and_quarantine_file",
+      "case": "err-404-unknown-file",
+      "kind": "error",
+      "variant": "404",
+      "params": {
+        "id": "$env:MP_MACHINE_ID",
+        "sha1": "0000000000000000000000000000000000000001",
+        "comment": "mockpack"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "$env:MP_MACHINE_ID"
+      ],
+      "note": "A file hash the machine has never seen."
+    },
+    {
+      "operation": "unisolate_machine",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "id": "$env:MP_MACHINE_ID",
+        "comment": "mockpack"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "$env:MP_MACHINE_ID"
+      ],
+      "note": "Releasing a machine that was isolated."
+    },
+    {
+      "operation": "get_investigation_package_sas_uri",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "id": "$env:MP_PKG_ACTION_ID"
+      },
+      "writes": false,
+      "throwaway_ids": [],
+      "note": "The collected package of the lab Windows server."
+    },
+    {
+      "operation": "stop_and_quarantine_file",
+      "case": "ok-normal",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "id": "$env:MP_MACHINE_ID",
+        "sha1": "9e0bdd4e9e117169a8e39450cdca0786fb52a165",
+        "comment": "mockpack"
+      },
+      "writes": true,
+      "throwaway_ids": [
+        "$env:MP_MACHINE_ID"
+      ],
+      "note": "A throwaway file the machine had seen."
+    },
+    {
+      "operation": "list_incidents",
+      "case": "ok-active",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "filter": "(status eq 'Active' or status eq 'InProgress')"
+      }
+    },
+    {
+      "operation": "get_incident",
+      "case": "ok-one",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "id": "1"
+      }
+    },
+    {
+      "operation": "get_incident",
+      "case": "ok-46",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "id": "46"
+      }
+    },
+    {
+      "operation": "get_incident",
+      "case": "ok-49",
+      "kind": "success",
+      "variant": "normal",
+      "params": {
+        "id": "49"
+      }
+    }
+  ],
+  "connector_config": {
+    "auth_type": "Without a User - Application Permission",
+    "resource": "https://api.security.microsoft.com",
+    "tenant_id": "$env:M365_TENANT_ID",
+    "client_id": "$env:M365_CLIENT_ID",
+    "client_secret": "$env:M365_CLIENT_SECRET",
+    "verify_ssl": true,
+    "config_id": "mockpack-config"
+  },
+  "data_class": "tenant"
+}

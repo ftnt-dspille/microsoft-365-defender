@@ -1,0 +1,63 @@
+{
+  "name": "get_file_related_alerts err-403 step 0",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/files/3395856ce81f2b7382dee72602f798b642f14140/alerts"
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "Forbidden",
+        "message": "Missing application roles. API required roles: Alert.ReadWrite.All,Alert.ReadWrite,Alert.Read,Alert.Read.All, application roles: .",
+        "target": "|6c23ae68-4ce8fa706de3e26c.1."
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_file_related_alerts",
+      "case": "err-403",
+      "step": 0,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json"
+        },
+        "request_body": null
+      },
+      "case_meta": {
+        "config": {
+          "auth_type": "Without a User - Application Permission",
+          "resource": "https://api.security.microsoft.com",
+          "tenant_id": "74e8674f-2bc1-53e2-a037-253251fdaeb5",
+          "client_id": "feae39ad-7da2-523f-84c3-555920371530",
+          "client_secret": "REDACTED",
+          "verify_ssl": true,
+          "config_id": "mockpack-config"
+        },
+        "params": {
+          "sha1": "3395856ce81f2b7382dee72602f798b642f14140"
+        },
+        "variant": "403",
+        "data_class": "tenant",
+        "note": "App registration without any application role: the API answers 403 and names the roles it needs",
+        "result": null,
+        "error": {
+          "type": "ConnectorError",
+          "message": "Microsoft Defender Error | Status=403 | Code=Forbidden | Message=Missing application roles. API required roles: Alert.ReadWrite.All,Alert.ReadWrite,Alert.Read,Alert.Read.All, application roles: ."
+        }
+      }
+    }
+  },
+  "scenarioName": "get_file_related_alerts--err-403",
+  "requiredScenarioState": "Started",
+  "newScenarioState": "step-1"
+}

@@ -1,0 +1,179 @@
+{
+  "name": "list_incidents ok-paged step 0",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/incidents/",
+    "queryParameters": {
+      "$top": {
+        "equalTo": "1"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; odata.metadata=minimal; odata.streaming=true; charset=utf-8",
+      "odata-version": "4.0"
+    },
+    "jsonBody": {
+      "@odata.context": "https://api.security.microsoft.com/api/$metadata#Incidents",
+      "value": [
+        {
+          "incidentId": 49,
+          "incidentUri": "https://security.microsoft.com/incidents/49?tid=74e8674f-2bc1-53e2-a037-253251fdaeb5",
+          "redirectIncidentId": null,
+          "incidentName": "Admin confirmed user compromised involving one user",
+          "createdTime": "1970-01-01T16:00:59.4066667Z",
+          "lastUpdateTime": "1970-01-01T16:00:59.4066667Z",
+          "assignedTo": null,
+          "classification": "Unknown",
+          "determination": "NotAvailable",
+          "status": "Active",
+          "severity": "High",
+          "tags": [],
+          "comments": [],
+          "alerts": [
+            {
+              "alertId": "ad57421228cd212ae60f05b812562d692e05b6824a",
+              "providerAlertId": "b2040949b7d007a5b1da5ee17214115ec287f1c2c997fc7fdf639de0c91ab048",
+              "incidentId": 49,
+              "serviceSource": "AADIdentityProtection",
+              "creationTime": "1970-01-01T16:00:58.7966667Z",
+              "lastUpdatedTime": "1970-01-01T16:00:59.41Z",
+              "resolvedTime": null,
+              "firstActivity": "1970-01-01T16:00:41.727975Z",
+              "lastActivity": "1970-01-01T16:00:41.727975Z",
+              "title": "Admin confirmed user compromised",
+              "description": "An admin has selected 'Confirm user compromised' in the Risky users UI or using the riskyUsers API.",
+              "category": "Persistence",
+              "status": "InProgress",
+              "severity": "High",
+              "investigationId": null,
+              "investigationState": "UnsupportedAlertType",
+              "classification": "TruePositive",
+              "determination": null,
+              "detectionSource": "AAD",
+              "detectorId": "adminConfirmedUserCompromised",
+              "assignedTo": "1ea6824d-690a-5c4a-ba5f-d4b6fd365fe3",
+              "actorName": null,
+              "threatFamilyName": null,
+              "mitreTechniques": [],
+              "devices": [],
+              "entities": [
+                {
+                  "entityType": "User",
+                  "evidenceCreationTime": "1970-01-01T16:00:58.88Z",
+                  "verdict": "Suspicious",
+                  "remediationStatus": "None",
+                  "accountName": "mockpack-scratch-b5839e",
+                  "userSid": "S-1-12-1-1244620778-1157603527-4289151365-1272980919",
+                  "aadUserId": "c17064b5-e10d-548d-bf5c-77471f0d65c5",
+                  "userPrincipalName": "user-73c94a19@example.com"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "list_incidents",
+      "case": "ok-paged",
+      "step": 0,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {
+          "$top": "1"
+        },
+        "request_headers": {
+          "accept": "application/json"
+        },
+        "request_body": null
+      },
+      "case_meta": {
+        "config": {
+          "auth_type": "Without a User - Application Permission",
+          "resource": "https://api.security.microsoft.com",
+          "tenant_id": "74e8674f-2bc1-53e2-a037-253251fdaeb5",
+          "client_id": "accf5738-e026-56c9-a18d-57cc12d2e2b0",
+          "client_secret": "REDACTED",
+          "verify_ssl": true,
+          "config_id": "mockpack-config"
+        },
+        "params": {
+          "top": 1
+        },
+        "variant": "normal",
+        "data_class": "tenant",
+        "note": "",
+        "result": {
+          "@odata.context": "https://api.security.microsoft.com/api/$metadata#Incidents",
+          "value": [
+            {
+              "incidentId": 49,
+              "incidentUri": "https://security.microsoft.com/incidents/49?tid=74e8674f-2bc1-53e2-a037-253251fdaeb5",
+              "redirectIncidentId": null,
+              "incidentName": "Admin confirmed user compromised involving one user",
+              "createdTime": "1970-01-01T16:00:59.4066667Z",
+              "lastUpdateTime": "1970-01-01T16:00:59.4066667Z",
+              "assignedTo": null,
+              "classification": "Unknown",
+              "determination": "NotAvailable",
+              "status": "Active",
+              "severity": "High",
+              "tags": [],
+              "comments": [],
+              "alerts": [
+                {
+                  "alertId": "ad57421228cd212ae60f05b812562d692e05b6824a",
+                  "providerAlertId": "b2040949b7d007a5b1da5ee17214115ec287f1c2c997fc7fdf639de0c91ab048",
+                  "incidentId": 49,
+                  "serviceSource": "AADIdentityProtection",
+                  "creationTime": "1970-01-01T16:00:58.7966667Z",
+                  "lastUpdatedTime": "1970-01-01T16:00:59.41Z",
+                  "resolvedTime": null,
+                  "firstActivity": "1970-01-01T16:00:41.727975Z",
+                  "lastActivity": "1970-01-01T16:00:41.727975Z",
+                  "title": "Admin confirmed user compromised",
+                  "description": "An admin has selected 'Confirm user compromised' in the Risky users UI or using the riskyUsers API.",
+                  "category": "Persistence",
+                  "status": "InProgress",
+                  "severity": "High",
+                  "investigationId": null,
+                  "investigationState": "UnsupportedAlertType",
+                  "classification": "TruePositive",
+                  "determination": null,
+                  "detectionSource": "AAD",
+                  "detectorId": "adminConfirmedUserCompromised",
+                  "assignedTo": "1ea6824d-690a-5c4a-ba5f-d4b6fd365fe3",
+                  "actorName": null,
+                  "threatFamilyName": null,
+                  "mitreTechniques": [],
+                  "devices": [],
+                  "entities": [
+                    {
+                      "entityType": "User",
+                      "evidenceCreationTime": "1970-01-01T16:00:58.88Z",
+                      "verdict": "Suspicious",
+                      "remediationStatus": "None",
+                      "accountName": "user-be0d3b13@example.com",
+                      "userSid": "S-1-12-1-1244620778-1157603527-4289151365-1272980919",
+                      "aadUserId": "c17064b5-e10d-548d-bf5c-77471f0d65c5",
+                      "userPrincipalName": "user-73c94a19@example.com"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "error": null
+      }
+    }
+  }
+}

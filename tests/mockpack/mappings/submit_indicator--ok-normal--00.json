@@ -1,0 +1,124 @@
+{
+  "name": "submit_indicator ok-normal step 0",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/indicators"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; odata.metadata=minimal; odata.streaming=true; charset=utf-8",
+      "odata-version": "4.0"
+    },
+    "jsonBody": {
+      "@odata.context": "https://api.security.microsoft.com/api/$metadata#Indicators/$entity",
+      "id": "7",
+      "indicatorValue": "mockpack-throwaway.example.com",
+      "indicatorType": "DomainName",
+      "action": "Audit",
+      "createdBy": "accf5738-e026-56c9-a18d-57cc12d2e2b0",
+      "severity": "Informational",
+      "category": null,
+      "application": null,
+      "educateUrl": null,
+      "bypassDurationHours": null,
+      "title": "mockpack throwaway",
+      "description": "mockpack throwaway indicator",
+      "recommendedActions": null,
+      "creationTimeDateTimeUtc": "1970-01-01T16:04:34.8562645Z",
+      "expirationTime": null,
+      "lastUpdateTime": "1970-01-01T16:04:34.8562645Z",
+      "lastUpdatedBy": null,
+      "rbacGroupNames": [],
+      "rbacGroupIds": [],
+      "notificationId": null,
+      "notificationBody": null,
+      "version": null,
+      "mitreTechniques": [],
+      "historicalDetection": false,
+      "lookBackPeriod": null,
+      "generateAlert": true,
+      "additionalInfo": null,
+      "createdByDisplayName": "example",
+      "externalId": null,
+      "createdBySource": "PublicApi",
+      "certificateInfo": null
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "submit_indicator",
+      "case": "ok-normal",
+      "step": 0,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json",
+          "content-type": "application/json"
+        },
+        "request_body": "{\"indicatorValue\": \"mockpack-throwaway.example.com\", \"indicatorType\": \"DomainName\", \"action\": \"Audit\", \"title\": \"mockpack throwaway\", \"description\": \"mockpack throwaway indicator\", \"severity\": \"Informational\", \"generateAlert\": true}"
+      },
+      "case_meta": {
+        "config": {
+          "auth_type": "Without a User - Application Permission",
+          "resource": "https://api.security.microsoft.com",
+          "tenant_id": "74e8674f-2bc1-53e2-a037-253251fdaeb5",
+          "client_id": "accf5738-e026-56c9-a18d-57cc12d2e2b0",
+          "client_secret": "REDACTED",
+          "verify_ssl": true,
+          "config_id": "mockpack-config"
+        },
+        "params": {
+          "indicatorValue": "mockpack-throwaway.example.com",
+          "indicatorType": "DomainName",
+          "action": "Audit",
+          "title": "mockpack throwaway",
+          "description": "mockpack throwaway indicator",
+          "severity": "Informational"
+        },
+        "variant": "normal",
+        "data_class": "tenant",
+        "note": "",
+        "result": {
+          "@odata.context": "https://api.security.microsoft.com/api/$metadata#Indicators/$entity",
+          "id": "7",
+          "indicatorValue": "mockpack-throwaway.example.com",
+          "indicatorType": "DomainName",
+          "action": "Audit",
+          "createdBy": "accf5738-e026-56c9-a18d-57cc12d2e2b0",
+          "severity": "Informational",
+          "category": null,
+          "application": null,
+          "educateUrl": null,
+          "bypassDurationHours": null,
+          "title": "mockpack throwaway",
+          "description": "mockpack throwaway indicator",
+          "recommendedActions": null,
+          "creationTimeDateTimeUtc": "1970-01-01T16:04:34.8562645Z",
+          "expirationTime": null,
+          "lastUpdateTime": "1970-01-01T16:04:34.8562645Z",
+          "lastUpdatedBy": null,
+          "rbacGroupNames": [],
+          "rbacGroupIds": [],
+          "notificationId": null,
+          "notificationBody": null,
+          "version": null,
+          "mitreTechniques": [],
+          "historicalDetection": false,
+          "lookBackPeriod": null,
+          "generateAlert": true,
+          "additionalInfo": null,
+          "createdByDisplayName": "example",
+          "externalId": null,
+          "createdBySource": "PublicApi",
+          "certificateInfo": null
+        },
+        "error": null
+      }
+    }
+  }
+}

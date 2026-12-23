@@ -1,0 +1,65 @@
+{
+  "name": "run_av_scan err-403 step 0",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/machines/0000000000000000000000000000000000000000/runAntiVirusScan"
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "Forbidden",
+        "message": "Missing application roles. API required roles: Machine.Scan, application roles: .",
+        "target": "|3eb06512-441ce56075d6daa9.1."
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "run_av_scan",
+      "case": "err-403",
+      "step": 0,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json",
+          "content-type": "application/json"
+        },
+        "request_body": "{\"Comment\": \"x\", \"ScanType\": \"Quick\"}"
+      },
+      "case_meta": {
+        "config": {
+          "auth_type": "Without a User - Application Permission",
+          "resource": "https://api.security.microsoft.com",
+          "tenant_id": "74e8674f-2bc1-53e2-a037-253251fdaeb5",
+          "client_id": "feae39ad-7da2-523f-84c3-555920371530",
+          "client_secret": "REDACTED",
+          "verify_ssl": true,
+          "config_id": "mockpack-config"
+        },
+        "params": {
+          "id": "0000000000000000000000000000000000000000",
+          "comment": "x"
+        },
+        "variant": "403",
+        "data_class": "tenant",
+        "note": "App registration without any application role: the API answers 403 and names the roles it needs",
+        "result": null,
+        "error": {
+          "type": "ConnectorError",
+          "message": "Microsoft Defender Error | Status=403 | Code=Forbidden | Message=Missing application roles. API required roles: Machine.Scan, application roles: ."
+        }
+      }
+    }
+  },
+  "scenarioName": "run_av_scan--err-403",
+  "requiredScenarioState": "Started",
+  "newScenarioState": "step-1"
+}

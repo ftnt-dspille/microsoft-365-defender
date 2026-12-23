@@ -1,0 +1,159 @@
+{
+  "name": "execute_api_request ok-normal step 0",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/machineactions",
+    "queryParameters": {
+      "$top": {
+        "equalTo": "2"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; odata.metadata=minimal; odata.streaming=true; charset=utf-8",
+      "odata-version": "4.0"
+    },
+    "jsonBody": {
+      "@odata.context": "https://api.security.microsoft.com/api/$metadata#MachineActions",
+      "value": [
+        {
+          "id": "d7d41c67-93fb-5963-8c34-2a67f0f002a8",
+          "type": "Isolate",
+          "title": null,
+          "requestor": "example",
+          "requestorComment": "FortiSOAR scenario D: isolate for Defender incident 1 (analyst decision)",
+          "status": "Succeeded",
+          "machineId": "963d9d927214b0450fbc444aafeed62274f7740f",
+          "computerDnsName": "mockpack-device-01",
+          "creationDateTimeUtc": "1970-01-01T01:06:26.1581034Z",
+          "lastUpdateDateTimeUtc": "1970-01-01T01:06:28.51773Z",
+          "cancellationRequestor": null,
+          "cancellationComment": null,
+          "cancellationDateTimeUtc": null,
+          "errorHResult": 0,
+          "scope": "Full",
+          "externalId": null,
+          "requestSource": "PublicApi",
+          "relatedFileInfo": null,
+          "commands": [],
+          "troubleshootInfo": null
+        },
+        {
+          "id": "7b659d98-17fe-509f-a2b1-a37d5268a514",
+          "type": "RunAntiVirusScan",
+          "title": null,
+          "requestor": "example",
+          "requestorComment": "FortiSOAR scenario D: quick antivirus scan for Defender incident 1 (analyst decision)",
+          "status": "Succeeded",
+          "machineId": "963d9d927214b0450fbc444aafeed62274f7740f",
+          "computerDnsName": "mockpack-device-01",
+          "creationDateTimeUtc": "1970-01-01T01:03:39.5786855Z",
+          "lastUpdateDateTimeUtc": "1970-01-01T01:06:04.2784754Z",
+          "cancellationRequestor": null,
+          "cancellationComment": null,
+          "cancellationDateTimeUtc": null,
+          "errorHResult": 0,
+          "scope": "Quick",
+          "externalId": null,
+          "requestSource": "PublicApi",
+          "relatedFileInfo": null,
+          "commands": [],
+          "troubleshootInfo": null
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "execute_api_request",
+      "case": "ok-normal",
+      "step": 0,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {
+          "$top": "2"
+        },
+        "request_headers": {
+          "accept": "application/json"
+        },
+        "request_body": null
+      },
+      "case_meta": {
+        "config": {
+          "auth_type": "Without a User - Application Permission",
+          "resource": "https://api.security.microsoft.com",
+          "tenant_id": "74e8674f-2bc1-53e2-a037-253251fdaeb5",
+          "client_id": "accf5738-e026-56c9-a18d-57cc12d2e2b0",
+          "client_secret": "REDACTED",
+          "verify_ssl": true,
+          "config_id": "mockpack-config"
+        },
+        "params": {
+          "method": "GET",
+          "endpoint": "/api/machineactions",
+          "params": {
+            "$top": 2
+          }
+        },
+        "variant": "normal",
+        "data_class": "tenant",
+        "note": "",
+        "result": {
+          "@odata.context": "https://api.security.microsoft.com/api/$metadata#MachineActions",
+          "value": [
+            {
+              "id": "d7d41c67-93fb-5963-8c34-2a67f0f002a8",
+              "type": "Isolate",
+              "title": null,
+              "requestor": "example",
+              "requestorComment": "FortiSOAR scenario D: isolate for Defender incident 1 (analyst decision)",
+              "status": "Succeeded",
+              "machineId": "963d9d927214b0450fbc444aafeed62274f7740f",
+              "computerDnsName": "mockpack-device-01",
+              "creationDateTimeUtc": "1970-01-01T01:06:26.1581034Z",
+              "lastUpdateDateTimeUtc": "1970-01-01T01:06:28.51773Z",
+              "cancellationRequestor": null,
+              "cancellationComment": null,
+              "cancellationDateTimeUtc": null,
+              "errorHResult": 0,
+              "scope": "Full",
+              "externalId": null,
+              "requestSource": "PublicApi",
+              "relatedFileInfo": null,
+              "commands": [],
+              "troubleshootInfo": null
+            },
+            {
+              "id": "7b659d98-17fe-509f-a2b1-a37d5268a514",
+              "type": "RunAntiVirusScan",
+              "title": null,
+              "requestor": "example",
+              "requestorComment": "FortiSOAR scenario D: quick antivirus scan for Defender incident 1 (analyst decision)",
+              "status": "Succeeded",
+              "machineId": "963d9d927214b0450fbc444aafeed62274f7740f",
+              "computerDnsName": "mockpack-device-01",
+              "creationDateTimeUtc": "1970-01-01T01:03:39.5786855Z",
+              "lastUpdateDateTimeUtc": "1970-01-01T01:06:04.2784754Z",
+              "cancellationRequestor": null,
+              "cancellationComment": null,
+              "cancellationDateTimeUtc": null,
+              "errorHResult": 0,
+              "scope": "Quick",
+              "externalId": null,
+              "requestSource": "PublicApi",
+              "relatedFileInfo": null,
+              "commands": [],
+              "troubleshootInfo": null
+            }
+          ]
+        },
+        "error": null
+      }
+    }
+  }
+}

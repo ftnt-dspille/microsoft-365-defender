@@ -52,7 +52,7 @@ def _output_schema(op: str) -> Any | None:
     if not mock.exists():
         return None
     return _schema_skeleton(json.loads(mock.read_text()))
-VERSION = "3.0.8"
+VERSION = "3.0.9"
 NAME = "microsoft-365-defender-v2"
 LABEL = "Microsoft 365 Defender v2"
 

@@ -1,0 +1,60 @@
+{
+  "name": "get_alert err-404 step 0",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/alerts/f75f9ed1-10d2-5e5c-beaf-11ce0c69ea20_1"
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "ResourceNotFound",
+        "message": "Alert f75f9ed1-10d2-5e5c-beaf-11ce0c69ea20_1 was not found.",
+        "target": "|ce994a1d-4657551fcff68b5a.1.1."
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_alert",
+      "case": "err-404",
+      "step": 0,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json"
+        },
+        "request_body": null
+      },
+      "case_meta": {
+        "config": {
+          "auth_type": "Without a User - Application Permission",
+          "resource": "https://api.security.microsoft.com",
+          "tenant_id": "74e8674f-2bc1-53e2-a037-253251fdaeb5",
+          "client_id": "accf5738-e026-56c9-a18d-57cc12d2e2b0",
+          "client_secret": "REDACTED",
+          "verify_ssl": true,
+          "config_id": "mockpack-config"
+        },
+        "params": {
+          "id": "f75f9ed1-10d2-5e5c-beaf-11ce0c69ea20_1"
+        },
+        "variant": "404",
+        "data_class": "tenant",
+        "note": "",
+        "result": null,
+        "error": {
+          "type": "ConnectorError",
+          "message": "Microsoft Defender Error | Status=404 | Code=ResourceNotFound | Message=Alert f75f9ed1-10d2-5e5c-beaf-11ce0c69ea20_1 was not found."
+        }
+      }
+    }
+  }
+}

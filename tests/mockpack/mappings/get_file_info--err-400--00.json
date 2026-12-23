@@ -1,0 +1,60 @@
+{
+  "name": "get_file_info err-400 step 0",
+  "priority": 5,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/files/0000000000000000000000000000000000000000"
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "InvalidInput",
+        "message": "File 0000000000000000000000000000000000000000 is not supported. supported types are Sha1 Sha256",
+        "target": "|a60d91a6-4bfd4550aac98d1b.1.1."
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_file_info",
+      "case": "err-400",
+      "step": 0,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json"
+        },
+        "request_body": null
+      },
+      "case_meta": {
+        "config": {
+          "auth_type": "Without a User - Application Permission",
+          "resource": "https://api.security.microsoft.com",
+          "tenant_id": "74e8674f-2bc1-53e2-a037-253251fdaeb5",
+          "client_id": "accf5738-e026-56c9-a18d-57cc12d2e2b0",
+          "client_secret": "REDACTED",
+          "verify_ssl": true,
+          "config_id": "mockpack-config"
+        },
+        "params": {
+          "sha1": "0000000000000000000000000000000000000000"
+        },
+        "variant": "400",
+        "data_class": "tenant",
+        "note": "Hash the service cannot resolve is a 400",
+        "result": null,
+        "error": {
+          "type": "ConnectorError",
+          "message": "Microsoft Defender Error | Status=400 | Code=InvalidInput | Message=File 0000000000000000000000000000000000000000 is not supported. supported types are Sha1 Sha256"
+        }
+      }
+    }
+  }
+}

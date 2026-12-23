@@ -1,0 +1,111 @@
+{
+ "metadata": {
+  "case": "ok-38",
+  "mockpack": {
+   "auth": true,
+   "case": "ok-38",
+   "exchange": {
+    "query": {},
+    "request_body": null,
+    "request_headers": {
+     "accept": "application/json"
+    }
+   },
+   "kind": "success",
+   "operation": "get_incident",
+   "provenance": "recorded",
+   "step": 1
+  },
+  "operation": "get_incident"
+ },
+ "name": "get_incident ok-38 step 1",
+ "priority": 5,
+ "request": {
+  "method": "GET",
+  "urlPath": "/api/incidents/38"
+ },
+ "response": {
+  "headers": {
+   "content-type": "application/json; odata.metadata=minimal; odata.streaming=true; charset=utf-8",
+   "odata-version": "4.0"
+  },
+  "jsonBody": {
+   "@odata.context": "https://api.security.microsoft.com/api/$metadata#Incidents/$entity",
+   "alerts": [
+    {
+     "actorName": null,
+     "alertId": "faf7434f71-7149-5b72-897d-54ba6a077eb7",
+     "assignedTo": "Suppression rule",
+     "category": "InitialAccess",
+     "classification": null,
+     "creationTime": "1970-01-01T15:42:05.5Z",
+     "description": "This alert is triggered once the admin submission result is generated or updated. -V1.0.0.2",
+     "detectionSource": "OfficeATP",
+     "detectorId": "0419216a-9f79-59a4-92f4-02c78b1f1c56",
+     "determination": null,
+     "devices": [],
+     "entities": [
+      {
+       "entityType": "Mailbox",
+       "evidenceCreationTime": "1970-01-01T15:42:05.66Z",
+       "mailboxAddress": "user-5c23d7ce@example.com",
+       "mailboxDisplayName": "",
+       "remediationStatus": "None",
+       "userPrincipalName": "",
+       "verdict": "Suspicious"
+      },
+      {
+       "deliveryAction": "Unknown",
+       "entityType": "MailMessage",
+       "evidenceCreationTime": "1970-01-01T15:42:05.66Z",
+       "internetMessageId": "user-60aada15@example.com",
+       "recipient": "user-5c23d7ce@example.com",
+       "remediationStatus": "None",
+       "subject": "mockpack received probe",
+       "userPrincipalName": "user-5c23d7ce@example.com",
+       "verdict": "Suspicious"
+      },
+      {
+       "aadUserId": "47d139cb-9e09-51c0-a3cf-298a78b41c34",
+       "accountName": "user-cb789cb4@example.com",
+       "entityType": "User",
+       "evidenceCreationTime": "1970-01-01T15:42:06.1233333Z",
+       "remediationStatus": "None",
+       "userPrincipalName": "user-5c23d7ce@example.com",
+       "userSid": "S-1-12-1-3553460309-1204207959-1143303846-1220185613",
+       "verdict": "Suspicious"
+      }
+     ],
+     "firstActivity": "1970-01-01T15:41:00Z",
+     "incidentId": 46,
+     "investigationId": null,
+     "investigationState": "SuppressedAlert",
+     "lastActivity": "1970-01-01T15:42:00Z",
+     "lastUpdatedTime": "1970-01-01T15:42:06.13Z",
+     "mitreTechniques": [],
+     "providerAlertId": "f7434f71-7149-5b72-897d-54ba6a077eb7",
+     "resolvedTime": "1970-01-01T15:42:05.5Z",
+     "serviceSource": "MicrosoftDefenderForOffice365",
+     "severity": "Informational",
+     "status": "Resolved",
+     "threatFamilyName": null,
+     "title": "Admin Submission Result Completed"
+    }
+   ],
+   "assignedTo": null,
+   "classification": "Unknown",
+   "comments": [],
+   "createdTime": "1970-01-01T15:42:05.8Z",
+   "determination": "NotAvailable",
+   "incidentId": 38,
+   "incidentName": "Admin Submission Result Completed",
+   "incidentUri": "https://security.microsoft.com/incidents/46?tid=5c69158a-5cf6-5454-a917-3842bff7700a",
+   "lastUpdateTime": "1970-01-01T15:42:06.13Z",
+   "redirectIncidentId": null,
+   "severity": "Informational",
+   "status": "Resolved",
+   "tags": []
+  },
+  "status": 200
+ }
+}

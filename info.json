@@ -1,7 +1,7 @@
 {
   "name": "microsoft-365-defender-v2",
   "label": "Microsoft 365 Defender v2",
-  "version": "3.0.8",
+  "version": "3.0.9",
   "description": "Microsoft 365 Defender For Endpoints is a unified platform for preventative protection, post-breach detection, automated investigation, and response. This connector facilitates the automated operations related to files, machines, IP, Domain, actor etc.",
   "publisher": "Fortinet",
   "cs_approved": true,
@@ -140,6 +140,28 @@
             }
           ]
         }
+      },
+      {
+        "title": "Authority Base URL (override)",
+        "name": "auth_base_url",
+        "type": "text",
+        "required": false,
+        "editable": true,
+        "visible": true,
+        "value": "",
+        "description": "Microsoft Entra ID login URL, for example https://login.microsoftonline.com. Leave empty for the real service; set to a mock server for demos and tests.",
+        "tooltip": "Microsoft Entra ID login URL, for example https://login.microsoftonline.com. Leave empty for the real service; set to a mock server for demos and tests."
+      },
+      {
+        "title": "API Base URL (override)",
+        "name": "api_base_url",
+        "type": "text",
+        "required": false,
+        "editable": true,
+        "visible": true,
+        "value": "",
+        "description": "One URL that replaces the Server URL and the Microsoft Graph host: Defender incidents, machines and advanced hunting all go to it. Real hosts are api.security.microsoft.com, api.securitycenter.microsoft.com and graph.microsoft.com. Leave empty for the real service; set to a mock server for demos and tests.",
+        "tooltip": "One URL that replaces the Server URL and the Microsoft Graph host: Defender incidents, machines and advanced hunting all go to it. Real hosts are api.security.microsoft.com, api.securitycenter.microsoft.com and graph.microsoft.com. Leave empty for the real service; set to a mock server for demos and tests."
       },
       {
         "title": "Verify SSL",

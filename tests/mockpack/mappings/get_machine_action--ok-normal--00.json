@@ -1,0 +1,83 @@
+{
+  "name": "get_machine_action ok-normal step 0",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/5c69158a-5cf6-5454-a917-3842bff7700a/oauth2/v2.0/token"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "x-ms-request-id": "baa53071-b52a-5529-8357-9dae0f0d99a7"
+    },
+    "jsonBody": {
+      "token_type": "Bearer",
+      "expires_in": 3599,
+      "ext_expires_in": 3599,
+      "access_token": "REDACTED"
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_machine_action",
+      "case": "ok-normal",
+      "step": 0,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": false,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "*/*",
+          "content-type": "application/x-www-form-urlencoded"
+        },
+        "request_body": "grant_type=client_credentials&client_id=db2c5d41-9300-5a3e-b236-a49c3fb2a4b6&client_secret=REDACTED&scope=https%3A%2F%2Fapi.securitycenter.microsoft.com%2F.default"
+      },
+      "case_meta": {
+        "config": {
+          "auth_type": "Without a User - Application Permission",
+          "resource": "https://api.security.microsoft.com",
+          "tenant_id": "5c69158a-5cf6-5454-a917-3842bff7700a",
+          "client_id": "db2c5d41-9300-5a3e-b236-a49c3fb2a4b6",
+          "client_secret": "REDACTED",
+          "verify_ssl": true,
+          "config_id": "mockpack-config"
+        },
+        "params": {
+          "id": "68afdbcd-625e-5917-9d92-86c52d206d63"
+        },
+        "variant": "normal",
+        "data_class": "tenant",
+        "note": "The lab Windows server onboarded to Defender for Endpoint.",
+        "result": {
+          "@odata.context": "https://api.security.microsoft.com/api/$metadata#MachineActions/$entity",
+          "id": "68afdbcd-625e-5917-9d92-86c52d206d63",
+          "type": "RunAntiVirusScan",
+          "title": null,
+          "requestor": "fortisoar-lab",
+          "requestorComment": "mockpack",
+          "status": "Cancelled",
+          "machineId": "ID79dd08b5890cce",
+          "computerDnsName": "WIN-EXAMPLE-01",
+          "creationDateTimeUtc": "1970-01-01T01:59:06.8126408Z",
+          "lastUpdateDateTimeUtc": "1970-01-01T01:59:08.5190211Z",
+          "cancellationRequestor": "db2c5d41-9300-5a3e-b236-a49c3fb2a4b6",
+          "cancellationComment": "mockpack",
+          "cancellationDateTimeUtc": "1970-01-01T01:59:08.5190206Z",
+          "errorHResult": -2147467260,
+          "scope": "Quick",
+          "externalId": null,
+          "requestSource": "PublicApi",
+          "relatedFileInfo": null,
+          "commands": [],
+          "troubleshootInfo": null
+        },
+        "error": null
+      }
+    }
+  },
+  "scenarioName": "get_machine_action--ok-normal",
+  "requiredScenarioState": "Started",
+  "newScenarioState": "step-1"
+}

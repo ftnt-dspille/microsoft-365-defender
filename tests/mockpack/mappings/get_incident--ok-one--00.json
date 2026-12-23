@@ -1,0 +1,409 @@
+{
+  "name": "get_incident ok-one step 0",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/5c69158a-5cf6-5454-a917-3842bff7700a/oauth2/v2.0/token"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "x-ms-request-id": "58035ca6-80f1-5d20-b017-8b5a0dcd0694"
+    },
+    "jsonBody": {
+      "token_type": "Bearer",
+      "expires_in": 3599,
+      "ext_expires_in": 3599,
+      "access_token": "REDACTED"
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "get_incident",
+      "case": "ok-one",
+      "step": 0,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": false,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "*/*",
+          "content-type": "application/x-www-form-urlencoded"
+        },
+        "request_body": "grant_type=client_credentials&client_id=db2c5d41-9300-5a3e-b236-a49c3fb2a4b6&client_secret=REDACTED&scope=https%3A%2F%2Fapi.security.microsoft.com%2F.default"
+      },
+      "case_meta": {
+        "config": {
+          "auth_type": "Without a User - Application Permission",
+          "resource": "https://api.security.microsoft.com",
+          "tenant_id": "5c69158a-5cf6-5454-a917-3842bff7700a",
+          "client_id": "db2c5d41-9300-5a3e-b236-a49c3fb2a4b6",
+          "client_secret": "REDACTED",
+          "verify_ssl": true,
+          "config_id": "mockpack-config"
+        },
+        "params": {
+          "id": "1"
+        },
+        "variant": "normal",
+        "data_class": "tenant",
+        "note": "",
+        "result": {
+          "@odata.context": "https://api.security.microsoft.com/api/$metadata#Incidents/$entity",
+          "incidentId": 1,
+          "incidentUri": "https://security.microsoft.com/incidents/1?tid=5c69158a-5cf6-5454-a917-3842bff7700a",
+          "redirectIncidentId": null,
+          "incidentName": "'EICAR_Test_File' malware was prevented",
+          "createdTime": "1970-01-01T22:27:46.0866667Z",
+          "lastUpdateTime": "1970-01-01T13:46:25.16Z",
+          "assignedTo": "fortisoar-lab",
+          "classification": "TruePositive",
+          "determination": "NotAvailable",
+          "status": "Resolved",
+          "severity": "Informational",
+          "tags": [
+            "fortisoar-endpoint-response"
+          ],
+          "comments": [
+            {
+              "comment": "FortiSOAR endpoint response on WIN-EXAMPLE-01: isolate finished Succeeded (machine action a9efd84d-f385-54c1-afd5-7edb7a8d9630).",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T22:59:29.2133333Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on WIN-EXAMPLE-01: av_scan finished Succeeded (machine action e138e3c1-9bff-54a8-8dde-66d1517ddb3f).",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T23:04:31.86Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response: analyst reviewed WIN-EXAMPLE-01 and chose no action.",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T23:05:09.6295015Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on WIN-EXAMPLE-01: collect_package finished Succeeded (machine action 6838f566-f57e-543b-959e-e5f2e1bb6400).",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T23:08:16.3766667Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response: analyst reviewed WIN-EXAMPLE-01 and chose no action.",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T19:48:50.7584766Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on WIN-EXAMPLE-01: av_scan finished Succeeded (machine action a78e5751-b583-5b1b-9c37-2dd25bf9d31b).",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T19:50:12.1633333Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on WIN-EXAMPLE-01: collect_package finished Succeeded (machine action aaf1fde6-462f-5627-9297-ecaa1830d8d3).",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T19:53:52.7833333Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on WIN-EXAMPLE-01: isolate finished Succeeded (machine action e6702917-9246-55e7-a48d-8ef35c49bdd8).",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T19:54:25.2566667Z"
+            },
+            {
+              "comment": "Containment approved via FortiSOAR (SOAR alert /api/3/alerts/7a7dd256-08fe-5639-8b0c-10f872fe1780): blocking 198.51.100.7 and revoking sessions for user-7103f129@example.com.",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T20:14:40.26Z"
+            },
+            {
+              "comment": "Containment approved via FortiSOAR (SOAR alert /api/3/alerts/3016da0e-c36c-5ce6-bf65-be16c6a77aec): blocking 198.51.100.7 and revoking sessions for .",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T20:16:40.1442898Z"
+            },
+            {
+              "comment": "Containment approved via FortiSOAR (SOAR alert /api/3/alerts/aca9f4fd-42a3-595c-84db-1e10a0214414): blocking 198.51.100.7 and revoking sessions for .",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T13:13:07.9940583Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response: analyst reviewed WIN-EXAMPLE-01 and chose no action.",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T13:13:44.850292Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on WIN-EXAMPLE-01: av_scan finished Succeeded (machine action 2a164049-5d7c-55c2-95fd-d467e2f24513).",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T13:14:58.42Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on WIN-EXAMPLE-01: collect_package finished Succeeded (machine action feca3196-fb74-5750-ab8b-4c9f390a8384).",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T13:18:33.8266667Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on WIN-EXAMPLE-01: isolate finished Succeeded (machine action 76daf9e7-aff3-57d4-b7c5-6c76027c09af).",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T13:19:25.0566667Z"
+            },
+            {
+              "comment": "FortiSOAR Nothing-To-Triage branch test: status Resolved",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T13:19:56.9066667Z"
+            },
+            {
+              "comment": "FortiSOAR Nothing-To-Triage branch test complete: status restored",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T13:20:37.82Z"
+            },
+            {
+              "comment": "FortiSOAR Nothing-To-Triage branch test: status Resolved",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T13:20:55.11Z"
+            },
+            {
+              "comment": "FortiSOAR Nothing-To-Triage branch test: status restored",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T13:21:35.6466667Z"
+            },
+            {
+              "comment": "FortiSOAR Nothing-To-Triage branch test: status Resolved",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T13:21:43.5733333Z"
+            },
+            {
+              "comment": "FortiSOAR Nothing-To-Triage branch test: status In Progress",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T13:22:14.45Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response: analyst reviewed WIN-EXAMPLE-01 and chose no action.",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T17:44:15.1005191Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on WIN-EXAMPLE-01: av_scan finished Failed (machine action 84a788d5-ecd9-561d-912e-0d8df92650d1).",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T19:47:56.3066667Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response: analyst reviewed WIN-EXAMPLE-01 and chose no action.",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T19:48:22.7797518Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on WIN-EXAMPLE-01: collect_package finished Succeeded (machine action dc5ad5ab-e963-5752-8e34-9a334cd6a7a5).",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T19:52:09.66Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on WIN-EXAMPLE-01: isolate finished Succeeded (machine action 39cec58e-7d65-5b76-b22b-317315d123ec).",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T19:53:02.4933333Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response: analyst reviewed WIN-EXAMPLE-01 and chose no action.",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T20:42:24.1537338Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on WIN-EXAMPLE-01: av_scan finished Succeeded (machine action e49fdd36-e303-5333-9679-97b7fb701a98).",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T20:44:46.8566667Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on WIN-EXAMPLE-01: isolate finished Succeeded (machine action ad1dc59c-55a1-5600-b42c-cd0e4f38cef8).",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T20:46:17.6866667Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on WIN-EXAMPLE-01: collect_package finished Succeeded (machine action 42080a44-5a0f-5705-b6f7-9ed1d95b434f).",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T20:51:58.73Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response: analyst reviewed WIN-EXAMPLE-01 and chose no action.",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T19:05:17.6632915Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on WIN-EXAMPLE-01: av_scan finished Succeeded (machine action c8291d70-7641-5f3b-9375-7024158f78bf).",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T19:05:51.8033333Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on WIN-EXAMPLE-01: collect_package finished Succeeded (machine action 8cd27c35-4ede-5792-a314-1d5aa35ab8fd).",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T19:09:17.6966667Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on WIN-EXAMPLE-01: isolate finished Succeeded (machine action 4a01033b-2628-559c-b96b-1ce551c5a79e).",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T19:09:50.8033333Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response: analyst reviewed WIN-EXAMPLE-01 and chose no action.",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T19:21:10.134418Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response: analyst reviewed WIN-EXAMPLE-01 and chose no action.",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T19:28:50.0902746Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on WIN-EXAMPLE-01: av_scan finished Succeeded (machine action de4ffb14-50e8-50e4-bfbf-cdc2979df2af).",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T19:29:55.51Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on WIN-EXAMPLE-01: collect_package finished Succeeded (machine action fb6faaec-a741-5cba-84a2-2c1baf3d01de).",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T19:33:21.01Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response: analyst reviewed WIN-EXAMPLE-01 and chose no action.",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T19:35:34.906396Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on WIN-EXAMPLE-01: av_scan finished Failed (machine action b6c79358-5bb8-527e-81b8-d41f66e38fee).",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T19:36:09.54Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on WIN-EXAMPLE-01: collect_package finished Succeeded (machine action 4c031534-a984-57c1-b98d-eb0816f41f32).",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T19:40:08.0266667Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response: analyst reviewed WIN-EXAMPLE-01 and chose no action.",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T19:41:52.7812609Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on WIN-EXAMPLE-01: av_scan finished Succeeded (machine action f7b044bd-86c8-516f-b94b-9c61bd0f19e0).",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T19:42:27.08Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response: analyst reviewed WIN-EXAMPLE-01 and chose no action.",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T23:49:43.9833057Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on WIN-EXAMPLE-01: av_scan finished Succeeded (machine action 5cf85560-db3e-534e-8f25-80445533b12a).",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T23:50:33.77Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on WIN-EXAMPLE-01: collect_package finished Succeeded (machine action 397dc3ea-e11f-57ef-918a-539b79ec87f6).",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T23:54:33.39Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response: analyst reviewed WIN-EXAMPLE-01 and chose no action.",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T13:00:38.616385Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response: analyst reviewed WIN-EXAMPLE-01 and chose no action.",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T13:14:02.6561985Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on WIN-EXAMPLE-01: av_scan finished Failed (machine action b3955a9f-4bea-5cad-928f-e08b3c06a847).",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T13:17:27.2866667Z"
+            },
+            {
+              "comment": "FortiSOAR endpoint response on WIN-EXAMPLE-01: collect_package finished Succeeded (machine action 716f95dc-c5dd-5b22-9051-90dc4f55ca54).",
+              "createdBy": "API-App:fortisoar-lab",
+              "createdTime": "1970-01-01T13:21:41.9166667Z"
+            }
+          ],
+          "alerts": [
+            {
+              "alertId": "dac4f7a5fb-256a-5c32-803c-6547d55ec9ee_1",
+              "providerAlertId": "c4f7a5fb-256a-5c32-803c-6547d55ec9ee_1",
+              "incidentId": 1,
+              "serviceSource": "MicrosoftDefenderForEndpoint",
+              "creationTime": "1970-01-01T22:27:45.08Z",
+              "lastUpdatedTime": "1970-01-01T13:46:25.2566667Z",
+              "resolvedTime": "1970-01-01T16:35:00.7098692Z",
+              "firstActivity": "1970-01-01T22:26:36.4801299Z",
+              "lastActivity": "1970-01-01T22:43:42.2021063Z",
+              "title": "'EICAR_Test_File' malware was prevented",
+              "description": "Malware and unwanted software are undesirable applications that perform annoying, disruptive, or harmful actions on affected machines. Some of these undesirable applications can replicate and spread from one machine to another. Others are able to receive commands from remote attackers and perform activities associated with cyber attacks.\n\nThis detection might indicate that the malware was stopped from delivering its payload. However, it is prudent to check the machine for signs of infection.",
+              "category": "Malware",
+              "status": "Resolved",
+              "severity": "Informational",
+              "investigationId": null,
+              "investigationState": "UnsupportedAlertType",
+              "classification": null,
+              "determination": null,
+              "detectionSource": "WindowsDefenderAv",
+              "detectorId": "746fdf66-17be-537a-abdc-ad9f6bd7ff44",
+              "assignedTo": "fortisoar-lab",
+              "actorName": null,
+              "threatFamilyName": "EICAR_Test_File",
+              "mitreTechniques": [],
+              "devices": [
+                {
+                  "mdatpDeviceId": "d9233d1266070deec0798d8d182f862deb7556bd",
+                  "aadDeviceId": null,
+                  "deviceDnsName": "WIN-EXAMPLE-01",
+                  "osPlatform": "WindowsServer2022",
+                  "version": "21H2",
+                  "osProcessor": "x64",
+                  "osBuild": 20348,
+                  "healthStatus": "Active",
+                  "riskScore": "None",
+                  "rbacGroupName": null,
+                  "firstSeen": "1970-01-01T22:19:45.444097Z",
+                  "tags": [],
+                  "onboardingStatus": "Onboarded",
+                  "vmMetadata": null,
+                  "loggedOnUsers": []
+                }
+              ],
+              "entities": [
+                {
+                  "entityType": "File",
+                  "evidenceCreationTime": "1970-01-01T22:27:45.21Z",
+                  "verdict": "Suspicious",
+                  "remediationStatus": "None",
+                  "sha1": "3395856ce81f2b7382dee72602f798b642f14140",
+                  "sha256": "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f",
+                  "fileName": "eicar_test.txt",
+                  "filePath": "C:\\Users\\administrator",
+                  "detectionStatus": "Prevented",
+                  "deviceId": "d9233d1266070deec0798d8d182f862deb7556bd"
+                },
+                {
+                  "entityType": "File",
+                  "evidenceCreationTime": "1970-01-01T22:44:57.6433333Z",
+                  "verdict": "Suspicious",
+                  "remediationStatus": "None",
+                  "sha1": "3395856ce81f2b7382dee72602f798b642f14140",
+                  "sha256": "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f",
+                  "fileName": "eicar_scd_20261126144304.txt",
+                  "filePath": "C:\\Users\\administrator",
+                  "detectionStatus": "Prevented",
+                  "deviceId": "d9233d1266070deec0798d8d182f862deb7556bd"
+                }
+              ]
+            }
+          ]
+        },
+        "error": null,
+        "result_truncated": [
+          {
+            "path": "$.comments",
+            "kept": 50,
+            "total": 71
+          }
+        ]
+      }
+    }
+  },
+  "scenarioName": "get_incident--ok-one",
+  "requiredScenarioState": "Started",
+  "newScenarioState": "step-1"
+}

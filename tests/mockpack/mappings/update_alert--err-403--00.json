@@ -1,0 +1,66 @@
+{
+  "name": "update_alert err-403 step 0",
+  "priority": 5,
+  "request": {
+    "method": "PATCH",
+    "urlPath": "/api/alerts/66e63e8f-13cc-59fe-be2d-4bfc8c8ad888_1"
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "error": {
+        "code": "Forbidden",
+        "message": "Missing application roles. API required roles: Alert.ReadWrite.All, application roles: .",
+        "target": "|9d352686-4156e88de3cfe3d0.1."
+      }
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "update_alert",
+      "case": "err-403",
+      "step": 0,
+      "kind": "error",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json",
+          "content-type": "application/json"
+        },
+        "request_body": "{\"status\": \"Resolved\", \"comment\": \"x\"}"
+      },
+      "case_meta": {
+        "config": {
+          "auth_type": "Without a User - Application Permission",
+          "resource": "https://api.security.microsoft.com",
+          "tenant_id": "74e8674f-2bc1-53e2-a037-253251fdaeb5",
+          "client_id": "feae39ad-7da2-523f-84c3-555920371530",
+          "client_secret": "REDACTED",
+          "verify_ssl": true,
+          "config_id": "mockpack-config"
+        },
+        "params": {
+          "id": "66e63e8f-13cc-59fe-be2d-4bfc8c8ad888_1",
+          "comment": "x",
+          "status": "Resolved"
+        },
+        "variant": "403",
+        "data_class": "tenant",
+        "note": "App registration without any application role: the API answers 403 and names the roles it needs",
+        "result": null,
+        "error": {
+          "type": "ConnectorError",
+          "message": "Microsoft Defender Error | Status=403 | Code=Forbidden | Message=Missing application roles. API required roles: Alert.ReadWrite.All, application roles: ."
+        }
+      }
+    }
+  },
+  "scenarioName": "update_alert--err-403",
+  "requiredScenarioState": "Started",
+  "newScenarioState": "step-1"
+}

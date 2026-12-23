@@ -1,0 +1,178 @@
+{
+  "name": "advanced_hunting ok-empty step 0",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/v1.0/security/runHuntingQuery"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json;odata.metadata=minimal;odata.streaming=true;IEEE754Compatible=false;charset=utf-8",
+      "location": "https://graph.microsoft.com",
+      "request-id": "3e76eb96-e4dc-5247-bee3-19e9181d15ba",
+      "client-request-id": "3e76eb96-e4dc-5247-bee3-19e9181d15ba",
+      "odata-version": "4.0"
+    },
+    "jsonBody": {
+      "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#microsoft.graph.security.huntingQueryResults",
+      "schema": [
+        {
+          "name": "Timestamp",
+          "type": "DateTime"
+        },
+        {
+          "name": "AlertId",
+          "type": "String"
+        },
+        {
+          "name": "Title",
+          "type": "String"
+        },
+        {
+          "name": "Category",
+          "type": "String"
+        },
+        {
+          "name": "Severity",
+          "type": "String"
+        },
+        {
+          "name": "ServiceSource",
+          "type": "String"
+        },
+        {
+          "name": "DetectionSource",
+          "type": "String"
+        },
+        {
+          "name": "AttackTechniques",
+          "type": "String"
+        },
+        {
+          "name": "SentinelWorkspaceIds",
+          "type": "String"
+        },
+        {
+          "name": "TenantId",
+          "type": "String"
+        },
+        {
+          "name": "Type",
+          "type": "String"
+        },
+        {
+          "name": "SourceSystem",
+          "type": "String"
+        },
+        {
+          "name": "MachineGroup",
+          "type": "String"
+        },
+        {
+          "name": "TimeGenerated",
+          "type": "DateTime"
+        }
+      ],
+      "results": []
+    }
+  },
+  "metadata": {
+    "mockpack": {
+      "operation": "advanced_hunting",
+      "case": "ok-empty",
+      "step": 0,
+      "kind": "success",
+      "provenance": "recorded",
+      "auth": true,
+      "exchange": {
+        "query": {},
+        "request_headers": {
+          "accept": "application/json",
+          "content-type": "application/json"
+        },
+        "request_body": "{\"Query\": \"AlertInfo | where Title == 'mockpack-no-such-title' | take 1\"}"
+      },
+      "case_meta": {
+        "config": {
+          "auth_type": "Without a User - Application Permission",
+          "resource": "https://api.security.microsoft.com",
+          "tenant_id": "74e8674f-2bc1-53e2-a037-253251fdaeb5",
+          "client_id": "accf5738-e026-56c9-a18d-57cc12d2e2b0",
+          "client_secret": "REDACTED",
+          "verify_ssl": true,
+          "config_id": "mockpack-config"
+        },
+        "params": {
+          "Query": "AlertInfo | where Title == 'mockpack-no-such-title' | take 1"
+        },
+        "variant": "normal",
+        "data_class": "tenant",
+        "note": "",
+        "result": {
+          "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#microsoft.graph.security.huntingQueryResults",
+          "schema": [
+            {
+              "name": "Timestamp",
+              "type": "DateTime"
+            },
+            {
+              "name": "AlertId",
+              "type": "String"
+            },
+            {
+              "name": "Title",
+              "type": "String"
+            },
+            {
+              "name": "Category",
+              "type": "String"
+            },
+            {
+              "name": "Severity",
+              "type": "String"
+            },
+            {
+              "name": "ServiceSource",
+              "type": "String"
+            },
+            {
+              "name": "DetectionSource",
+              "type": "String"
+            },
+            {
+              "name": "AttackTechniques",
+              "type": "String"
+            },
+            {
+              "name": "SentinelWorkspaceIds",
+              "type": "String"
+            },
+            {
+              "name": "TenantId",
+              "type": "String"
+            },
+            {
+              "name": "Type",
+              "type": "String"
+            },
+            {
+              "name": "SourceSystem",
+              "type": "String"
+            },
+            {
+              "name": "MachineGroup",
+              "type": "String"
+            },
+            {
+              "name": "TimeGenerated",
+              "type": "DateTime"
+            }
+          ],
+          "results": []
+        },
+        "error": null
+      }
+    }
+  }
+}
