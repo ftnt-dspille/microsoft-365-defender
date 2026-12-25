@@ -12,7 +12,7 @@ const C = {
   alertSourceId: 'm365d-42',
   alertProof: 'm365d-42',
   runName: 'Triage Defender Incident to Response',
-  runMatch: 'Triage Defender Incident',
+  runPk: '720345',
   runExpect: 'Triage Defender Incident',
 };
 const must = (ok: boolean, msg: string): void => { if (!ok) throw new Error(msg); };
@@ -56,10 +56,7 @@ async function openRun(ctx: StepCtx) {
   const soar = await ctx.open(fortisoar, 'soar');
   await soar.raw('a full page load, so nothing covers the logs panel', (page) => h.freshApp(page));
   await soar.ui.executionLog.openExecutionLogs();
-  await soar.ui.executionLog.clearLogTagsFilter();
-  await soar.ui.executionLog.showHistorical();
-  await soar.ui.executionLog.selectRun(C.runMatch, { pages: 60, timeoutMs: 240_000 });
-  const run = await soar.ui.executionLog.runSummary();
+  const run = await soar.raw('open one archived run by its number', (page) => h.showRun(page, C.runPk, C.runName));
   must(run.name.includes(C.runExpect) && /^FINISHED/i.test(run.status) && !/error/i.test(run.status), `the run is "${run.name}", ${run.status}`);
   return soar;
 }
